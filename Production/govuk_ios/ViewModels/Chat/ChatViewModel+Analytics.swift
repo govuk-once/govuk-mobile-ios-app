@@ -12,11 +12,6 @@ extension ChatViewModel {
         openURLAction(chatService.privacyPolicy)
     }
 
-    func openFeedbackURL() {
-        trackMenuTap(String.chat.localized("feedbackMenuTitle"))
-        openURLAction(chatService.feedback)
-    }
-
     func trackScreen(screen: TrackableScreen) {
         analyticsService.track(screen: screen)
     }
