@@ -2,7 +2,7 @@ import SwiftUI
 import GovKitUI
 
 struct RegistrationCancelButtonStyle: ButtonStyle {
-    let cornerRadius: CGFloat = 15 // 12
+    let cornerRadius: CGFloat = 15
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
