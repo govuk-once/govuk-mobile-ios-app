@@ -6,12 +6,10 @@ struct RegistrationNumberFormContent: View {
     @FocusState private var isFieldFocused: Bool
 
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: 12) {
             StateLabel(content: labelContent)
                 .font(.system(size: 18, weight: .regular))
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.top, 16)
-                .padding(.bottom, 12)
                 .accessibilitySortPriority(0)
 
             RegistrationNumberField(
@@ -25,12 +23,11 @@ struct RegistrationNumberFormContent: View {
             .padding(.trailing, 8)
 
             actionButtons
-                .padding(.bottom, 16)
                 .accessibilitySortPriority(-1)
         }
+        .padding(16)
         .animation(.spring(response: 0.3, dampingFraction: 0.8),
                    value: viewModel.isValidPlate)
-        .padding(.horizontal, 16)
         .task {
             // VoiceOver is handled by .accessibilitySortPriority(1).
             // Only auto-open the keyboard for standard users after transition animation...
@@ -46,18 +43,19 @@ extension RegistrationNumberFormContent {
         HStack(spacing: 8) {
             Button("Cancel", action: viewModel.cancel)
                 .buttonStyle(RegistrationCancelButtonStyle())
+
             if viewModel.isValidPlate {
                 submitButton
+                    .frame(maxHeight: .infinity)
             }
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
-
     private var submitButton: some View {
         LoadingButton(
             viewModel: viewModel.submitButtonViewModel,
             buttonConfiguration: viewModel.submitButtonConfiguration
         )
-        .frame(minHeight: 44)
         .fixedSize(horizontal: false, vertical: true)
         .transition(.opacity.combined(with:
                 .move(edge: .trailing))
