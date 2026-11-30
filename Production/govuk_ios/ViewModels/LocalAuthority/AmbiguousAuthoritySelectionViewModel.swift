@@ -13,9 +13,9 @@ class AmbiguousAuthoritySelectionViewModel: ObservableObject {
     private let localAuthoritySelected: (Authority) -> Void
     private let selectAddressAction: () -> Void
     let dismissAction: () -> Void
-    let title = String.localAuthority.localized("ambiguousLocalAuthorityViewTitle")
+    let title = String(localized: .LocalAuthority.ambiguousLocalAuthorityViewTitle)
     lazy var subtitle = {
-        let format = String.localAuthority.localized("ambiguousLocalAuthorityViewSubtitle")
+        let format = String(localized: .LocalAuthority.ambiguousLocalAuthorityViewSubtitle)
         return String.localizedStringWithFormat(format, postCode)
     }()
 
@@ -37,8 +37,8 @@ class AmbiguousAuthoritySelectionViewModel: ObservableObject {
     }
 
     var confirmButtonModel: GOVUKButton.ButtonViewModel {
-        let buttonTitle = String.localAuthority.localized(
-            "ambiguousLocalAuthorityPrimaryButtonTitle"
+        let buttonTitle = String(
+            localized: .LocalAuthority.ambiguousLocalAuthorityPrimaryButtonTitle
         )
         return GOVUKButton.ButtonViewModel(
             localisedTitle: buttonTitle,
@@ -54,8 +54,8 @@ class AmbiguousAuthoritySelectionViewModel: ObservableObject {
     }
 
     var selectAddressButtonModel: GOVUKButton.ButtonViewModel {
-        let buttonTitle = String.localAuthority.localized(
-            "ambiguousLocalAuthoritySecondaryButtonTitle"
+        let buttonTitle = String(
+            localized: .LocalAuthority.ambiguousLocalAuthoritySecondaryButtonTitle
         )
         return GOVUKButton.ButtonViewModel(
             localisedTitle: buttonTitle,

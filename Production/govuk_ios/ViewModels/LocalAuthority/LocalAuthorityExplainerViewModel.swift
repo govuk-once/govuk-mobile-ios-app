@@ -3,17 +3,17 @@ import GovKitUI
 import GovKit
 
 class LocalAuthorityExplainerViewModel {
-    private let explainerPrimaryButtonTitle: String = String.localAuthority.localized(
-        "localAuthorityExplainerViewPrimaryButtonTitle"
+    private let explainerPrimaryButtonTitle: String = String(
+        localized: .LocalAuthority.localAuthorityExplainerViewPrimaryButtonTitle
     )
-    let explainerViewTitle: String = String.localAuthority.localized(
-        "localServicesTitle"
+    let explainerViewTitle: String = String(
+        localized: .LocalAuthority.localServicesTitle
     )
-    let explainerViewDescription: String = String.localAuthority.localized(
-        "localAuthorityExplainerViewDesciption"
+    let explainerViewDescription: String = String(
+        localized: .LocalAuthority.localAuthorityExplainerViewDesciption
     )
-    let navigationTitle: String = String.localAuthority.localized(
-        "localAuthorityNavigationTitle"
+    let navigationTitle: String = String(
+        localized: .LocalAuthority.localAuthorityNavigationTitle
     )
     private let analyticsService: AnalyticsServiceInterface
     private let navigateToPostcodeEntry: () -> Void

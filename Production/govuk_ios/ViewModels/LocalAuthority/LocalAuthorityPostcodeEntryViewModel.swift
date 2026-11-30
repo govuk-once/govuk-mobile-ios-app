@@ -12,26 +12,26 @@ class LocalAuthorityPostcodeEntryViewModel: ObservableObject {
     let dismissAction: () -> Void
     private let localAuthoritySelected: (Authority) -> Void
     let resolveAmbiguityAction: (AmbiguousAuthorities, String) -> Void
-    let postcodeEntryViewDescription: String = String.localAuthority.localized(
-        "localAuthrorityExplainerViewDescription"
+    let postcodeEntryViewDescription: String = String(
+        localized: .LocalAuthority.localAuthrorityExplainerViewDescription
     )
-    let postcodeEntryViewTitle: String =  String.localAuthority.localized(
-        "localAuthorityPostcodeEntryViewTitle"
+    let postcodeEntryViewTitle: String =  String(
+        localized: .LocalAuthority.localAuthorityPostcodeEntryViewTitle
     )
-    let postcodeEntryViewExampleText: String = String.localAuthority.localized(
-        "localAuthorityPostcodeEntryViewExampleText"
+    let postcodeEntryViewExampleText: String = String(
+        localized: .LocalAuthority.localAuthorityPostcodeEntryViewExampleText
     )
-    let entryFieldAccessibilityLabel: String = String.localAuthority.localized(
-        "postcodeEntryAccessibilityLabel"
+    let entryFieldAccessibilityLabel: String = String(
+        localized: .LocalAuthority.postcodeEntryAccessibilityLabel
     )
-    let postcodeEntryViewDescriptionTitle: String = String.localAuthority.localized(
-        "localAuthorityPostcodeEntryViewDescriptionTitle"
+    let postcodeEntryViewDescriptionTitle: String = String(
+        localized: .LocalAuthority.localAuthorityPostcodeEntryViewDescriptionTitle
     )
-    let postcodeEntryViewDescriptionBody: String = String.localAuthority.localized(
-        "localAuthorityPostcodeEntryViewDescriptionBody"
+    let postcodeEntryViewDescriptionBody: String = String(
+        localized: .LocalAuthority.localAuthorityPostcodeEntryViewDescriptionBody
     )
-    private let postcodeEntryViewPrimaryButtonTitle: String = String.localAuthority.localized(
-        "localAuthoritypostcodeEntryPrimaryButtonTitle"
+    private let postcodeEntryViewPrimaryButtonTitle: String = String(
+        localized: .LocalAuthority.localAuthoritypostcodeEntryPrimaryButtonTitle
     )
 
     private var authorityAddresses: [LocalAuthorityAddress] = []

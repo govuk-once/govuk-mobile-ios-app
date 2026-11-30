@@ -6,10 +6,10 @@ extension AppErrorViewModel {
     ) -> AppErrorViewModel {
         AppErrorViewModel(
             title: String.common.localized("genericErrorTitle"),
-            body: String.serviceAccount.localized("accountUnlinkingErrorBody"),
-            buttonTitle: String.dvla.localized("dvlaAccountErrorButtonTitle"),
-            buttonAccessibilityLabel: String.serviceAccount.localized(
-                "accountLinkingErrorButtonTitle"
+            body: String(localized: .ServiceAccount.accountUnlinkingErrorBody),
+            buttonTitle: String(localized: .DVLA.dvlaAccountErrorButtonTitle),
+            buttonAccessibilityLabel: String(
+                localized: .ServiceAccount.accountLinkingErrorButtonTitle
             ),
             isWebLink: false,
             action: action

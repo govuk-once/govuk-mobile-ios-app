@@ -4,7 +4,7 @@ struct ChatActionView: View {
     @StateObject private var viewModel: ChatViewModel
     @FocusState.Binding var textAreaFocused: Bool
     @AccessibilityFocusState private var errorFocused: Bool
-    @State private var placeholderText: String? = String.chat.localized("textEditorPlaceholder")
+    @State private var placeholderText: String? = String(localized: .Chat.textEditorPlaceholder)
     @State private var warningErrorHeight: CGFloat = 0
     @Binding var showClearChatAlert: Bool
     @Binding var textAreaFocusedAnimationTrigger: Bool
@@ -169,7 +169,7 @@ struct ChatActionView: View {
         .focused($textAreaFocused)
         .onChange(of: viewModel.latestQuestion) { question in
             if question.isEmpty {
-                placeholderText = String.chat.localized("textEditorPlaceholder")
+                placeholderText = String(localized: .Chat.textEditorPlaceholder)
             } else {
                 placeholderText = nil
             }
@@ -231,7 +231,7 @@ struct ChatActionView: View {
                     expandedSize: 42
                 )
             )
-            .accessibilityLabel(String.chat.localized("sendButtonAccessibilityLabel"))
+            .accessibilityLabel(String(localized: .Chat.sendButtonAccessibilityLabel))
             .disabled(viewModel.shouldDisableSend)
             .simultaneousGesture(TapGesture().onEnded {
                 if viewModel.shouldDisableSend {

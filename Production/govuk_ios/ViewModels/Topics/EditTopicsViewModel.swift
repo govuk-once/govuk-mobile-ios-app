@@ -18,9 +18,7 @@ final class EditTopicsViewModel {
         )
     }
 
-    let doneButtonaccessibilityLabel = String.topics.localized(
-        "doneButtonTitle"
-    )
+    let doneButtonaccessibilityLabel = String(localized: .Topics.doneButtonTitle)
 
     func trackScreen(screen: TrackableScreen) {
         analyticsService.track(screen: screen)

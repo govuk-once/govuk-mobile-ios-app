@@ -167,7 +167,7 @@ class HomeCoordinator: TabItemCoordinator {
         return { [weak self] in
             guard let self = self else { return }
             self.trackWidgetNavigation(
-                text: String.home.localized("notificationWidgetTitle")
+                text: String(localized: .Home.notificationWidgetTitle)
             )
             self.notificationService.requestPermissions { _ in self.start(url: nil) }
         }
@@ -177,7 +177,7 @@ class HomeCoordinator: TabItemCoordinator {
         return { [weak self] in
             guard let self = self else { return }
             self.trackWidgetNavigation(
-                text: String.home.localized("feedbackWidgetTitle"),
+                text: String(localized: .Home.feedbackWidgetTitle),
                 external: true
             )
             let urlOpener: URLOpener = UIApplication.shared

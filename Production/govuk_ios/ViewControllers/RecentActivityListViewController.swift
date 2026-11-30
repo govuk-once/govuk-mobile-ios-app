@@ -59,7 +59,7 @@ class RecentActivityListViewController: BaseViewController {
     private lazy var informationView: UIView = {
         let localController = HostingViewController(
             rootView: NonTappableCardView(
-                text: String.recentActivity.localized("emptyActivityStateTitle")
+                text: String(localized: .RecentActivity.emptyActivityStateTitle)
             )
         )
         localController.view.translatesAutoresizingMaskIntoConstraints = false
@@ -216,8 +216,8 @@ class RecentActivityListViewController: BaseViewController {
         }
 
     private func setEditButtonAccessibilityLabel() {
-            editButtonItem.accessibilityLabel = String.recentActivity.localized(
-                "editButtonAccessibilityTitle"
+            editButtonItem.accessibilityLabel = String(
+                localized: .RecentActivity.editButtonAccessibilityTitle
             )
         }
 
@@ -230,16 +230,16 @@ class RecentActivityListViewController: BaseViewController {
             bar.isHidden = editing
         }
         if !editing {
-            editButtonItem.accessibilityLabel = String.recentActivity.localized(
-                "editButtonAccessibilityTitle"
+            editButtonItem.accessibilityLabel = String(
+                localized: .RecentActivity.editButtonAccessibilityTitle
             )
             viewModel.endEditing()
         } else {
             editButtonItem.title = String.common.localized(
                 "cancel"
             )
-            editButtonItem.accessibilityLabel = String.recentActivity.localized(
-                "doneButtonAccessibilityTitle"
+            editButtonItem.accessibilityLabel = String(
+                localized: .RecentActivity.doneButtonAccessibilityTitle
             )
         }
     }
@@ -305,7 +305,7 @@ class RecentActivityListViewController: BaseViewController {
     }
 
     private func lastVisitedString(activity: ActivityItem) -> String {
-        let copy = String.recentActivity.localized("recentActivityFormattedDateStringComponent")
+        let copy = String(localized: .RecentActivity.recentActivityFormattedDateStringComponent)
         let formattedDateString = lastVisitedFormatter.string(from: activity.date)
         return "\(copy) \(formattedDateString)"
     }

@@ -23,7 +23,7 @@ extension TopicDetailViewModelInterface {
     }
 
     var loadingAccessibilityLabel: String {
-        let format = String.topics.localized("loading")
+        let format = String(localized: .Topics.loading)
         return String.localizedStringWithFormat(format, title)
     }
 

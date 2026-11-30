@@ -56,7 +56,7 @@ struct ChatCellView: View {
                 Button(action: {
                     viewModel.copyToClipboard()
                 }, label: {
-                    Text(String.chat.localized("copyToClipboardTitle"))
+                    Text(String(localized: .Chat.copyToClipboardTitle))
                     Image(systemName: "doc.on.doc.fill")
                 })
             }
@@ -136,7 +136,7 @@ struct ChatCellView: View {
             DisclosureGroup(isExpanded: $viewModel.isSourceListExpanded) {
                 sourceListView
             } label: {
-                Text(String.chat.localized("sourceListTitle"))
+                Text(String(localized: .Chat.sourceListTitle))
                     .foregroundColor(Color(UIColor.govUK.text.primary))
             }
         }
@@ -153,7 +153,7 @@ struct ChatCellView: View {
                 .font(Font.govUK.bodySemibold)
                 .foregroundColor(Color(.govUK.text.trailingIcon))
                 .accessibilityHidden(true)
-            Text(String.chat.localized("mistakesTitle"))
+            Text(String(localized: .Chat.mistakesTitle))
                 .font(Font.govUK.bodySemibold)
                 .foregroundStyle(Color(UIColor.govUK.text.primary))
         }

@@ -10,14 +10,12 @@ struct DrivingLicenceSummaryViewModel {
     let licenceStatusViewModel: ValidityStatusViewModel
     private let pasteboard: PasteboardInterface
 
-    let copyToClipboardButtonTitle = String.chat.localized(
-        "copyToClipboardTitle"
+    let copyToClipboardButtonTitle = String(localized: .Chat.copyToClipboardTitle)
+    let moreOptionsButtonAccessibilityLabel = String(
+        localized: .DVLA.moreOptionsButtonAccessibilityLabel
     )
-    let moreOptionsButtonAccessibilityLabel = String.dvla.localized(
-        "moreOptionsButtonAccessibilityLabel"
-    )
-    let licenceNumberAccessibilityLabelPrefix = String.dvla.localized(
-        "licenceNumberAccessibilityLabel"
+    let licenceNumberAccessibilityLabelPrefix = String(
+        localized: .DVLA.licenceNumberAccessibilityLabel
     )
     let fullNameAccessibilityLabel: String
     let licenceTypeAccessibilityLabel: String
@@ -25,24 +23,14 @@ struct DrivingLicenceSummaryViewModel {
     var copyToClipboardAction: ((String) -> Void)
     let menuSelectionAction: (URL) -> Void
     let analyticsService: AnalyticsServiceInterface
-    let copyLicenceButtonTitle = String.dvla.localized(
-        "copyLicenceButtonTitle"
+    let copyLicenceButtonTitle = String(localized: .DVLA.copyLicenceButtonTitle)
+    let changeAddressAccessibilityLabel = String(localized: .DVLA.changeAddressAccessibilityLabel)
+    let changeNameOrGenderAccessibilityLabel = String(
+        localized: .DVLA.changeNameOrGenderAccessibilityLabel
     )
-    let changeAddressAccessibilityLabel = String.dvla.localized(
-        "changeAddressAccessibilityLabel"
-    )
-    let changeNameOrGenderAccessibilityLabel = String.dvla.localized(
-        "changeNameOrGenderAccessibilityLabel"
-    )
-    let changeAddressMenuTitle: String =  String.dvla.localized(
-        "changeAddressMenuTitle"
-    )
-    let changeNameAndGender: String = String.dvla.localized(
-        "changeNameAndGenderMenuTitle"
-    )
-    let replaceLicenceMenuTitle: String = String.dvla.localized(
-        "replaceLicenceMenuTitle"
-    )
+    let changeAddressMenuTitle: String =  String(localized: .DVLA.changeAddressMenuTitle)
+    let changeNameAndGender: String = String(localized: .DVLA.changeNameAndGenderMenuTitle)
+    let replaceLicenceMenuTitle: String = String(localized: .DVLA.replaceLicenceMenuTitle)
 
     let configService: AppConfigServiceInterface
 
@@ -92,21 +80,18 @@ struct DrivingLicenceSummaryViewModel {
             switch self {
             case .changeAddress:
                 return (configService.dvlaUrls?.changeLicenceAddress ??
-                    Constants.API.defaultDvlaChangeAddressUrl, String.dvla.localized(
-                        "changeAddressMenuTitle"
-                    )
+                        Constants.API.defaultDvlaChangeAddressUrl,
+                        String(localized: .DVLA.changeAddressMenuTitle)
                 )
             case .replaceLicence:
                 return (configService.dvlaUrls?.replaceLicence ??
-                    Constants.API.defaultDvlaReplaceDrivingLicence, String.dvla.localized(
-                        "replaceLicenceMenuTitle"
-                    )
+                        Constants.API.defaultDvlaReplaceDrivingLicence,
+                        String(localized: .DVLA.replaceLicenceMenuTitle)
                 )
             case .changeNameAndGender:
                 return (configService.dvlaUrls?.changeNameGenderLicence ??
-                    Constants.API.defaultDvlaChangeNameAndGenderLicence, String.dvla.localized(
-                        "changeNameAndGenderMenuTitle"
-                    )
+                        Constants.API.defaultDvlaChangeNameAndGenderLicence,
+                        String(localized: .DVLA.changeNameAndGenderMenuTitle)
                 )
             }
         }
@@ -125,7 +110,7 @@ extension DrivingLicenceSummaryViewModel {
         configService: AppConfigServiceInterface
     ) {
         let licenceType = String.localizedStringWithFormat(
-            String.dvla.localized("licenceType"),
+            String(localized: .DVLA.licenceType),
             drivingLicence.licenceType
         )
         self.licenceType = licenceType
@@ -152,15 +137,15 @@ extension DrivingLicenceSummaryViewModel {
             openURLAction: openURLAction
         )
         self.fullNameAccessibilityLabel = .localizedStringWithFormat(
-            String.dvla.localized("licenceFullNameAccessibilityLabel"),
+            String(localized: .DVLA.licenceFullNameAccessibilityLabel),
             fullName
         )
         self.licenceTypeAccessibilityLabel = .localizedStringWithFormat(
-            String.dvla.localized("licenceTypeAccessibilityLabel"),
+            String(localized: .DVLA.licenceTypeAccessibilityLabel),
             licenceType
         )
         self.addressAccessibilityLabel = .localizedStringWithFormat(
-            String.dvla.localized("licenceAddressAccessibilityLabel"),
+            String(localized: .DVLA.licenceAddressAccessibilityLabel),
             driverAddress.replacingOccurrences(of: "\n", with: ", ")
         )
     }

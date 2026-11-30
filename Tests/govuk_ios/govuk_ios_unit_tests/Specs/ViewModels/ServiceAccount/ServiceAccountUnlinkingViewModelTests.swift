@@ -45,11 +45,9 @@ struct ServiceAccountUnlinkingViewModelTests {
         sut.unlinkAccount()
         let errorViewModel = try #require(sut.errorViewModel)
         #expect(errorViewModel.title == String.common.localized("genericErrorTitle"))
-        #expect(errorViewModel.body == String.serviceAccount.localized("accountUnlinkingErrorBody"))
-        #expect(errorViewModel.buttonTitle == String.dvla.localized("dvlaAccountErrorButtonTitle"))
-        #expect(errorViewModel.buttonAccessibilityLabel == String.serviceAccount.localized(
-            "accountLinkingErrorButtonTitle"
-        ))
+        #expect(errorViewModel.body == String(localized: .ServiceAccount.accountUnlinkingErrorBody))
+        #expect(errorViewModel.buttonTitle == String(localized: .DVLA.dvlaAccountErrorButtonTitle))
+        #expect(errorViewModel.buttonAccessibilityLabel == String(localized: .ServiceAccount.accountLinkingErrorButtonTitle))
         #expect(errorViewModel.isWebLink == false)
 
         errorViewModel.action?()
