@@ -10,6 +10,7 @@ struct RegistrationNumberField: View {
             TextField("", text: $text)
                 .multilineTextAlignment(.center)
                 .font(.govUK.vehicleRegistrationInputFieldText)
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)
                 .registrationNumberKeyboard()
                 .onChange(of: text) { newValue in
                     let sanitized = RegistrationNumberFormatter.sanitize(
