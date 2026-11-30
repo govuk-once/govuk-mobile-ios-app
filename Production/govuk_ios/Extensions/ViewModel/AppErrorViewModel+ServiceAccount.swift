@@ -8,9 +8,6 @@ extension AppErrorViewModel {
             title: String.common.localized("genericErrorTitle"),
             body: String(localized: .ServiceAccount.accountUnlinkingErrorBody),
             buttonTitle: String(localized: .DVLA.dvlaAccountErrorButtonTitle),
-            buttonAccessibilityLabel: String(
-                localized: .ServiceAccount.accountLinkingErrorButtonTitle
-            ),
             isWebLink: false,
             action: action
         )

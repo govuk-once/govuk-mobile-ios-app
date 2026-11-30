@@ -47,7 +47,6 @@ struct ServiceAccountUnlinkingViewModelTests {
         #expect(errorViewModel.title == String.common.localized("genericErrorTitle"))
         #expect(errorViewModel.body == String(localized: .ServiceAccount.accountUnlinkingErrorBody))
         #expect(errorViewModel.buttonTitle == String(localized: .DVLA.dvlaAccountErrorButtonTitle))
-        #expect(errorViewModel.buttonAccessibilityLabel == String(localized: .ServiceAccount.accountLinkingErrorButtonTitle))
         #expect(errorViewModel.isWebLink == false)
 
         errorViewModel.action?()
