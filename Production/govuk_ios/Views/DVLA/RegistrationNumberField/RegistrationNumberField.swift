@@ -17,6 +17,7 @@ struct RegistrationNumberField: View {
             TextField("", text: $text)
                 .multilineTextAlignment(.center)
                 .font(.govUK.vehicleRegistrationInputFieldText)
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)
                 .registrationNumberKeyboard()
                 .accessibilityValue(spelledOutText)
                 .accessibilityLabel(accessibilityLabel)
