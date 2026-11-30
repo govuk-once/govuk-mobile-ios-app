@@ -13,7 +13,7 @@ class LocalAuthorityPostcodeEntryViewModel: ObservableObject {
     private let localAuthoritySelected: (Authority) -> Void
     let resolveAmbiguityAction: (AmbiguousAuthorities, String) -> Void
     let postcodeEntryViewDescription: String = String(
-        localized: .LocalAuthority.localAuthrorityExplainerViewDescription
+        localized: .LocalAuthority.localAuthorityExplainerViewDesciption
     )
     let postcodeEntryViewTitle: String =  String(
         localized: .LocalAuthority.localAuthorityPostcodeEntryViewTitle
