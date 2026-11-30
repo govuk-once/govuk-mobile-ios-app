@@ -50,7 +50,7 @@ struct ChatFeedbackView: View {
             }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text(.Chat.feedbackGroupAccessibilityLabel))
+        .accessibilityLabel(.Chat.feedbackGroupAccessibilityLabel)
     }
 
     private func isThumbVisible(isPositive: Bool) -> Bool {
@@ -89,7 +89,7 @@ struct ChatFeedbackView: View {
         }
         .accessibilityRemoveTraits(.isButton)
         .accessibilityAddTraits(.isLink)
-        .accessibilityHint(Text(.Chat.feedbackLinkAccessibilityHint))
+        .accessibilityHint(.Chat.feedbackLinkAccessibilityHint)
     }
 
     private var confirmationView: some View {
