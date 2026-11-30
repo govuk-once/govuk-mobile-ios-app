@@ -141,20 +141,20 @@ struct CountryListView: View {
         }
         .keyboardShortcut(.defaultAction)
 
-        Button(String(localized: .Travel.countryListAlertNotNow)) {
+        Button(.Travel.countryListAlertNotNow) {
             viewModel.onNotNowAlertTap(country, text: notNowText)
         }
 
-        Button(String(localized: .Travel.countryListAlertCancel), role: .cancel) {
+        Button(.Travel.countryListAlertCancel, role: .cancel) {
             viewModel.selectedCountry = nil
         }
     }
 
     @ViewBuilder
     private func alertMessage(for country: Country) -> some View {
-        Text(String(localized: .Travel.countryListAlertDescription1(country.name)))
+        Text(.Travel.countryListAlertDescription1(country.name))
         + Text("\n\n")
-        + Text(String(localized: .Travel.countryListAlertDescription2))
+        + Text(.Travel.countryListAlertDescription2)
     }
 
     private var closeButton: some ToolbarContent {
@@ -229,7 +229,7 @@ private struct CountryListEmptyView: View {
                     .frame(height: searchBarPadding)
             }
 
-            Text(String(localized: .Travel.countryListScreenEmptyTitle))
+            Text(.Travel.countryListScreenEmptyTitle)
                 .font(Font.govUK.body)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(Color(GOVUKColors.text.primary))
@@ -253,7 +253,7 @@ private struct CountryListFooterView: View {
     var body: some View {
         Button(action: action) {
             VStack(alignment: .center, spacing: 0) {
-                Text(String(localized: .Travel.countryListFooterMessage))
+                Text(.Travel.countryListFooterMessage)
                     .font(Font.govUK.caption1)
                     .foregroundColor(Color(UIColor.govUK.text.secondary))
                     .multilineTextAlignment(.center)

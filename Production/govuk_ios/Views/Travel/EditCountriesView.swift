@@ -45,26 +45,26 @@ struct EditCountriesView: View {
         )
         .modifier(CountryDetailsSheetModifier(viewModel: viewModel))
         .alert(
-            String(localized: .Travel.editCountriesErrorTitle),
+            .Travel.editCountriesErrorTitle,
             isPresented: .constant(viewModel.displayUnfollowError),
             presenting: viewModel.displayUnfollowError
         ) { _ in
-            Button(String(localized: .Travel.editCountriesErrorButton)) {
+            Button(.Travel.editCountriesErrorButton) {
                 viewModel.clearUnfollowError()
             }
         } message: { _ in
-            Text(String(localized: .Travel.editCountriesErrorDescription))
+            Text(.Travel.editCountriesErrorDescription)
         }
         .alert(
-            String(localized: .Travel.editCountriesErrorTitle),
+            .Travel.editCountriesErrorTitle,
             isPresented: $viewModel.isShowingFollowError,
             presenting: viewModel.isShowingFollowError
         ) { _ in
-            Button(String(localized: .Travel.editCountriesErrorButton)) {
+            Button(.Travel.editCountriesErrorButton) {
                 viewModel.clearFollowError()
             }
         } message: { _ in
-            Text(String(localized: .Travel.editCountriesErrorDescription))
+            Text(.Travel.editCountriesErrorDescription)
         }
     }
 

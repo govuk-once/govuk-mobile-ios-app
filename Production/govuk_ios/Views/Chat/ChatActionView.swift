@@ -48,17 +48,17 @@ struct ChatActionView: View {
         )
         .alert(isPresented: $showClearChatAlert) {
             Alert(
-                title: Text(String.chat.localized("clearAlertTitle")),
-                message: Text(String.chat.localized("clearAlertBodyText")),
+                title: Text(.Chat.clearAlertTitle),
+                message: Text(.Chat.clearAlertBodyText),
                 primaryButton: .destructive(
-                    Text(String.chat.localized("clearAlertConfirmTitle")),
+                    Text(.Chat.clearAlertConfirmTitle),
                     action: {
                         viewModel.newChat()
                         viewModel.trackMenuClearChatConfirmTap()
                     }
                 ),
                 secondaryButton: .cancel(
-                    Text(String.chat.localized("clearAlertDenyTitle")),
+                    Text(.Chat.clearAlertDenyTitle),
                     action: {
                         viewModel.trackMenuClearChatDenyTap()
                     }
