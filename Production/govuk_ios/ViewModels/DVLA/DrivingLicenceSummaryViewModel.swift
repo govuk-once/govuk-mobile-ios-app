@@ -109,10 +109,7 @@ extension DrivingLicenceSummaryViewModel {
         pasteboard: PasteboardInterface = UIPasteboard.general,
         configService: AppConfigServiceInterface
     ) {
-        let licenceType = String.localizedStringWithFormat(
-            String(localized: .DVLA.licenceType),
-            drivingLicence.licenceType
-        )
+        let licenceType = String(localized: .DVLA.licenceType(drivingLicence.licenceType))
         self.licenceType = licenceType
         self.analyticsService = analyticsService
         self.menuSelectionAction = menuSelectionAction
@@ -136,17 +133,16 @@ extension DrivingLicenceSummaryViewModel {
             validToDate: drivingLicence.tokenValidToDate,
             openURLAction: openURLAction
         )
-        self.fullNameAccessibilityLabel = .localizedStringWithFormat(
-            String(localized: .DVLA.licenceFullNameAccessibilityLabel),
-            fullName
+        self.fullNameAccessibilityLabel = String(
+            localized: .DVLA.licenceFullNameAccessibilityLabel(fullName)
         )
-        self.licenceTypeAccessibilityLabel = .localizedStringWithFormat(
-            String(localized: .DVLA.licenceTypeAccessibilityLabel),
-            licenceType
+        self.licenceTypeAccessibilityLabel = String(
+            localized: .DVLA.licenceTypeAccessibilityLabel(licenceType)
         )
-        self.addressAccessibilityLabel = .localizedStringWithFormat(
-            String(localized: .DVLA.licenceAddressAccessibilityLabel),
-            driverAddress.replacingOccurrences(of: "\n", with: ", ")
+        self.addressAccessibilityLabel = String(
+            localized: .DVLA.licenceAddressAccessibilityLabel(
+                driverAddress.replacingOccurrences(of: "\n", with: ", ")
+            )
         )
     }
 }

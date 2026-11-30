@@ -23,8 +23,8 @@ final class ServiceAccountLinkSuccessViewModel: ObservableObject {
     }
 
     var title: String {
-        let format = String(localized: .ServiceAccount.accountLinkSuccessTitle)
-        return String.localizedStringWithFormat(format, accountName).sentenceCased()
+        String(localized: .ServiceAccount.accountLinkSuccessTitle(accountName))
+            .sentenceCased()
     }
 
     var primaryButtonTitle: String {

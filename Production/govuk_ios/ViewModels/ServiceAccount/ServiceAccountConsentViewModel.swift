@@ -24,8 +24,7 @@ final class ServiceAccountConsentViewModel: ObservableObject {
     }
 
     var title: String {
-        let format = String(localized: .ServiceAccount.linkAccountFullScreenTitle)
-        return String.localizedStringWithFormat(format, accountName)
+        String(localized: .ServiceAccount.linkAccountFullScreenTitle(accountName))
     }
 
     var descriptionTop: String {

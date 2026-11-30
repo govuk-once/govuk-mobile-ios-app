@@ -155,10 +155,7 @@ struct DrivingLicenceSummaryViewModelTests {
             analyticsService: MockAnalyticsService(),
             configService: MockAppConfigService()
         )
-        let expectedLicenceType = String.localizedStringWithFormat(
-            String(localized: .DVLA.licenceType),
-            "Provisional"
-        )
+        let expectedLicenceType = String(localized: .DVLA.licenceType("Provisional"))
         #expect(sut.licenceType == expectedLicenceType)
     }
 
@@ -237,9 +234,8 @@ struct DrivingLicenceSummaryViewModelTests {
         )
 
 
-        let expectedAccessibilityLabel = String.localizedStringWithFormat(
-            String(localized: .DVLA.licenceTypeAccessibilityLabel),
-            "Provisional licence"
+        let expectedAccessibilityLabel = String(
+            localized: .DVLA.licenceTypeAccessibilityLabel("Provisional licence")
         )
         #expect(sut.licenceTypeAccessibilityLabel == expectedAccessibilityLabel)
     }
@@ -264,9 +260,10 @@ struct DrivingLicenceSummaryViewModelTests {
         )
 
 
-        let expectedAccessibilityLabel = String.localizedStringWithFormat(
-            String(localized: .DVLA.licenceAddressAccessibilityLabel),
-            "1 LEANDER DRIVE, CASTLETON, OL11 4AB"
+        let expectedAccessibilityLabel = String(
+            localized: .DVLA.licenceAddressAccessibilityLabel(
+                "1 LEANDER DRIVE, CASTLETON, OL11 4AB"
+            )
         )
         #expect(sut.addressAccessibilityLabel == expectedAccessibilityLabel)
     }

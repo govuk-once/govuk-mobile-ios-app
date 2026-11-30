@@ -15,8 +15,9 @@ class AmbiguousAuthoritySelectionViewModel: ObservableObject {
     let dismissAction: () -> Void
     let title = String(localized: .LocalAuthority.ambiguousLocalAuthorityViewTitle)
     lazy var subtitle = {
-        let format = String(localized: .LocalAuthority.ambiguousLocalAuthorityViewSubtitle)
-        return String.localizedStringWithFormat(format, postCode)
+        String(
+            localized: .LocalAuthority.ambiguousLocalAuthorityViewSubtitle(postCode)
+        )
     }()
 
     init(analyticsService: AnalyticsServiceInterface,
