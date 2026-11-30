@@ -6,27 +6,22 @@ struct RegistrationNumberFormContent: View {
     @FocusState private var isFieldFocused: Bool
 
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: 12) {
             StateLabel(content: labelContent)
                 .font(.system(size: 18, weight: .regular))
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.top, 16)
-                .padding(.bottom, 12)
 
             RegistrationNumberField(
                 text: $viewModel.numberPlate,
                 maxCharacters: viewModel.maxCharacters
             )
             .focused($isFieldFocused)
-            .padding(.bottom, 12)
-            .padding(.trailing, 8)
 
             actionButtons
-                .padding(.bottom, 16)
         }
+        .padding(16)
         .animation(.spring(response: 0.3, dampingFraction: 0.8),
                    value: viewModel.isValidPlate)
-        .padding(.horizontal, 16)
         .onAppear { isFieldFocused = true }
     }
 }
@@ -37,18 +32,19 @@ extension RegistrationNumberFormContent {
         HStack(spacing: 8) {
             Button("Cancel", action: viewModel.cancel)
                 .buttonStyle(RegistrationCancelButtonStyle())
+
             if viewModel.isValidPlate {
                 submitButton
+                    .frame(maxHeight: .infinity)
             }
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
-
     private var submitButton: some View {
         LoadingButton(
             viewModel: viewModel.submitButtonViewModel,
             buttonConfiguration: viewModel.submitButtonConfiguration
         )
-        .frame(minHeight: 44)
         .fixedSize(horizontal: false, vertical: true)
         .disabled(!viewModel.isValidPlate || viewModel.isLoading)
         .transition(.opacity.combined(with:

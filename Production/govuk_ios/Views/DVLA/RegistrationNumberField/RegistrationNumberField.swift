@@ -25,6 +25,8 @@ struct RegistrationNumberField: View {
                 clearButton
             }
         }
+        .frame(minHeight: 44) // Matches Figma's 44pt Frame 633391 height
+        .padding(.bottom, 8)  // Matches Figma's 8pt bottom padding
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: text.isEmpty)
     }
 
