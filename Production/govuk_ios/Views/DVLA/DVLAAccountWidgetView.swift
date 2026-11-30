@@ -63,7 +63,7 @@ struct DVLAAccountWidgetView: View {
     private var loadingView: some View {
         ZStack {
             ProgressView()
-                .accessibilityLabel(String(localized: .Topics.loading))
+                .accessibilityLabel(String(localized: .DVLA.loadingAccessibilityLabel))
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 40)
         }
