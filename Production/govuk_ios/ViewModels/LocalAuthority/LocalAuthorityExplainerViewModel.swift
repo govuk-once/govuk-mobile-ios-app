@@ -12,9 +12,6 @@ class LocalAuthorityExplainerViewModel {
     let explainerViewDescription: String = String(
         localized: .LocalAuthority.localAuthorityExplainerViewDesciption
     )
-    let navigationTitle: String = String(
-        localized: .LocalAuthority.localAuthorityNavigationTitle
-    )
     private let analyticsService: AnalyticsServiceInterface
     private let navigateToPostcodeEntry: () -> Void
     let dismissAction: () -> Void
