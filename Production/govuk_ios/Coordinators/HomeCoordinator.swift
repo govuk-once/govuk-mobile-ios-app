@@ -73,7 +73,6 @@ class HomeCoordinator: TabItemCoordinator {
         )
 
         let actions = ViewControllerBuilder.HomeActions(
-            feedbackAction: feedbackAction,
             notificationsAction: notificationsAction,
             recentActivityAction: startRecentActivityCoordinator,
             localAuthorityAction: presentLocalAuthorityCoordinator,
@@ -170,20 +169,6 @@ class HomeCoordinator: TabItemCoordinator {
                 text: String(localized: .Home.notificationWidgetTitle)
             )
             self.notificationService.requestPermissions { _ in self.start(url: nil) }
-        }
-    }
-
-    private var feedbackAction: () -> Void {
-        return { [weak self] in
-            guard let self = self else { return }
-            self.trackWidgetNavigation(
-                text: String(localized: .Home.feedbackWidgetTitle),
-                external: true
-            )
-            let urlOpener: URLOpener = UIApplication.shared
-            urlOpener.openIfPossible(
-                self.deviceInformationProvider.helpAndFeedbackURL(versionProvider: Bundle.main)
-            )
         }
     }
 
