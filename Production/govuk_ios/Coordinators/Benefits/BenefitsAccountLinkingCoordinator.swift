@@ -1,6 +1,5 @@
 import Foundation
 import GovKit
-import SwiftUI
 import UIKit
 
 @MainActor

@@ -2,14 +2,13 @@ import SwiftUI
 import GovKit
 import GovKitUI
 
-struct BenefitsContainerView<OtherContent: View>: View {
+struct BenefitsContainerView<OtherBenefits: View>: View {
     @StateObject private var viewModel: BenefitsContainerViewModel
-    @State private var isShowingSheet = false
-    private let otherContent: () -> OtherContent
+    private let otherContent: () -> OtherBenefits
 
     init(
         viewModel: BenefitsContainerViewModel,
-        @ViewBuilder otherContent: @escaping () -> OtherContent
+        @ViewBuilder otherContent: @escaping () -> OtherBenefits
     ) {
         _viewModel = StateObject(wrappedValue: viewModel)
         self.otherContent = otherContent
@@ -25,15 +24,7 @@ struct BenefitsContainerView<OtherContent: View>: View {
                 benefitsList
             }
         }
-        .sheet(
-            isPresented: $isShowingSheet,
-            onDismiss: handleDismiss
-        ) {
-        }
         .background(Color(uiColor: .govUK.fills.surfaceBackground))
-    }
-
-    func handleDismiss() {
     }
 
     private var viewPicker: some View {
@@ -66,7 +57,7 @@ struct BenefitsContainerView<OtherContent: View>: View {
     }
 }
 
-extension BenefitsContainerView where OtherContent == EmptyView {
+extension BenefitsContainerView where OtherBenefits == EmptyView {
     init(viewModel: BenefitsContainerViewModel) {
         self.init(viewModel: viewModel) {
             EmptyView()

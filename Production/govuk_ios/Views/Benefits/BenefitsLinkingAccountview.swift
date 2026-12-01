@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct BenefitsLinkingAccountview: View {
+struct BenefitsLinkingAccountView: View {
     let viewModel: BenefitsLinkingAccountViewModel
     private let backgroundGreen = Color(red: 16 / 255, green: 112 / 255, blue: 70 / 255)
     private let benefitsList = [

@@ -1,6 +1,5 @@
 import Foundation
 import GovKit
-import SwiftUI
 import UIKit
 
 @MainActor
@@ -27,10 +26,10 @@ final class BenefitsAccountConfirmationCoordinator: BaseCoordinator {
             )
         set(viewController)
     }
+
     private func handleContinue() {
         BenefitsLinkingState.shared.isAccountLinked = true
-        let completion = onLinkingComplete
-        completion()
+        onLinkingComplete()
         let presenter = root.presentingViewController ?? root
         presenter.dismiss(animated: true) { [weak self] in
             self?.finish()
