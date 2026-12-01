@@ -1,6 +1,7 @@
-import UIKit
+import Foundation
 import SwiftUI
 import GovKit
+import UIKit
 
 final class BenefitsTopicWidgetCoordinator: BaseCoordinator,
                                            TopicWidgetProvider {
@@ -9,6 +10,7 @@ final class BenefitsTopicWidgetCoordinator: BaseCoordinator,
     private let configService: AppConfigServiceInterface
     private let coordinatorBuilder: BenefitsCoordinatorBuilding
     private let viewControllerBuilder: BenefitsViewControllerBuilding
+    private var currentTopic: DisplayableTopic?
 
     init(navigationController: UINavigationController,
          analyticsService: AnalyticsServiceInterface,
@@ -25,13 +27,19 @@ final class BenefitsTopicWidgetCoordinator: BaseCoordinator,
     }
 
     override func start(url: URL?) {
-        root.navigationBar.prefersLargeTitles = true
-        root.navigationItem.backButtonDisplayMode = .minimal
-        let coordinator = coordinatorBuilder.benefitsContainer(
-            navigationController: root,
-            viewControllerBuilder: viewControllerBuilder
+        let navigationController = BaseNavigationController()
+        navigationController.navigationBar.prefersLargeTitles = true
+        navigationController.navigationItem.backButtonDisplayMode = .minimal
+
+        let coordinator = coordinatorBuilder.benefitsAccountLinking(
+            navigationController: navigationController,
+            viewControllerBuilder: viewControllerBuilder,
+            coordinatiorBuilder: coordinatorBuilder,
+            onLinkingComplete: { [weak self] in
+                self?.showBenefitsContainer()
+            }
         )
-        start(coordinator)
+        present(coordinator)
     }
 
     func makeWidget(
@@ -42,11 +50,26 @@ final class BenefitsTopicWidgetCoordinator: BaseCoordinator,
         else {
             return nil
         }
+        self.currentTopic = topic
         return widgetViewBuilder.makeBenefitsWidget(
             analyticsService: analyticsService,
             linkAction: { [weak self] in
                 self?.start()
             }
         )
+    }
+
+    private func showBenefitsContainer() {
+        guard let topic = currentTopic else { return }
+
+        let containerCoordinator = coordinatorBuilder.benefitsContainer(
+            navigationController: root,
+            viewControllerBuilder: viewControllerBuilder,
+            topic: topic
+        )
+
+        root.popViewController(animated: false)
+        root.delegate = containerCoordinator
+        containerCoordinator.start()
     }
 }

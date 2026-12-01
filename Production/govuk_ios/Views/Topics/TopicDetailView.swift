@@ -5,16 +5,24 @@ import GovKit
 struct TopicDetailView<T: TopicDetailViewModelInterface>: View {
     @StateObject var viewModel: T
     let widgetView: AnyView?
+    let showHeader: Bool
 
-    init(viewModel: T, widgetView: AnyView?) {
+    init(
+        viewModel: T,
+        widgetView: AnyView?,
+        showHeader: Bool = true
+    ) {
         _viewModel = StateObject(wrappedValue: viewModel)
         self.widgetView = widgetView
+        self.showHeader = showHeader
     }
 
     var body: some View {
         ScrollView {
             VStack {
-                titleView
+                if showHeader {
+                    titleView
+                }
                 widgetView
                 if let errorViewModel = viewModel.errorViewModel {
                     showErrorView(with: errorViewModel)

@@ -1,8 +1,7 @@
 import SwiftUI
 
 struct BenefitsLinkingAccountview: View {
-    var onDismiss: () -> Void = {}
-    var onContinue: () -> Void = {}
+    let viewModel: BenefitsLinkingAccountViewModel
     private let backgroundGreen = Color(red: 16 / 255, green: 112 / 255, blue: 70 / 255)
     private let benefitsList = [
         "Attendance allowance",
@@ -19,7 +18,7 @@ struct BenefitsLinkingAccountview: View {
             backgroundGreen
                 .ignoresSafeArea()
             VStack(alignment: .leading, spacing: 0) {
-                Button(action: onDismiss) {
+                Button(action: viewModel.linkAction) {
                     Image(systemName: "xmark")
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundColor(.black)
@@ -55,7 +54,7 @@ struct BenefitsLinkingAccountview: View {
                     .foregroundColor(.white)
                     .padding(.top, 24)
                 Spacer()
-                Button(action: onContinue) {
+                Button(action: viewModel.linkAction) {
                     Text("Continue")
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundColor(.white)

@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct BenefitsAccountConfirmationView: View {
-    var onContinue: () -> Void = {}
+    @StateObject var viewModel: BenefitsAccountConfirmationViewModel
     private let backgroundGreen = Color(red: 16 / 255, green: 112 / 255, blue: 70 / 255)
     var body: some View {
         ZStack {
@@ -26,7 +26,9 @@ struct BenefitsAccountConfirmationView: View {
                         .lineSpacing(2)
                 }
                 Spacer()
-                Button(action: onContinue) {
+                Button {
+                    viewModel.didTapContinue()
+                } label: {
                     Text("Continue")
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundColor(.white)
@@ -40,5 +42,20 @@ struct BenefitsAccountConfirmationView: View {
             .padding(.horizontal, 24)
         }
         .preferredColorScheme(.dark)
+    }
+}
+
+import Foundation
+
+@MainActor
+final class BenefitsAccountConfirmationViewModel: ObservableObject {
+    private let continueAction: () -> Void
+
+    init(continueAction: @escaping () -> Void) {
+        self.continueAction = continueAction
+    }
+
+    func didTapContinue() {
+        continueAction()
     }
 }
