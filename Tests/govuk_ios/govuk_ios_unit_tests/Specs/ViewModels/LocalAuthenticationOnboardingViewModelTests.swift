@@ -20,9 +20,9 @@ struct LocalAuthenticationOnboardingViewModelTests {
             completionAction: { }
         )
         #expect(sut.iconName == "onboarding_touchid")
-        #expect(sut.title == String.onboarding.localized("touchIdEnrolmentTitle"))
-        #expect(sut.message == String.onboarding.localized("touchIdEnrolmentMessage"))
-        #expect(sut.enrolButtonTitle == String.onboarding.localized("touchIdEnrolmentButtonTitle"))
+        #expect(sut.title == String(localized: .Onboarding.touchIdEnrolmentTitle))
+        #expect(sut.message == String(localized: .Onboarding.touchIdEnrolmentMessage))
+        #expect(sut.enrolButtonTitle == String(localized: .Onboarding.touchIdEnrolmentButtonTitle))
     }
 
     @Test
@@ -39,9 +39,9 @@ struct LocalAuthenticationOnboardingViewModelTests {
         )
 
         #expect(sut.iconName == "onboarding_faceid")
-        #expect(sut.title == String.onboarding.localized("faceIdEnrolmentTitle"))
-        #expect(sut.message == String.onboarding.localized("faceIdEnrolmentMessage"))
-        #expect(sut.enrolButtonTitle == String.onboarding.localized("faceIdEnrolmentButtonTitle"))
+        #expect(sut.title == String(localized: .Onboarding.faceIdEnrolmentTitle))
+        #expect(sut.message == String(localized: .Onboarding.faceIdEnrolmentMessage))
+        #expect(sut.enrolButtonTitle == String(localized: .Onboarding.faceIdEnrolmentButtonTitle))
     }
 
     @Test

@@ -53,7 +53,7 @@ struct SearchBarView: UIViewRepresentable {
         ]
 
         searchBar.searchTextField.attributedPlaceholder = NSAttributedString(
-            string: String.search.localized("searchBarPlaceholder"),
+            string: String(localized: .Search.searchBarPlaceholder),
             attributes: [
                 .foregroundColor: secondaryTextColor,
                 .font: UIFont.govUK.body

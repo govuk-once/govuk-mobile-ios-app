@@ -143,7 +143,7 @@ struct VehicleDetailView: View {
                 } label: {
                     Image(systemName: "ellipsis")
                 }
-                .accessibilityLabel(String.dvla.localized("moreOptionsButtonAccessibilityLabel"))
+                .accessibilityLabel(String(localized: .DVLA.moreOptionsButtonAccessibilityLabel))
             }
         }
     }

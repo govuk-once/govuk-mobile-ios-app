@@ -360,8 +360,8 @@ class SettingsViewModelTests {
     @Test(arguments:
             zip([NotificationPermissionState.authorized,
                  .denied],
-                [String.settings.localized("notificationsAlertTitleEnabled"),
-                 String.settings.localized("notificationsAlertTitleDisabled")
+                [String(localized: .Settings.notificationsAlertTitleEnabled),
+                 String(localized: .Settings.notificationsAlertTitleDisabled)
                 ])
     )
     func notificationSettingsAlertTitles_returnCorrectText(
@@ -399,8 +399,8 @@ class SettingsViewModelTests {
 
     @Test(arguments: zip([NotificationPermissionState.authorized,
                           .denied],
-                         [String.settings.localized("notificationsAlertBodyEnabled"),
-                          String.settings.localized("notificationsAlertBodyDisabled")
+                         [String(localized: .Settings.notificationsAlertBodyEnabled),
+                          String(localized: .Settings.notificationsAlertBodyDisabled)
                          ])
     )
     func notificationSettingsAlertBodys_returnCorrectText(
@@ -598,8 +598,7 @@ class SettingsViewModelTests {
                 object: nil
             )
         }
-        #expect(result.notificationSettingsAlertTitle == String.settings.localized(
-            "notificationsAlertTitleDisabled")
+        #expect(result.notificationSettingsAlertTitle == String(localized: .Settings.notificationsAlertTitleDisabled)
         )
     }
 
@@ -641,8 +640,7 @@ class SettingsViewModelTests {
                 object: nil
             )
         }
-        #expect(result.notificationSettingsAlertBody == String.settings.localized(
-            "notificationsAlertBodyDisabled")
+        #expect(result.notificationSettingsAlertBody == String(localized: .Settings.notificationsAlertBodyDisabled)
         )
     }
 
@@ -683,8 +681,7 @@ class SettingsViewModelTests {
                 object: nil
             )
         }
-        #expect(result.notificationSettingsAlertTitle == String.settings.localized(
-            "notificationsAlertTitleEnabled")
+        #expect(result.notificationSettingsAlertTitle == String(localized: .Settings.notificationsAlertTitleEnabled)
         )
     }
 
@@ -725,8 +722,7 @@ class SettingsViewModelTests {
                 object: nil
             )
         }
-        #expect(result.notificationSettingsAlertBody == String.settings.localized(
-            "notificationsAlertBodyEnabled")
+        #expect(result.notificationSettingsAlertBody == String(localized: .Settings.notificationsAlertBodyEnabled)
         )
     }
 

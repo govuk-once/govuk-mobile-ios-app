@@ -11,7 +11,7 @@ class HomeViewController: BaseViewController {
         let uiImageView = UIImageView(image: .homeLogo)
         uiImageView.translatesAutoresizingMaskIntoConstraints = false
         uiImageView.isAccessibilityElement = true
-        uiImageView.accessibilityLabel = String.home.localized("logoAccessibilityTitle")
+        uiImageView.accessibilityLabel = String(localized: .Home.logoAccessibilityTitle)
         uiImageView.accessibilityTraits = .header
         return uiImageView
     }()
@@ -134,7 +134,7 @@ class HomeViewController: BaseViewController {
             NSAttributedString.Key.font: UIFont.govUK.body,
         ]
         searchBar.searchTextField.attributedPlaceholder = NSAttributedString(
-            string: String.search.localized("searchBarPlaceholder"),
+            string: String(localized: .Search.searchBarPlaceholder),
             attributes: [
                 NSAttributedString.Key.foregroundColor: secondaryTextColor,
                 NSAttributedString.Key.font: UIFont.govUK.body

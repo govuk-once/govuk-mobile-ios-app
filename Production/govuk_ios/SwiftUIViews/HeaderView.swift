@@ -18,13 +18,13 @@ struct HeaderView: View {
                 .font(Font.govUK.title1)
                 .multilineTextAlignment(.leading)
                 .accessibilityAddTraits(.isHeader)
-                .accessibilityLabel(Text(title))
+                .accessibilityLabel(title)
             Text(subheading)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .foregroundColor(Color(UIColor.govUK.text.primary))
                 .font(Font.govUK.body)
                 .multilineTextAlignment(.leading)
-                .accessibilityLabel(Text(subheading))
+                .accessibilityLabel(subheading)
         }
     }
 }

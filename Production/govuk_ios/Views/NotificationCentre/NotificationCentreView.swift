@@ -174,7 +174,7 @@ private struct NotificationCentreRow: View {
                     .frame(width: 10, height: 10)
                     .padding(.horizontal, 16)
                     .accessibilityHidden(!notification.isUnread)
-                    .accessibilityLabel(Text(.NotificationCentre.notificationUnreadA11YLabel))
+                    .accessibilityLabel(.NotificationCentre.notificationUnreadA11YLabel)
                     .accessibilitySortPriority(1) // Read it out last
 
                 VStack(alignment: .leading, spacing: 0) {

@@ -42,22 +42,12 @@ final class TopicsWidgetViewModel: ObservableObject {
         "editButtonTitle"
     )
 
-    let editButtonAccessibilityLabel = String.home.localized(
-        "editTopicsAccessibilityLabel"
-    )
+    let editButtonAccessibilityLabel = String(localized: .Home.editTopicsAccessibilityLabel)
 
-    let personalisedTopicsPickerTitle = String.home.localized(
-        "personalisedTopicsPickerTitle"
-    )
-    let allTopicsPickerTitle = String.home.localized(
-        "allTopicsPickerTitle"
-    )
-    let emptyStateTitle = String.home.localized(
-        "topicsEmptyStateTitle"
-    )
-    let widgetTitle = String.home.localized(
-        "topicsWidgetTitle"
-    )
+    let personalisedTopicsPickerTitle = String(localized: .Home.personalisedTopicsPickerTitle)
+    let allTopicsPickerTitle = String(localized: .Home.allTopicsPickerTitle)
+    let emptyStateTitle = String(localized: .Home.topicsEmptyStateTitle)
+    let widgetTitle = String(localized: .Home.topicsWidgetTitle)
 
     init(topicsService: TopicsServiceInterface,
          analyticsService: AnalyticsServiceInterface,

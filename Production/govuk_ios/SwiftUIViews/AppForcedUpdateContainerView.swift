@@ -25,7 +25,7 @@ struct AppForcedUpdateContainerView: View {
                 .primary,
                 viewModel: viewModel.updateButtonViewModel
             )
-            .accessibilityLabel(Text(viewModel.updateButtonTitle))
+            .accessibilityLabel(viewModel.updateButtonTitle)
             .frame(minHeight: 44, idealHeight: 44)
             .padding([.top, .horizontal], 16)
             .ignoresSafeArea()
