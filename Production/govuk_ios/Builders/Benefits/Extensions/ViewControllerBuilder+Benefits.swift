@@ -20,7 +20,7 @@ protocol BenefitsViewControllerBuilding: AnyObject {
         linkAction: @escaping () -> Void
     ) -> UIViewController
 
-    func makeBenefitsLinkingAccountConfirmation(
+    func makeBenefitsLinkingConfirmationView(
         continueAction: @escaping () -> Void
     ) -> UIViewController
 }
@@ -51,8 +51,8 @@ extension ViewControllerBuilder: BenefitsViewControllerBuilding {
             actions: actions
         )
 
-        let containerViewModel = BenefitsContainerViewModel()
-        let view = BenefitsContainerView(viewModel: containerViewModel) {
+        let viewModel = BenefitsContainerViewModel()
+        let view = BenefitsContainerView(viewModel: viewModel) {
             TopicDetailView(
                 viewModel: topicViewModel,
                 widgetView: nil,
@@ -86,7 +86,7 @@ extension ViewControllerBuilder: BenefitsViewControllerBuilding {
         return viewController
     }
 
-    func makeBenefitsLinkingAccountConfirmation(
+    func makeBenefitsLinkingConfirmationView(
         continueAction: @escaping () -> Void
     ) -> UIViewController {
         let viewModel = BenefitsAccountConfirmationViewModel(

@@ -20,7 +20,7 @@ final class BenefitsAccountConfirmationCoordinator: BaseCoordinator {
 
     override func start(url: URL?) {
         let viewController = viewControllerBuilder
-            .makeBenefitsLinkingAccountConfirmation(
+            .makeBenefitsLinkingConfirmationView(
                 continueAction: { [weak self] in
                     self?.handleContinue()
                 }
