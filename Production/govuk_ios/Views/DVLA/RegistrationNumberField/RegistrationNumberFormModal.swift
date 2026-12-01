@@ -15,7 +15,7 @@ struct RegistrationNumberFormModal: View {
                     viewModel: viewModel
                 )
                 .background(Color(uiColor: .govUK.fills.registrationFormBackgroundColor))
-                .cornerRadius(33)
+                .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
                 .shadow(color: .black.opacity(0.15), radius: 15, x: 0, y: 5)
                 .padding(.horizontal, 8)
                 .padding(.bottom, 8)

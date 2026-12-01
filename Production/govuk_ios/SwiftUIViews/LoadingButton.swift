@@ -12,7 +12,7 @@ struct LoadingButton: UIViewRepresentable {
 
     let viewModel: LoadingUIButton.ButtonViewModel
     let buttonConfiguration: LoadingUIButton.ButtonConfiguration
-    var verticalInset: CGFloat = 10
+    var verticalInset: CGFloat = 8
 
     func makeCoordinator() -> Coordinator {
         Coordinator(action: viewModel.action)

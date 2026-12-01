@@ -74,7 +74,8 @@ final class RegistrationNumberFormViewModel: ObservableObject {
             textColor: .govUK.text.header,
             backgroundColor: .primaryBlue,
             focusedTextColor: .black,
-            focusedBackgroundColor: .primaryYellow
+            focusedBackgroundColor: .primaryYellow,
+            cornerRadius: 14
         )
     }
 

@@ -55,6 +55,7 @@ final class LoadingUIButton: UIButton {
     private func configureAppearance(for state: UIControl.State? = nil) {
         let localState = state ?? self.state
         let config = buttonConfiguration
+        configuration?.background.cornerRadius = config.cornerRadius
         if localState.contains(.focused) {
             configuration?.background.backgroundColor = config.focusedBackgroundColor
             configuration?.baseForegroundColor = config.focusedTextColor
@@ -91,7 +92,7 @@ final class LoadingUIButton: UIButton {
             trailing: 16
         )
         config.cornerStyle = .fixed
-        config.background.cornerRadius = 15
+        config.background.cornerRadius = buttonConfiguration.cornerRadius
         config.titleAlignment = .center
         self.configuration = config
     }
@@ -152,5 +153,6 @@ extension LoadingUIButton {
         let backgroundColor: UIColor
         let focusedTextColor: UIColor
         let focusedBackgroundColor: UIColor
+        var cornerRadius: CGFloat = 15
     }
 }
