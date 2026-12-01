@@ -1,6 +1,5 @@
-import Foundation
-import Testing
 import FactoryKit
+import Testing
 import UIKit
 
 @testable import govuk_ios
@@ -14,12 +13,20 @@ struct CoordinatorBuilderBenefitsTests {
         let container = Container()
         container.analyticsService.register(factory: { MockAnalyticsService() })
         let subject = CoordinatorBuilder(container: container)
+
         let coordinator = subject.benefitsContainer(
             navigationController: UINavigationController(),
-            viewControllerBuilder: ViewControllerBuilder()
+            viewControllerBuilder: ViewControllerBuilder(),
+            topic: StubDisplayableTopic()
         )
 
         #expect(coordinator is BenefitsContainerCoordinator)
     }
 }
+
+//private struct StubDisplayableTopic: DisplayableTopic {
+//    let ref: String = "benefits"
+//    let title: String = "Benefits"
+//    let topicDescription: String? = "Benefits description"
+//}
 
