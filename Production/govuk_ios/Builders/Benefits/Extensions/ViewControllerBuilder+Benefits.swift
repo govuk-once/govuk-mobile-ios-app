@@ -75,7 +75,7 @@ extension ViewControllerBuilder: BenefitsViewControllerBuilding {
         let viewModel = BenefitsLinkingAccountViewModel(
             linkAction: linkAction
         )
-        let view = BenefitsLinkingAccountview(
+        let view = BenefitsLinkingAccountView(
             viewModel: viewModel
         )
         let viewController = HostingViewController(

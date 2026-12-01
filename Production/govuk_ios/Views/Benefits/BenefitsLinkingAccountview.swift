@@ -2,7 +2,9 @@ import SwiftUI
 
 struct BenefitsLinkingAccountView: View {
     let viewModel: BenefitsLinkingAccountViewModel
-    private let backgroundGreen = Color(red: 16 / 255, green: 112 / 255, blue: 70 / 255)
+    private let backgroundGreen = Color(
+        uiColor: .govUK.fills.surfaceCardLinkAccount
+    )
     private let benefitsList = [
         "Attendance allowance",
         "DLA for adults",
@@ -13,59 +15,85 @@ struct BenefitsLinkingAccountView: View {
         "PIP",
         "State pension payments."
     ]
+
     var body: some View {
         ZStack {
             backgroundGreen
                 .ignoresSafeArea()
             VStack(alignment: .leading, spacing: 0) {
-                Button(action: viewModel.linkAction) {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundColor(.black)
-                        .frame(width: 40, height: 40)
-                        .background(Color.white.opacity(0.45))
-                        .clipShape(Circle())
-                }
-                .padding(.top, 12)
-                Text("Add your benefits and state pension payment information")
-                    .font(.system(size: 30, weight: .bold))
-                    .foregroundColor(.white)
-                    .lineSpacing(2)
-                    .padding(.top, 36)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("You can see information for:")
-                        .font(.system(size: 20, weight: .regular))
-                        .foregroundColor(.white)
-                    ForEach(benefitsList, id: \.self) { item in
-                        HStack(alignment: .top, spacing: 12) {
-                            Text("•")
-                                .font(.system(size: 20, weight: .bold))
-                                .foregroundColor(.white)
-                            Text(item)
-                                .font(.system(size: 20, weight: .regular))
-                                .foregroundColor(.white)
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Button(action: viewModel.linkAction) {
+                            Image(systemName: "xmark")
+                                .font(.system(size: 16, weight: .semibold))
+                                .foregroundColor(.black)
+                                .frame(width: 40, height: 40)
+                                .background(Color.white.opacity(0.45))
+                                .clipShape(Circle())
                         }
-                        .padding(.leading, 8)
+                        .padding(.top, 16)
+
+                        Text("Add your benefits and state pension payment information")
+                            .font(.govUK.largeTitleBold)
+                            .foregroundColor(Color(uiColor: .govUK.text.linkAccountButton))
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 24)
+
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("You can see information for:")
+                                .font(.govUK.body)
+                                .foregroundColor(Color(uiColor: .govUK.text.linkAccountButton))
+                                .padding(.bottom, 2)
+                            ForEach(benefitsList, id: \.self) { item in
+                                HStack(alignment: .top, spacing: 10) {
+                                    Text("•")
+                                        .font(.govUK.body)
+                                        .foregroundColor(
+                                            Color(
+                                                uiColor: .govUK.text.linkAccountButton
+                                            )
+                                        )
+                                    Text(item)
+                                        .font(.govUK.body)
+                                        .foregroundColor(
+                                            Color(
+                                                uiColor: .govUK.text.linkAccountButton
+                                            )
+                                        )
+                                        .fixedSize(
+                                            horizontal: false,
+                                            vertical: true
+                                        )
+                                }
+                                .padding(.leading, 8)
+                            }
+                        }
+                        .padding(.top, 16)
+
+                        Text("We'll take you to your web browser to sign in.")
+                            .font(.govUK.body)
+                            .foregroundColor(Color(uiColor: .govUK.text.linkAccountButton))
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 16)
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.bottom, 16)
                 }
-                .padding(.top, 24)
-                Text("We'll take you to your web browser to sign in.")
-                    .font(.system(size: 20, weight: .regular))
-                    .foregroundColor(.white)
-                    .padding(.top, 24)
-                Spacer()
+
                 Button(action: viewModel.linkAction) {
                     Text("Continue")
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundColor(.white)
+                        .font(.govUK.bodySemibold)
+                        .foregroundColor(Color(uiColor: .govUK.text.linkAccountButton))
                         .frame(maxWidth: .infinity)
-                        .frame(height: 52)
+                        .frame(height: 50)
                         .background(Color.black)
                         .cornerRadius(12)
                 }
+                .padding(.top, 8)
                 .padding(.bottom, 16)
             }
-            .padding(.horizontal, 24)
+            .toolbar(.hidden, for: .navigationBar)
+            .padding(.horizontal, 16)
         }
         .preferredColorScheme(.dark)
     }
