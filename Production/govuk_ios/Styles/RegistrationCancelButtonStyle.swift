@@ -2,11 +2,11 @@ import SwiftUI
 import GovKitUI
 
 struct RegistrationCancelButtonStyle: ButtonStyle {
-    let cornerRadius: CGFloat = 15
+    let cornerRadius: CGFloat = 14
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .padding(.vertical, 10)
+            .padding(.vertical, 8)
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, minHeight: 44, maxHeight: .infinity)
             .background(Color(uiColor: UIColor.govUK.fills.cancelButtonBackground))
