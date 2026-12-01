@@ -23,3 +23,18 @@ struct RegistrationNumberFormModal: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("RegistrationNumberFormModal") {
+    RegistrationNumberFormModal(
+        viewModel: .init(
+            lookupService: { _ in
+                return .failure(.notFound(message: "nope"))
+            },
+         onSuccess: { _ in
+         },
+         onCancel: {
+         })
+    )
+}
+#endif // DEBUG
