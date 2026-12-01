@@ -7,11 +7,11 @@ struct RegistrationNumberFormContent: View {
     @FocusState private var isFieldFocused: Bool
 
     var body: some View {
-        VStack(spacing: 16) { // Balanced spacing between label, field, and buttons
+        VStack(spacing: 4) { // Tightened inner vertical spacing
             StateLabel(content: labelContent)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, labelContent.isError ? 0 : 4)
                 .accessibilitySortPriority(0)
-                .padding(.horizontal, 4) // Subtle optical alignment with rounded buttons
 
             RegistrationNumberField(
                 text: $viewModel.numberPlate,
@@ -27,7 +27,7 @@ struct RegistrationNumberFormContent: View {
                 .accessibilitySortPriority(-1)
         }
         .padding(.horizontal, 16)
-        .padding(.top, 20)
+        .padding(.top, 16) // Reset top inset back to compact normal state
         .padding(.bottom, 16)
         .animation(.spring(response: 0.3, dampingFraction: 0.8),
                    value: viewModel.isValidPlate)
