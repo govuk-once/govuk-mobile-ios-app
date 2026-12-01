@@ -126,6 +126,7 @@ class EditCountriesViewModel: ObservableObject {
 
     @MainActor
     func requestToggle(slug: String, enabled: Bool) async {
+        trackNotificationsToggle(slug: slug, enabled: enabled)
         guard enabled else {
             await toggleNotifications(slug: slug, enabled: false)
             return
@@ -133,7 +134,9 @@ class EditCountriesViewModel: ObservableObject {
         if await notificationService.needsTravelAlertsPermissionFlow {
             selectedCountryNotificationEnabled = true
             rationaleFlowSlug = slug
-            rationaleFlowOutcome = .declined
+            // Stays .none until the permission screen finishes the flow, so a
+            // dismissal while it's still .none means the user swiped it away.
+            rationaleFlowOutcome = .none
             showNotificationsRationale = true
         } else {
             await toggleNotifications(slug: slug, enabled: true)
@@ -197,24 +200,29 @@ class EditCountriesViewModel: ObservableObject {
     private func fetchCountryList(forceRefresh: Bool = false) async {
         viewState = .loading
         countriesSection = []
+        let service = travelService
 
-        travelService.getGroups(forceRefresh: forceRefresh) { [weak self] result in
-            Task { @MainActor in
-                switch result {
-                case .success(let groups):
-                    self?.travelService.getCountries(
-                        forceRefresh: forceRefresh
-                    ) { [weak self] countriesResult in
-                        Task { @MainActor in
-                            let countries = (try? countriesResult.get()) ?? []
-                            self?.buildRows(from: groups, countries: countries)
-                            self?.buildFooterRow()
-                        }
-                    }
-                case .failure(let error):
-                    self?.handleCountryFetchError(error)
+        async let groupsFetch: Result<[TravelGroup], TravelError> =
+            withCheckedContinuation { continuation in
+                service.getGroups(forceRefresh: forceRefresh) {
+                    continuation.resume(returning: $0)
                 }
             }
+        async let countriesFetch: Result<[Country], TravelError> =
+            withCheckedContinuation { continuation in
+                service.getCountries(forceRefresh: forceRefresh) {
+                    continuation.resume(returning: $0)
+                }
+            }
+
+        let (groupsResult, countriesResult) = await (groupsFetch, countriesFetch)
+
+        switch (groupsResult, countriesResult) {
+        case (.success(let groups), .success(let countries)):
+            buildRows(from: groups, countries: countries)
+            buildFooterRow()
+        case (.failure(let error), _), (_, .failure(let error)):
+            handleCountryFetchError(error)
         }
     }
 
@@ -260,7 +268,7 @@ class EditCountriesViewModel: ObservableObject {
                 rows: rows,
                 footer: nil
             )]
-        } else {
+        } else if !groups.isEmpty {
             self.navigateBackAction()
             return
         }
@@ -281,10 +289,6 @@ class EditCountriesViewModel: ObservableObject {
         footerSection = [GroupedListSection(
             heading: nil, rows: footerRow, footer: nil)
         ]
-    }
-
-    func openCountryList() {
-        isShowingList = true
     }
 
     func didDismissList(forceRefresh: Bool) {
@@ -357,12 +361,28 @@ class EditCountriesViewModel: ObservableObject {
         case .error:
             selectedCountryNotificationEnabled = false
             displayToggleError = true
-        case .declined, .none:
+        case .declined:
+            selectedCountryNotificationEnabled = false
+        case .none:
+            // Swiping the permission screen away declines, the same as "Not now"
+            analyticsService.track(event: NotificationsRationaleViewModel.notNowEvent)
             selectedCountryNotificationEnabled = false
         }
         rationaleFlowSlug = nil
         rationaleFlowOutcome = .none
         rationaleViewModel = nil
+    }
+
+    private func trackNotificationsToggle(slug: String, enabled: Bool) {
+        guard let countryName = allCountries.first(where: { $0.slug == slug })?.name
+        else { return }
+        analyticsService.track(
+            event: AppEvent.toggle(
+                text: countryName,
+                section: EditCountriesAnalyticsKeys.section,
+                isOn: enabled
+            )
+        )
     }
 
     private func showCountryDetails(country: Country, subgroup: String) {
