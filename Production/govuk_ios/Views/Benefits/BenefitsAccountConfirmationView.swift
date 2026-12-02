@@ -19,10 +19,9 @@ struct BenefitsAccountConfirmationView: View {
                         Circle()
                             .fill(Color.white)
                             .frame(width: 72, height: 72)
-
                         Image(systemName: "checkmark")
                             .font(.system(size: 32, weight: .semibold))
-                            .foregroundColor(backgroundGreen)
+                            .foregroundColor(Color(uiColor: .govUK.text.primary))
                     }
                     .accessibilityHidden(true)
                     Text("Benefits payment\ninformation linked")
@@ -31,7 +30,6 @@ struct BenefitsAccountConfirmationView: View {
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-
                 Spacer()
                 SwiftUIButton(
                     .blackPrimaryButton,

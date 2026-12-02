@@ -63,6 +63,8 @@ extension ViewControllerBuilder: BenefitsViewControllerBuilding {
         let viewController = HostingViewController(
             rootView: view
         )
+        viewController.navigationController?.navigationBar.prefersLargeTitles = true
+
         viewController.view.backgroundColor = .clear
         viewController.title = "Benefits"
         viewController.navigationItem.largeTitleDisplayMode = .always

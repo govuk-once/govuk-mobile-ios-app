@@ -31,6 +31,7 @@ final class BenefitsContainerCoordinator: BaseCoordinator {
     }
 
     override func start(url: URL?) {
+        root.navigationBar.prefersLargeTitles = true
         let viewController = viewControllerBuilder.makeBenefitsContainer(
             topic: topic,
             topicsService: topicsService,
@@ -48,6 +49,7 @@ final class BenefitsContainerCoordinator: BaseCoordinator {
         )
         push(viewController, animated: false)
     }
+
 
     private func pushSubtopic(_ localTopic: DisplayableTopic) {
         guard let builder = viewControllerBuilder as? ViewControllerBuilder else { return }
