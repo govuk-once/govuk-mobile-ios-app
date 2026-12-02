@@ -15,7 +15,8 @@ struct RegistrationNumberFormContent: View {
 
             RegistrationNumberField(
                 text: $viewModel.numberPlate,
-                maxCharacters: viewModel.maxCharacters
+                maxCharacters: viewModel.maxCharacters,
+                accessibilityLabel: labelContent.text
             )
             .focused($isFieldFocused)
             .padding(.bottom, 12)
