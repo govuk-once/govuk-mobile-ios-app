@@ -26,8 +26,9 @@ class MockOneSignalServiceClient: OneSignalServiceClient {
         _receivedInitializeAppId = appId
     }
     
+    static var _receivedConsentGivenValue: Bool?
     static func setConsentGiven(_ given: Bool) {
-
+        _receivedConsentGivenValue = given
     }
     
     static var Notifications: any OSNotifications.Type {

@@ -25,7 +25,46 @@ class NotificationServiceTests {
         #expect(mockOneSignalClient._receivedConsentRequiredValue == true)
         #expect(mockOneSignalClient._receivedInitializeAppId == mockEnvironmentService.oneSignalAppId)
     }
-    
+
+    @Test
+    func didFinishLaunching_previouslyConsented_restoresConsentToOneSignal() {
+        let mockOneSignalClient = MockOneSignalServiceClient.self
+        mockOneSignalClient._receivedConsentGivenValue = nil
+        let mockDefaults = MockUserDefaultsService()
+        mockDefaults.set(bool: true, forKey: .notificationsConsentGranted)
+        let sut = NotificationService(
+            environmentService: MockAppEnvironmentService(),
+            notificationCenter: MockUserNotificationCenter(),
+            configService: MockAppConfigService(),
+            userDefaultsService: mockDefaults,
+            oneSignalServiceClient: mockOneSignalClient,
+            notificationCentreService: { MockNotificationCentreService() }
+        )
+
+        sut.appDidFinishLaunching(launchOptions: nil)
+
+        #expect(mockOneSignalClient._receivedConsentGivenValue == true)
+    }
+
+    @Test
+    func didFinishLaunching_notPreviouslyConsented_doesNotSetConsentGiven() {
+        let mockOneSignalClient = MockOneSignalServiceClient.self
+        mockOneSignalClient._receivedConsentGivenValue = nil
+        let mockDefaults = MockUserDefaultsService()
+        let sut = NotificationService(
+            environmentService: MockAppEnvironmentService(),
+            notificationCenter: MockUserNotificationCenter(),
+            configService: MockAppConfigService(),
+            userDefaultsService: mockDefaults,
+            oneSignalServiceClient: mockOneSignalClient,
+            notificationCentreService: { MockNotificationCentreService() }
+        )
+
+        sut.appDidFinishLaunching(launchOptions: nil)
+
+        #expect(mockOneSignalClient._receivedConsentGivenValue == nil)
+    }
+
         @Test
         func shouldRequestPermissions_statusNotDetermined_returnsTrue() async {
             let mockUserNotificationCenter = MockUserNotificationCenter()
