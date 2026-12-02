@@ -14,7 +14,7 @@ struct ViewControllerBuilderBenefitsTests {
     func makeBenefitsContainer_returnsExpectedResult() async {
         let coreData = await CoreDataRepository.arrangeAndLoad
         let subject = ViewControllerBuilder()
-        let result = subject.makeBenefitsContainer(
+        let result = subject.makeBenefitsContainerView(
             topic: StubDisplayableTopic(),
             topicsService: MockTopicsService(),
             analyticsService: MockAnalyticsService(),

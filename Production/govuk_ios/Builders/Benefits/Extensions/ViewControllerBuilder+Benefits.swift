@@ -6,7 +6,7 @@ import UIKit
 @MainActor
 protocol BenefitsViewControllerBuilding: AnyObject {
     // swiftlint:disable:next function_parameter_count
-    func makeBenefitsContainer(
+    func makeBenefitsContainerView(
         topic: DisplayableTopic,
         topicsService: TopicsServiceInterface,
         analyticsService: AnalyticsServiceInterface,
@@ -28,7 +28,7 @@ protocol BenefitsViewControllerBuilding: AnyObject {
 @MainActor
 extension ViewControllerBuilder: BenefitsViewControllerBuilding {
     // swiftlint:disable:next function_parameter_count
-    func makeBenefitsContainer(
+    func makeBenefitsContainerView(
         topic: DisplayableTopic,
         topicsService: TopicsServiceInterface,
         analyticsService: AnalyticsServiceInterface,

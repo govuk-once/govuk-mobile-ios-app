@@ -31,7 +31,7 @@ final class BenefitsAccountLinkingCoordinator: BaseCoordinator {
     }
 
     func navigateToConfirmationView() {
-        let coordinator = coordinatiorBuilder.benefitsAccountConfirmationCoordinator(
+        let coordinator = coordinatiorBuilder.benefitsAccountConfirmation(
             navigationController: root,
             viewControllerBuilder: viewControllerBuilder,
             onLinkingComplete: onLinkingComplete

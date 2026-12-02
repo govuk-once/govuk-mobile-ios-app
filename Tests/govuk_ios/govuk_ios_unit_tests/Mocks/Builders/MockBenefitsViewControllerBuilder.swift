@@ -12,7 +12,7 @@ final class MockBenefitsViewControllerBuilder: BenefitsViewControllerBuilding {
     var _receivedBenefitsOpenAction: ((URL) -> Void)?
 
     // swiftlint:disable:next function_parameter_count
-    func makeBenefitsContainer(
+    func makeBenefitsContainerView(
         topic: DisplayableTopic,
         topicsService: TopicsServiceInterface,
         analyticsService: AnalyticsServiceInterface,

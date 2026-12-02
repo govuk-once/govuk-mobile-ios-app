@@ -46,7 +46,7 @@ final class MockBenefitsCoordinatorBuilder: BenefitsCoordinatorBuilding {
     var _receivedBenefitsAccountConfirmationViewControllerBuilder: BenefitsViewControllerBuilding?
     var _receivedBenefitsAccountConfirmationOnLinkingComplete: (() -> Void)?
 
-    func benefitsAccountConfirmationCoordinator(
+    func benefitsAccountConfirmation(
         navigationController: UINavigationController,
         viewControllerBuilder: BenefitsViewControllerBuilding,
         onLinkingComplete: @escaping () -> Void

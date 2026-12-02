@@ -1,7 +1,6 @@
 import Foundation
 import GovKitUI
 
-
 final class BenefitsAccountConfirmationViewModel: ObservableObject {
     private let continueAction: () -> Void
 

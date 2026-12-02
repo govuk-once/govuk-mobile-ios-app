@@ -19,7 +19,7 @@ protocol BenefitsCoordinatorBuilding {
         onLinkingComplete: @escaping () -> Void
     ) -> BaseCoordinator
 
-    func benefitsAccountConfirmationCoordinator(
+    func benefitsAccountConfirmation(
         navigationController: UINavigationController,
         viewControllerBuilder: BenefitsViewControllerBuilding,
         onLinkingComplete: @escaping () -> Void
@@ -42,7 +42,7 @@ extension CoordinatorBuilder: BenefitsCoordinatorBuilding {
         )
     }
 
-    func benefitsAccountConfirmationCoordinator(
+    func benefitsAccountConfirmation(
         navigationController: UINavigationController,
         viewControllerBuilder: BenefitsViewControllerBuilding,
         onLinkingComplete: @escaping () -> Void
