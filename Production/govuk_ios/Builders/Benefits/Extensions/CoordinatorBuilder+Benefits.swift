@@ -7,15 +7,15 @@ import FactoryKit
 @MainActor
 protocol BenefitsCoordinatorBuilding {
     func benefitsContainer(
-    navigationController: UINavigationController,
-    viewControllerBuilder: BenefitsViewControllerBuilding,
-    topic: DisplayableTopic
+        navigationController: UINavigationController,
+        viewControllerBuilder: BenefitsViewControllerBuilding,
+        topic: DisplayableTopic
     ) -> BaseCoordinator
 
     func benefitsAccountLinking(
         navigationController: UINavigationController,
         viewControllerBuilder: BenefitsViewControllerBuilding,
-        coordinatiorBuilder: BenefitsCoordinatorBuilding,
+        coordinatorBuilder: BenefitsCoordinatorBuilding,
         onLinkingComplete: @escaping () -> Void
     ) -> BaseCoordinator
 
@@ -31,13 +31,13 @@ extension CoordinatorBuilder: BenefitsCoordinatorBuilding {
     func benefitsAccountLinking(
         navigationController: UINavigationController,
         viewControllerBuilder: BenefitsViewControllerBuilding,
-        coordinatiorBuilder: BenefitsCoordinatorBuilding,
+        coordinatorBuilder: BenefitsCoordinatorBuilding,
         onLinkingComplete: @escaping () -> Void
     ) -> BaseCoordinator {
         BenefitsAccountLinkingCoordinator(
             navigationController: navigationController,
             viewControllerBuilder: viewControllerBuilder,
-            coordinatiorBuilder: coordinatiorBuilder,
+            coordinatiorBuilder: coordinatorBuilder,
             onLinkingComplete: onLinkingComplete
         )
     }
