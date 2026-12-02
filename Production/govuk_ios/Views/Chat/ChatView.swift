@@ -8,12 +8,13 @@ struct ChatView: View {
     @StateObject private var viewModel: ChatViewModel
     private let voiceOverFocusService: VoiceOverFocusServiceInterface
     @AccessibilityFocusState private(set) var textAreaAccessibilityFocused: Bool
+    @Namespace var topID
     @Namespace var bottomID
     @FocusState private var textAreaFocused: Bool
     @State private var textAreaFocusedAnimationTrigger = true
     @State var showClearChatAlert: Bool = false
     @State private var backgroundOpacity = 0.25
-    @State private var scrollPosition = ChatScrollPosition()
+    @State private var scrollState = ChatScrollState()
     private let introDuration = 0.5
     private let transitionDuration = 0.3
 
@@ -141,6 +142,7 @@ struct ChatView: View {
                 Rectangle()
                     .fill(Color.clear)
                     .frame(height: 16)
+                    .id(topID)
                 Text(.Chat.chatHeader)
                     .font(.govUK.title2Bold)
                     .foregroundStyle(Color(UIColor.govUK.text.primary))
@@ -180,54 +182,25 @@ struct ChatView: View {
 
     private func scrollLayoutChanged(_ layout: ChatScrollLayout, proxy: ScrollViewProxy) {
         guard let content = layout.content,
-              let viewportHeight = layout.viewportHeight else { return }
-        let position = scrollPosition
-
-        if let previousWidth = position.layoutWidth, previousWidth != content.width {
-            position.layoutWidth = content.width
-            // Work out the scroll from this layout, at the new width, and capture it now:
-            // layouts before the scroll below would record the wrong position.
-            let target = position.target
-            let anchor = target.topCellID
-                .flatMap { layout.cells[$0] }
-                .map { Self.anchor(showing: target.topCellFraction,
-                                   ofCellHeight: $0.height,
-                                   viewportHeight: viewportHeight) } ?? .top
-            DispatchQueue.main.async {
-                restoreScrollPosition(target, anchor: anchor, proxy: proxy)
+              let viewportHeight = layout.viewportHeight,
+              let restore = scrollState.layoutChanged(
+                content: content,
+                viewportHeight: viewportHeight,
+                cells: layout.cells,
+                requestInFlight: viewModel.requestInFlight
+              ) else { return }
+        DispatchQueue.main.async {
+            switch restore {
+            case .latestQuestion:
+                proxy.scrollTo(viewModel.latestQuestionID, anchor: .top)
+            case .top:
+                proxy.scrollTo(topID, anchor: .top)
+            case .bottom:
+                proxy.scrollTo(bottomID, anchor: .bottom)
+            case let .cell(cellID, anchor):
+                proxy.scrollTo(cellID, anchor: anchor)
             }
-            return
         }
-
-        position.layoutWidth = content.width
-        position.isAtBottom = content.maxY <= viewportHeight + 4
-        let topCell = content.minY >= 0 ? nil : layout.cells
-            .filter { $0.value.maxY > 0 }
-            .min { $0.value.minY < $1.value.minY }
-        position.topCellID = topCell?.key
-        position.topCellFraction = topCell.map { cell in
-            cell.value.height > 0 ? min(max(-cell.value.minY / cell.value.height, 0), 1) : 0
-        } ?? 0
-    }
-
-    private func restoreScrollPosition(_ target: ChatScrollPosition.Target,
-                                       anchor: UnitPoint,
-                                       proxy: ScrollViewProxy) {
-        if viewModel.requestInFlight {
-            proxy.scrollTo(viewModel.latestQuestionID, anchor: .top)
-        } else if target.isAtBottom {
-            proxy.scrollTo(bottomID, anchor: .bottom)
-        } else if let topCellID = target.topCellID {
-            proxy.scrollTo(topCellID, anchor: anchor)
-        }
-    }
-
-    static func anchor(showing fraction: CGFloat,
-                       ofCellHeight height: CGFloat,
-                       viewportHeight: CGFloat) -> UnitPoint {
-        guard height > viewportHeight else { return .top }
-        let y = fraction * height / (height - viewportHeight)
-        return UnitPoint(x: 0.5, y: min(max(y, 0), 1))
     }
 
     @ViewBuilder
@@ -252,25 +225,6 @@ struct ChatView: View {
     }
 }
 
-
-private final class ChatScrollPosition {
-    struct Target {
-        let isAtBottom: Bool
-        let topCellID: String?
-        let topCellFraction: CGFloat
-    }
-
-    var layoutWidth: CGFloat?
-    var isAtBottom = true
-    /// The first cell showing at the top of the screen, or nil when scrolled to the very top.
-    var topCellID: String?
-    /// How far through that cell the top of the screen is, from 0 to 1.
-    var topCellFraction: CGFloat = 0
-
-    var target: Target {
-        Target(isAtBottom: isAtBottom, topCellID: topCellID, topCellFraction: topCellFraction)
-    }
-}
 
 private struct ChatScrollLayout: Equatable {
     static let coordinateSpace = "chatScrollView"
