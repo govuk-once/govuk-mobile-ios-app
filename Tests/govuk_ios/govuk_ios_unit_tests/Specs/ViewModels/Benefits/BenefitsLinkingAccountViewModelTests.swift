@@ -4,7 +4,6 @@ import Testing
 
 @Suite
 struct BenefitsLinkingAccountViewModelTests {
-
     @Test
     func primaryButtonViewModel_hasExpectedTitle() {
         let sut = BenefitsLinkingAccountViewModel(linkAction: {})
