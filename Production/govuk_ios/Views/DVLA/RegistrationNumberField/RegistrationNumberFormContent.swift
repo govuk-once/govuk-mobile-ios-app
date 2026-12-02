@@ -28,7 +28,13 @@ struct RegistrationNumberFormContent: View {
         .animation(.spring(response: 0.3, dampingFraction: 0.8),
                    value: viewModel.isValidPlate)
         .padding(.horizontal, 16)
-        .onAppear { isFieldFocused = true }
+        .onAppear {
+            // prevent interruption of any in-flight
+            // VoiceOver announcement...
+            if !UIAccessibility.isVoiceOverRunning {
+                isFieldFocused = true
+            }
+        }
     }
 }
 
