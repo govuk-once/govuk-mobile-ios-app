@@ -118,8 +118,28 @@ extension Constants.API {
         string: "https://driver-and-vehicles-account.service.gov.uk/driver_details?locale=en#Entitlements"
     )!
 
+    public static let defaultEndorsementsUrl: URL = URL(
+        string: "https://driver-and-vehicles-account.service.gov.uk/driver_details?locale=en#Endorsements"
+    )!
+
     public static let defaultDvlaContactUrl: URL = URL(
         string: "https://www.gov.uk/contact-the-dvla"
+    )!
+
+    public static let defaultLicenceHealthConditionURL: URL = URL(
+        string: "https://www.gov.uk/reapply-driving-licence-health-condition"
+    )!
+
+    public static let defaultDvlaCategoriesCompareOldAndNewUrl: URL = URL(
+        string: "https://www.gov.uk/old-driving-licence-categories"
+    )!
+
+    public static let defaultDvlaCategoriesVehicleWeightsUrl: URL = URL(
+        string: "https://www.gov.uk/vehicle-weights-explained"
+    )!
+
+    public static let defaultDvlaCategoriesAddingCategoriesUrl: URL = URL(
+        string: "https://www.gov.uk/adding-higher-categories-to-your-driving-licence"
     )!
 
     public static let defaultBuyingUsedCarChecksUrl: URL = URL(

@@ -69,6 +69,11 @@ struct DvlaURLs: Decodable {
     let reportAbandonedVehicle: URL?
     let reportUntaxedVehicle: URL?
     let reportNoMot: URL?
+    let compareOldNewLicenceCategories: URL?
+    let vehicleWeightExplained: URL?
+    let addCategoriesToLicence: URL?
+    let reapplyForLicenceHealthCondition: URL?
+    let endorsements: URL?
 }
 
 struct TermsAndConditions: Decodable {

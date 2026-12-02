@@ -46,7 +46,6 @@ struct ViewControllerBuilderTests {
         )
 
         let actions = ViewControllerBuilder.HomeActions(
-            feedbackAction: {},
             notificationsAction: {},
             recentActivityAction: {},
             localAuthorityAction: {},

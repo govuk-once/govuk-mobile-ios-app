@@ -67,6 +67,17 @@
         }
       }
     },
+    "addingCategoriesToYourVehicle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adding categories to your licence"
+          }
+        }
+      }
+    },
     "biFuel" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -287,6 +298,17 @@
         }
       }
     },
+    "compareOldAndNewCategories" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compare old and new categories"
+          }
+        }
+      }
+    },
     "copyLicenceButtonTitle" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -338,18 +360,7 @@
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your driving record"
-          }
-        }
-      }
-    },
-    "drivingRecordSubtitle" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vehicles you can drive, offences and penalty points"
+            "value" : "Offences and points"
           }
         }
       }
@@ -360,7 +371,7 @@
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Driving record"
+            "value" : "Your driving record"
           }
         }
       }
@@ -618,6 +629,28 @@
         }
       }
     },
+    "entitlementSectionTitleYouCanDrive" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can drive"
+          }
+        }
+      }
+    },
+    "entitlementSectionTitleYouCanProvisionallyDrive" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can provisionally drive"
+          }
+        }
+      }
+    },
     "expired" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -762,6 +795,17 @@
         }
       }
     },
+    "furtherInformation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Further information"
+          }
+        }
+      }
+    },
     "gasAndDiesel" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -839,7 +883,18 @@
         }
       }
     },
-    "licenceCategoriesButtonTitle" : {
+    "licenceCategoriesExplanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your licence categories and codes show which vehicles you can drive and any restrictions or requirements. Check each category for restrictions and expiry dates."
+          }
+        }
+      }
+    },
+    "licenceCategoriesListTitle" : {
       "extractionState" : "manual",
       "localizations" : {
         "en-GB" : {
@@ -850,24 +905,35 @@
         }
       }
     },
-    "licenceCategoriesSubtitle" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vehicles you’re permitted to drive."
-          }
-        }
-      }
-    },
     "licenceCategoriesTitle" : {
       "extractionState" : "manual",
       "localizations" : {
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You can drive"
+            "value" : "What you can drive"
+          }
+        }
+      }
+    },
+    "licenceCheckIfYouCanReapplyButtonTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check if you can reapply"
+          }
+        }
+      }
+    },
+    "licenceCheckWebsiteIfYouCanReapply" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the website for more information on whether you can apply for a new licence. "
           }
         }
       }
@@ -879,6 +945,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Name on licence: %@ "
+          }
+        }
+      }
+    },
+    "licenceHasBeenCancelledByDVLA" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your licence has been cancelled by DVLA."
           }
         }
       }
@@ -912,6 +989,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not available"
+          }
+        }
+      }
+    },
+    "licenceNotFoundBody" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You do not hold a driving licence issued in England, Scotland or Wales"
+          }
+        }
+      }
+    },
+    "licenceNotFoundTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No licence"
           }
         }
       }
@@ -1011,6 +1110,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Licence type: %@ "
+          }
+        }
+      }
+    },
+    "licenceVehicleTypesButtonTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vehicle types"
           }
         }
       }
@@ -1389,6 +1499,17 @@
         }
       }
     },
+    "revokedTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revoked"
+          }
+        }
+      }
+    },
     "specification" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1407,6 +1528,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Status"
+          }
+        }
+      }
+    },
+    "submitButtonLabel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submit"
           }
         }
       }
@@ -1825,6 +1957,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "We could not get your vehicle details"
+          }
+        }
+      }
+    },
+    "vehicleWeightsExplained" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vehicle weights explained"
           }
         }
       }

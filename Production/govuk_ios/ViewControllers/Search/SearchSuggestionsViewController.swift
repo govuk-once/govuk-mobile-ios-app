@@ -18,7 +18,7 @@ class SearchSuggestionsViewController: UIViewController {
         localHeaderView.addSubview(localLabel)
 
         localLabel.font = UIFont.govUK.title3Semibold
-        localLabel.text = String.search.localized("searchSuggestionsTitle")
+        localLabel.text = String(localized: .Search.searchSuggestionsTitle)
         localLabel.accessibilityTraits = .header
         localLabel.textAlignment = .left
         localLabel.translatesAutoresizingMaskIntoConstraints = false
@@ -127,9 +127,9 @@ class SearchSuggestionsViewController: UIViewController {
 
     private func announceSuggestedSearches(count: Int) {
         guard count > 0 else { return }
-        var string = String.search.localized("searchSuggestionsAvailableAnnouncement")
+        var string = String(localized: .Search.searchSuggestionsAvailableAnnouncement)
         if count > 1 {
-            string = String.search.localized("searchSuggestionsAvailableAnnouncementPlural")
+            string = String(localized: .Search.searchSuggestionsAvailableAnnouncementPlural)
             string = "\(count) \(string)"
         }
         AccessibilityAnnouncerService().announce(string)

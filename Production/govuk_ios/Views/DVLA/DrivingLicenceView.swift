@@ -35,7 +35,7 @@ struct DrivingLicenceView: View {
     private var loadingView: some View {
         ZStack {
             ProgressView()
-                .accessibilityLabel(String.dvla.localized("loadingLicenceAccessibilityLabel"))
+                .accessibilityLabel(String(localized: .DVLA.loadingLicenceAccessibilityLabel))
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 86)
         }

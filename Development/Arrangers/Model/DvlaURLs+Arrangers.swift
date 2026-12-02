@@ -26,7 +26,13 @@ extension DvlaURLs {
         buyingUsedCarChecks: String = "https://www.gov.uk/buying-used-car-checks",
         reportAbandonedVehicle: String = "https://www.gov.uk/report-an-abandoned-vehicle",
         reportUntaxedVehicle: String = "https://www.gov.uk/report-an-untaxed-vehicle",
-        reportNoMot: String = "https://www.gov.uk/report-no-mot"
+        reportNoMot: String = "https://www.gov.uk/report-no-mot",
+        compareOldNewLicence: String = "https://www.gov.uk/old-driving-licence-categories",
+        vehicleWeightExplained: String = "https://www.gov.uk/vehicle-weights-explained",
+        addCategoriesToLicence: String = "https://www.gov.uk/adding-higher-categories-to-your-driving-licence",
+        reapplyForLicenceHealthCondition: String = "https://www.gov.uk/reapply-driving-licence-health-condition",
+        endorsements: String =
+            "https://driver-and-vehicles-account.service.gov.uk/driver_details?locale=en#Endorsements",
     ) -> DvlaURLs {
         DvlaURLs(
             addVehicle: URL(string: addVehicle)!,
@@ -49,7 +55,12 @@ extension DvlaURLs {
             buyingUsedCarChecks: URL(string: buyingUsedCarChecks)!,
             reportAbandonedVehicle: URL(string: reportAbandonedVehicle)!,
             reportUntaxedVehicle: URL(string: reportUntaxedVehicle)!,
-            reportNoMot: URL(string: reportNoMot)!
+            reportNoMot: URL(string: reportNoMot)!,
+            compareOldNewLicenceCategories: URL(string: compareOldNewLicence)!,
+            vehicleWeightExplained: URL(string: vehicleWeightExplained)!,
+            addCategoriesToLicence: URL(string: addCategoriesToLicence)!,
+            reapplyForLicenceHealthCondition: URL(string: reapplyForLicenceHealthCondition)!,
+            endorsements: URL(string: endorsements)!,
         )
     }
 }
