@@ -37,7 +37,7 @@ class SearchViewController: BaseViewController,
         let label = UILabel()
         headerView.addSubview(label)
         label.font = UIFont.govUK.title3Semibold
-        label.text = String.search.localized("searchResultsTitle")
+        label.text = String(localized: .Search.searchResultsTitle)
         label.accessibilityTraits = .header
         label.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([

@@ -39,7 +39,7 @@ struct FaceIdSettingsView: View {
                     .alert(isPresented: $viewModel.showSettingsAlert) {
                         Alert(
                             title: Text(
-                                String.settings.localized("localAuthenticationSettingsAlertTitle")
+                                String(localized: .Settings.localAuthenticationSettingsAlertTitle)
                             ),
                             message: nil,
                             primaryButton: .default(

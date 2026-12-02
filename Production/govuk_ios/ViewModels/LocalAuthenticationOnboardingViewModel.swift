@@ -60,14 +60,14 @@ class LocalAuthenticationOnboardingViewModel: ObservableObject {
         switch authType {
         case .touchID:
             iconName = "onboarding_touchid"
-            title = String.onboarding.localized("touchIdEnrolmentTitle")
-            message = String.onboarding.localized("touchIdEnrolmentMessage")
-            enrolButtonTitle = String.onboarding.localized("touchIdEnrolmentButtonTitle")
+            title = String(localized: .Onboarding.touchIdEnrolmentTitle)
+            message = String(localized: .Onboarding.touchIdEnrolmentMessage)
+            enrolButtonTitle = String(localized: .Onboarding.touchIdEnrolmentButtonTitle)
         case .faceID:
             iconName = "onboarding_faceid"
-            title = String.onboarding.localized("faceIdEnrolmentTitle")
-            message = String.onboarding.localized("faceIdEnrolmentMessage")
-            enrolButtonTitle = String.onboarding.localized("faceIdEnrolmentButtonTitle")
+            title = String(localized: .Onboarding.faceIdEnrolmentTitle)
+            message = String(localized: .Onboarding.faceIdEnrolmentMessage)
+            enrolButtonTitle = String(localized: .Onboarding.faceIdEnrolmentButtonTitle)
         default:
             // should never happen as we only load view model if faceid or touchid enabled
             fatalError("Incompatible auth type: \(authType)")
