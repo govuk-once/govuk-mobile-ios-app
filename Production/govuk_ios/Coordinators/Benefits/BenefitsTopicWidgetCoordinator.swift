@@ -15,7 +15,7 @@ final class BenefitsTopicWidgetCoordinator: BaseCoordinator,
     init(navigationController: UINavigationController,
          analyticsService: AnalyticsServiceInterface,
          configService: AppConfigServiceInterface,
-         coordinatorBuilder: CoordinatorBuilder,
+         coordinatorBuilder: BenefitsCoordinatorBuilding,
          widgetViewBuilder: WidgetViewBuilder,
          viewControllerBuilder: BenefitsViewControllerBuilding) {
         self.analyticsService = analyticsService
