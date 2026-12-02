@@ -68,7 +68,6 @@ struct StateLabel: View {
             .cornerRadius(style.cornerRadius)
             .animation(.easeInOut(duration: 0.2), value: content)
             .accessibilityLabel(content.text)
-            .accessibilityAddTraits(.updatesFrequently)
             .onChange(of: content) { newContent in
                 handleContentChange(newContent)
             }
