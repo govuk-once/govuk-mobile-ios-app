@@ -31,12 +31,12 @@ final class MockBenefitsCoordinatorBuilder: BenefitsCoordinatorBuilding {
     func benefitsAccountLinking(
         navigationController: UINavigationController,
         viewControllerBuilder: BenefitsViewControllerBuilding,
-        coordinatiorBuilder: BenefitsCoordinatorBuilding,
+        coordinatorBuilder: BenefitsCoordinatorBuilding,
         onLinkingComplete: @escaping () -> Void
     ) -> BaseCoordinator {
         _receivedBenefitsAccountLinkingNavigationController = navigationController
         _receivedBenefitsAccountLinkingViewControllerBuilder = viewControllerBuilder
-        _receivedBenefitsAccountLinkingCoordinatorBuilder = coordinatiorBuilder
+        _receivedBenefitsAccountLinkingCoordinatorBuilder = coordinatorBuilder
         _receivedBenefitsAccountLinkingOnLinkingComplete = onLinkingComplete
         return _stubbedBenefitsAccountLinkingCoordinator ?? MockBaseCoordinator()
     }

@@ -34,7 +34,7 @@ final class BenefitsTopicWidgetCoordinator: BaseCoordinator,
         let coordinator = coordinatorBuilder.benefitsAccountLinking(
             navigationController: navigationController,
             viewControllerBuilder: viewControllerBuilder,
-            coordinatiorBuilder: coordinatorBuilder,
+            coordinatorBuilder: coordinatorBuilder,
             onLinkingComplete: { [weak self] in
                 self?.showBenefitsContainer()
             }
