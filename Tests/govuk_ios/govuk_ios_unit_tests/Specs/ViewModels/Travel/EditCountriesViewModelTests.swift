@@ -423,9 +423,11 @@ struct EditCountriesViewModelTests {
         #expect(mockTravelService._recievedToggleNotificationEnabled == true)
 
         mockTravelService._receivedToggleNotificationCompletion?(.success(()))
-        await Task.yield()
 
-        #expect(sut.isToggleLoading == false)
+        for await isLoading in sut.$isToggleLoading.values where !isLoading {
+            break
+        }
+
         #expect(sut.displayToggleError == false)
     }
 
@@ -448,9 +450,11 @@ struct EditCountriesViewModelTests {
         #expect(sut.isToggleLoading == true)
 
         mockTravelService._receivedToggleNotificationCompletion?(.failure(.apiUnavailable))
-        await Task.yield()
 
-        #expect(sut.isToggleLoading == false)
+        for await isLoading in sut.$isToggleLoading.values where !isLoading {
+            break
+        }
+
         #expect(sut.displayToggleError == true)
     }
 
@@ -471,7 +475,10 @@ struct EditCountriesViewModelTests {
         // Toggle notifications to enabled
         await sut.toggleNotifications(slug: "france", enabled: true)
         mockTravelService._receivedToggleNotificationCompletion?(.success(()))
-        await Task.yield()
+
+        for await isLoading in sut.$isToggleLoading.values where !isLoading {
+            break
+        }
 
         // Verify the call was made with correct parameters
         #expect(mockTravelService._toggleNotificationsCalled == true)
@@ -481,7 +488,10 @@ struct EditCountriesViewModelTests {
         // Toggle again for another country to verify cache still works
         await sut.toggleNotifications(slug: "spain", enabled: false)
         mockTravelService._receivedToggleNotificationCompletion?(.success(()))
-        await Task.yield()
+
+        for await isLoading in sut.$isToggleLoading.values where !isLoading {
+            break
+        }
 
         #expect(mockTravelService._receivedToggleNotificationSlug == "spain")
         #expect(mockTravelService._recievedToggleNotificationEnabled == false)
@@ -510,9 +520,11 @@ struct EditCountriesViewModelTests {
         #expect(sut.isUnfollowing == true)
 
         mockTravelService._receivedUnfollowCountryCompletion?(.success(()))
-        await Task.yield()
 
-        #expect(sut.isUnfollowing == false)
+        for await isUnfollowing in sut.$isUnfollowing.values where !isUnfollowing {
+            break
+        }
+
         #expect(sut.isShowingCountryDetails == false)
         #expect(sut.displayUnfollowError == false)
     }
@@ -538,9 +550,11 @@ struct EditCountriesViewModelTests {
         #expect(sut.isUnfollowing == true)
 
         mockTravelService._receivedUnfollowCountryCompletion?(.failure(.networkUnavailable))
-        await Task.yield()
 
-        #expect(sut.isUnfollowing == false)
+        for await isUnfollowing in sut.$isUnfollowing.values where !isUnfollowing {
+            break
+        }
+
         #expect(sut.isShowingCountryDetails == true)
         #expect(sut.displayUnfollowError == true)
 
@@ -569,10 +583,17 @@ struct EditCountriesViewModelTests {
         await sut.toggleNotifications(slug: "france", enabled: true)
         mockTravelService._receivedToggleNotificationCompletion?(.success(()))
 
+        for await isLoading in sut.$isToggleLoading.values where !isLoading {
+            break
+        }
+
         // Then unfollow
         await sut.unfollowCountry(slug: "france", enabled: true)
         mockTravelService._receivedUnfollowCountryCompletion?(.success(()))
-        await Task.yield()
+
+        for await isUnfollowing in sut.$isUnfollowing.values where !isUnfollowing {
+            break
+        }
 
         #expect(mockTravelService._unfollowCountryCalled == true)
         #expect(mockTravelService._receivedUnfollowCountrySlug == "france")
@@ -643,9 +664,10 @@ struct EditCountriesViewModelTests {
         #expect(mockTravelService._recievedToggleNotificationEnabled == true)
 
         mockTravelService._receivedToggleNotificationCompletion?(.success(()))
-        await Task.yield()
 
-        #expect(sut.isToggleLoading == false)
+        for await isLoading in sut.$isToggleLoading.values where !isLoading {
+            break
+        }
     }
 
     @Test
@@ -665,9 +687,10 @@ struct EditCountriesViewModelTests {
 
         await sut.toggleNotifications(slug: "spain", enabled: false)
         mockTravelService._receivedToggleNotificationCompletion?(.success(()))
-        await Task.yield()
 
-        #expect(sut.isToggleLoading == false)
+        for await isLoading in sut.$isToggleLoading.values where !isLoading {
+            break
+        }
     }
 
     @Test
@@ -692,7 +715,10 @@ struct EditCountriesViewModelTests {
         // First toggle to populate cache
         await sut.toggleNotifications(slug: "france", enabled: true)
         mockTravelService._receivedToggleNotificationCompletion?(.success(()))
-        await Task.yield()
+
+        for await isLoading in sut.$isToggleLoading.values where !isLoading {
+            break
+        }
 
         #expect(mockTravelService._toggleNotificationsCalled == true)
 
@@ -700,9 +726,10 @@ struct EditCountriesViewModelTests {
         sut.isShowingCountryDetails = true
         await sut.unfollowCountry(slug: "france", enabled: true)
         mockTravelService._receivedUnfollowCountryCompletion?(.success(()))
-        await Task.yield()
-        await Task.yield()
-        await Task.yield()
+
+        for await isUnfollowing in sut.$isUnfollowing.values where !isUnfollowing {
+            break
+        }
 
         #expect(mockTravelService._unfollowCountryCalled == true)
         #expect(sut.isShowingCountryDetails == false)
@@ -862,7 +889,10 @@ struct EditCountriesViewModelTests {
         #expect(sut.isShowingList == true)
 
         sut.didDismissList(forceRefresh: true)
-        await Task.yield()
+
+        for await state in sut.$viewState.values {
+            if case .loaded = state { break }
+        }
 
         #expect(sut.isShowingList == false)
         #expect(mockTravelService._getGroupsCalled == true)
@@ -962,7 +992,6 @@ struct EditCountriesViewModelTests {
         )
 
         await sut.requestToggle(slug: "spain", enabled: true)
-        await Task.yield()
 
         #expect(mockTravelService._toggleNotificationsCalled == true)
     }
