@@ -53,7 +53,9 @@ struct VehicleSummaryView: View {
                     cornerRadius: 7,
                     borderColor: .black
                 )
-                .accessibilityLabel(registrationNumberAccessibilityLabel)
+                .accessibilityLabel(
+                    .vehicleRegistrationAccessibilityLabel(viewModel.registrationNumber)
+                )
             Spacer()
             menuView
         }
@@ -104,10 +106,5 @@ struct VehicleSummaryView: View {
             .padding(.vertical, 20)
             .padding(.horizontal, Self.standardPadding)
         }
-    }
-
-    private var registrationNumberAccessibilityLabel: Text {
-        Text(viewModel.regNumberAccessibilityLabelPrefix)
-        + Text(viewModel.registrationNumber.lowercased()).speechSpellsOutCharacters()
     }
 }
