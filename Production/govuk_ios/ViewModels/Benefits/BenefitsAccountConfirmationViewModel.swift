@@ -1,4 +1,5 @@
 import Foundation
+import GovKitUI
 
 
 final class BenefitsAccountConfirmationViewModel: ObservableObject {
@@ -8,7 +9,13 @@ final class BenefitsAccountConfirmationViewModel: ObservableObject {
         self.continueAction = continueAction
     }
 
-    func didTapContinue() {
-        continueAction()
+    var primaryButtonViewModel: GOVUKButton.ButtonViewModel {
+        let buttonTitle = "Continue"
+        return GOVUKButton.ButtonViewModel(
+            localisedTitle: buttonTitle,
+            action: { [weak self] in
+                self?.continueAction()
+            }
+        )
     }
 }

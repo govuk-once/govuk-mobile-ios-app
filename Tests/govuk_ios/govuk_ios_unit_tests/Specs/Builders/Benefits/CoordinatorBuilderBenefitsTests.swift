@@ -23,10 +23,3 @@ struct CoordinatorBuilderBenefitsTests {
         #expect(coordinator is BenefitsContainerCoordinator)
     }
 }
-
-//private struct StubDisplayableTopic: DisplayableTopic {
-//    let ref: String = "benefits"
-//    let title: String = "Benefits"
-//    let topicDescription: String? = "Benefits description"
-//}
-

@@ -1,4 +1,5 @@
 import SwiftUI
+import GovKitUI
 
 struct BenefitsLinkingAccountView: View {
     let viewModel: BenefitsLinkingAccountViewModel
@@ -79,16 +80,10 @@ struct BenefitsLinkingAccountView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.bottom, 16)
                 }
-
-                Button(action: viewModel.linkAction) {
-                    Text("Continue")
-                        .font(.govUK.bodySemibold)
-                        .foregroundColor(Color(uiColor: .govUK.text.linkAccountButton))
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 50)
-                        .background(Color.black)
-                        .cornerRadius(12)
-                }
+                SwiftUIButton(
+                    .blackPrimaryButton,
+                    viewModel: viewModel.primaryButtonViewModel
+                )
                 .padding(.top, 8)
                 .padding(.bottom, 16)
             }

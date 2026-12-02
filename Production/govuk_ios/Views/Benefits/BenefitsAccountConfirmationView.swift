@@ -1,4 +1,5 @@
 import SwiftUI
+import GovKitUI
 
 struct BenefitsAccountConfirmationView: View {
     @StateObject var viewModel: BenefitsAccountConfirmationViewModel
@@ -11,10 +12,8 @@ struct BenefitsAccountConfirmationView: View {
         ZStack {
             backgroundGreen
                 .ignoresSafeArea()
-
             VStack(spacing: 0) {
                 Spacer()
-
                 VStack(spacing: 20) {
                     ZStack {
                         Circle()
@@ -26,7 +25,6 @@ struct BenefitsAccountConfirmationView: View {
                             .foregroundColor(backgroundGreen)
                     }
                     .accessibilityHidden(true)
-
                     Text("Benefits payment\ninformation linked")
                         .font(.govUK.largeTitleBold)
                         .foregroundColor(Color(uiColor: .govUK.text.linkAccountButton))
@@ -35,18 +33,10 @@ struct BenefitsAccountConfirmationView: View {
                 }
 
                 Spacer()
-
-                Button {
-                    viewModel.didTapContinue()
-                } label: {
-                    Text("Continue")
-                        .font(.govUK.bodySemibold)
-                        .foregroundColor(Color(uiColor: .govUK.text.linkAccountButton))
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 50)
-                        .background(Color.black)
-                        .cornerRadius(12)
-                }
+                SwiftUIButton(
+                    .blackPrimaryButton,
+                    viewModel: viewModel.primaryButtonViewModel
+                )
                 .padding(.bottom, 16)
             }
             .padding(.horizontal, 16)
