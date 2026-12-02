@@ -10,9 +10,7 @@ struct LocalAuthorityWidgetViewModelTests {
         let sut = LocalAuthorityWidgetViewModel(
             tapAction: {}
         )
-        let title = String.localAuthority.localized(
-            "localServicesTitle"
-        )
+        let title = String(localized: .LocalAuthority.localServicesTitle)
         #expect(sut.title == title)
     }
 
@@ -21,9 +19,7 @@ struct LocalAuthorityWidgetViewModelTests {
         let sut = LocalAuthorityWidgetViewModel(
             tapAction: {}
         )
-        let description = String.localAuthority.localized(
-            "localAuthorityWidgetViewDescription"
-        )
+        let description = String(localized: .LocalAuthority.localAuthorityWidgetViewDescription)
         #expect(sut.description == description)
     }
 }

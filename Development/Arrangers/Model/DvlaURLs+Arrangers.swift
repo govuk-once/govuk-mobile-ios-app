@@ -30,6 +30,7 @@ extension DvlaURLs {
         compareOldNewLicence: String = "https://www.gov.uk/old-driving-licence-categories",
         vehicleWeightExplained: String = "https://www.gov.uk/vehicle-weights-explained",
         addCategoriesToLicence: String = "https://www.gov.uk/adding-higher-categories-to-your-driving-licence",
+        reapplyForLicenceHealthCondition: String = "https://www.gov.uk/reapply-driving-licence-health-condition",
         endorsements: String =
             "https://driver-and-vehicles-account.service.gov.uk/driver_details?locale=en#Endorsements",
     ) -> DvlaURLs {
@@ -58,6 +59,7 @@ extension DvlaURLs {
             compareOldNewLicenceCategories: URL(string: compareOldNewLicence)!,
             vehicleWeightExplained: URL(string: vehicleWeightExplained)!,
             addCategoriesToLicence: URL(string: addCategoriesToLicence)!,
+            reapplyForLicenceHealthCondition: URL(string: reapplyForLicenceHealthCondition)!,
             endorsements: URL(string: endorsements)!,
         )
     }

@@ -27,7 +27,7 @@ final class SearchHistoryViewController: UIViewController {
     private let headerLabel: UILabel = {
         let localLabel = UILabel()
         localLabel.font = UIFont.govUK.title3Semibold
-        localLabel.text = String.search.localized("searchHistoryTitle")
+        localLabel.text = String(localized: .Search.searchHistoryTitle)
         localLabel.accessibilityTraits = .header
         localLabel.numberOfLines = 0
         localLabel.lineBreakMode = .byWordWrapping
@@ -52,9 +52,9 @@ final class SearchHistoryViewController: UIViewController {
         .init(
             handler: { [unowned self] _ in
                 let viewController = UIAlertController.destructiveAlert(
-                    title: String.search.localized("clearHistoryAlertTitle"),
-                    buttonTitle: String.search.localized("clearHistoryAlertButtonTitle"),
-                    message: String.search.localized("clearHistoryAlertMessage"),
+                    title: String(localized: .Search.clearHistoryAlertTitle),
+                    buttonTitle: String(localized: .Search.clearHistoryAlertButtonTitle),
+                    message: String(localized: .Search.clearHistoryAlertMessage),
                     handler: self.clearAllHistory
                 )
                 self.present(viewController, animated: true)
@@ -68,14 +68,14 @@ final class SearchHistoryViewController: UIViewController {
         configuration.titleAlignment = .trailing
         configuration.baseForegroundColor = UIColor.govUK.text.linkSecondary
         var title = AttributedString(
-            String.search.localized("clearHistoryButtonTitle")
+            String(localized: .Search.clearHistoryButtonTitle)
         )
         title.setAttributes(.init([.font: UIFont.govUK.subheadlineSemibold]))
         configuration.attributedTitle = title
         let button = UIButton(configuration: configuration)
         button.titleLabel?.adjustsFontForContentSizeCategory = true
         button.addAction(deleteAction, for: .touchUpInside)
-        button.accessibilityLabel = String.search.localized("clearHistoryButtonAccessibilityTitle")
+        button.accessibilityLabel = String(localized: .Search.clearHistoryButtonAccessibilityTitle)
         button.accessibilityTraits = .button
         return button
     }()
@@ -201,9 +201,9 @@ final class SearchHistoryViewController: UIViewController {
     func announce() {
         let count = viewModel.searchHistoryItems.count
         guard count > 0 else { return }
-        var string = String.search.localized("previousSearchesAvailableAnnouncement")
+        var string = String(localized: .Search.previousSearchesAvailableAnnouncement)
         if count > 1 {
-            string = String.search.localized("previousSearchesAvailableAnnouncementPlural")
+            string = String(localized: .Search.previousSearchesAvailableAnnouncementPlural)
             string = "\(count) \(string)"
         }
         accessibilityAnnouncer.announce(string)

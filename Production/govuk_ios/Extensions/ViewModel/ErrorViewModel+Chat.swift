@@ -19,11 +19,11 @@ extension ErrorViewModel {
             buttonTitle = String.common.localized("networkUnavailableButtonTitle")
         case .pageNotFound:
             title = String.common.localized("genericErrorTitle")
-            subtitle = String.chat.localized("pageNotFoundErrorBody")
-            buttonTitle = String.chat.localized("pageNotFoundButtonTitle")
+            subtitle = String(localized: .Chat.pageNotFoundErrorBody)
+            buttonTitle = String(localized: .Chat.pageNotFoundButtonTitle)
         default:
             title = String.common.localized("genericErrorTitle")
-            subtitle = String.chat.localized("genericErrorBody")
+            subtitle = String(localized: .Chat.genericErrorBody)
             buttonTitle = ""
         }
 

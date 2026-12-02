@@ -93,13 +93,13 @@ class LocalAuthenticationSettingsViewModel: ObservableObject {
         let authType = localAuthenticationService.deviceCapableAuthType
         switch authType {
         case .touchID:
-            title = String.settings.localized("touchIdTitle")
-            body = String.settings.localized("localAuthenticationTouchIdBody")
-            buttonTitle = String.settings.localized("localAuthenticationTouchIdButtonTitle")
+            title = String(localized: .Settings.touchIdTitle)
+            body = String(localized: .Settings.localAuthenticationTouchIdBody)
+            buttonTitle = String(localized: .Settings.localAuthenticationTouchIdButtonTitle)
         case .faceID:
-            title = String.settings.localized("faceIdTitle")
-            body = String.settings.localized("localAuthenticationFaceIdBody")
-            buttonTitle = String.settings.localized("localAuthenticationFaceIdButtonTitle")
+            title = String(localized: .Settings.faceIdTitle)
+            body = String(localized: .Settings.localAuthenticationFaceIdBody)
+            buttonTitle = String(localized: .Settings.localAuthenticationFaceIdButtonTitle)
         default:
             // should never happen as we only load settings if faceid or touchid available
             fatalError("Incompatible auth type: \(authType)")

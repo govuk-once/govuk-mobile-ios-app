@@ -21,9 +21,7 @@ extension Container {
     var authenticatedSecureStoreConfiguration: Factory<SecureStorageConfiguration> {
         Factory(self) {
             let localAuthStrings = LocalAuthenticationLocalizedStrings(
-                localizedReason: String.localAuthentication.localized(
-                    "localizedReason"
-                ),
+                localizedReason: String(localized: .LocalAuthentication.localizedReason),
                 localisedFallbackTitle: "",
                 localisedCancelTitle: String.common.localized(
                     "cancel"
