@@ -18,21 +18,6 @@ struct LoadingButton: UIViewRepresentable {
         Coordinator(action: viewModel.action)
     }
 
-    /*
-    func makeUIView(context: Context) -> LoadingUIButton {
-        let button = LoadingUIButton(
-            viewModel: viewModel,
-            configuration: buttonConfiguration
-        )
-        button.addTarget(
-            context.coordinator,
-            action: #selector(Coordinator.buttonTapped),
-            for: .primaryActionTriggered
-        )
-        return button
-    }
-     */
-
     func makeUIView(context: Context) -> ContainerView {
         let button = LoadingUIButton(
             viewModel: viewModel,
