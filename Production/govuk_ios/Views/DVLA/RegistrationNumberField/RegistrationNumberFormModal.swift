@@ -32,8 +32,10 @@ struct RegistrationNumberFormModal: View {
                 return .failure(.notFound(message: "nope"))
             },
          onSuccess: { _ in
+             // no-op
          },
          onCancel: {
+             // no-op
          })
     )
 }
