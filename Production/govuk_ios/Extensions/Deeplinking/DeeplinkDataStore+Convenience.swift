@@ -17,7 +17,10 @@ extension DeeplinkDataStore {
                     coordinatorBuilder: coordinatorBuilder,
                     analyticsService: analyticsService
                 ),
-                NotificationCentreDetailDeeplinkRoute(coordinatorBuilder: coordinatorBuilder),
+                NotificationCentreDetailDeeplinkRoute(
+                    coordinatorBuilder: coordinatorBuilder,
+                    analyticsService: analyticsService
+                ),
                 TravelAlertsEditDeeplinkRoute(coordinatorBuilder: coordinatorBuilder)
             ],
             root: root
