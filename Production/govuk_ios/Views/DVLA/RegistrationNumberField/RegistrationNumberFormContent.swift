@@ -23,8 +23,7 @@ struct RegistrationNumberFormContent: View {
                 .padding(.top, 12) // Keep spacing with action buttons balanced
         }
         .padding(.horizontal, 16)
-        .padding(.top, 16) // Reset top inset back to compact normal state
-        .padding(.bottom, 16)
+        .padding(.vertical, 16) // Reset top inset back to compact normal state
         .animation(.spring(response: 0.3, dampingFraction: 0.8),
                    value: viewModel.isValidPlate)
         .onAppear { isFieldFocused = true }
