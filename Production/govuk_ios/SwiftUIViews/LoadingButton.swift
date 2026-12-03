@@ -8,8 +8,6 @@ import UIKit
 /// focus updates on buttons, preventing custom focus state styling.
 /// https://govukverify.atlassian.net/browse/GOVUKAPP-4351
 struct LoadingButton: UIViewRepresentable {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
     let viewModel: LoadingUIButton.ButtonViewModel
     let buttonConfiguration: LoadingUIButton.ButtonConfiguration
     var verticalInset: CGFloat = 8

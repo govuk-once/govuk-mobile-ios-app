@@ -2,7 +2,6 @@ import SwiftUI
 
 /// The registration number entry form: label, input field, and cancel/submit buttons. Presentation-agnostic.
 struct RegistrationNumberFormContent: View {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ObservedObject var viewModel: RegistrationNumberFormViewModel
     @FocusState private var isFieldFocused: Bool
 
@@ -40,30 +39,28 @@ struct RegistrationNumberFormContent: View {
 }
 
 extension RegistrationNumberFormContent {
-    private var buttonsLayout: AnyLayout {
-        dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(spacing: 8))
-            : AnyLayout(HStackLayout(spacing: 8))
-    }
-
     @ViewBuilder
     private var actionButtons: some View {
-        buttonsLayout {
-            if dynamicTypeSize.isAccessibilitySize {
-                if viewModel.isValidPlate {
-                    submitButton
-                        .frame(maxWidth: .infinity)
-                }
-                cancelButton
-            } else {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) {
                 cancelButton
                 if viewModel.isValidPlate {
                     submitButton
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
+            .fixedSize(horizontal: false, vertical: true)
+
+            // Fallback: Vertical when larger dynamic type sizes are used...
+            VStack(spacing: 8) {
+                if viewModel.isValidPlate {
+                    submitButton
+                        .frame(maxWidth: .infinity)
+                }
+                cancelButton
+            }
+            .fixedSize(horizontal: false, vertical: true)
         }
-        .fixedSize(horizontal: false, vertical: true)
     }
 
     private var cancelButton: some View {
