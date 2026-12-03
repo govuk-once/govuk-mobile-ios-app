@@ -9,7 +9,10 @@ import GovKit
 @MainActor
 class BenefitsLinkingAccountViewControllerSnapshotTests: SnapshotTestCase {
     func test_benefitsLinkingAccountView_light_rendersCorrectly() {
-        let viewModel = BenefitsLinkingAccountViewModel(linkAction: {})
+        let viewModel = BenefitsLinkingAccountViewModel(
+            linkAction: {},
+            dismissAction: {}
+        )
         let view = BenefitsLinkingAccountView(viewModel: viewModel)
         let viewController = HostingViewController(
             rootView: view
@@ -22,7 +25,10 @@ class BenefitsLinkingAccountViewControllerSnapshotTests: SnapshotTestCase {
     }
     
     func test_benefitsLinkingAccountView_dark_rendersCorrectly() {
-        let viewModel = BenefitsLinkingAccountViewModel(linkAction: {})
+        let viewModel = BenefitsLinkingAccountViewModel(
+            linkAction: {},
+            dismissAction: {}
+        )
         let view = BenefitsLinkingAccountView(viewModel: viewModel)
         let viewController = HostingViewController(
             rootView: view

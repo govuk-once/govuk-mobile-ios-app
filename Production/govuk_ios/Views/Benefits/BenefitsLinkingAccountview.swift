@@ -24,7 +24,7 @@ struct BenefitsLinkingAccountView: View {
             VStack(alignment: .leading, spacing: 0) {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
-                        Button(action: {}) {
+                        Button(action: viewModel.dismissAction) {
                             Image(systemName: "xmark")
                                 .font(.system(size: 16, weight: .semibold))
                                 .foregroundColor(.black)

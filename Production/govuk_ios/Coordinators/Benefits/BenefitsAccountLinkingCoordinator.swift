@@ -25,17 +25,23 @@ final class BenefitsAccountLinkingCoordinator: BaseCoordinator {
             .makeBenefitsLinkingAccountView(
                 linkAction: { [weak self] in
                     self?.navigateToConfirmationView()
+                }, dismissAction: { [weak self ] in
+                    self?.dismissAction()
                 }
             )
         set(viewController)
     }
 
-    func navigateToConfirmationView() {
+    private func navigateToConfirmationView() {
         let coordinator = coordinatiorBuilder.benefitsAccountConfirmation(
             navigationController: root,
             viewControllerBuilder: viewControllerBuilder,
             onLinkingComplete: onLinkingComplete
         )
         start(coordinator)
+    }
+
+    private func dismissAction() {
+        self.root.dismiss(animated: true)
     }
 }

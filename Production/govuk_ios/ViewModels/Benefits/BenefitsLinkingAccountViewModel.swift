@@ -3,9 +3,12 @@ import GovKitUI
 
 class BenefitsLinkingAccountViewModel {
     let linkAction: () -> Void
+    let dismissAction: () -> Void
 
-    init(linkAction: @escaping () -> Void) {
+    init(linkAction: @escaping () -> Void,
+         dismissAction: @escaping () -> Void) {
         self.linkAction = linkAction
+        self.dismissAction = dismissAction
     }
 
     var primaryButtonViewModel: GOVUKButton.ButtonViewModel {

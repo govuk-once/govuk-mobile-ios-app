@@ -37,7 +37,8 @@ struct ViewControllerBuilderBenefitsTests {
     func makeBenefitsLinkingAccountView_returnsExpectedResult() {
         let subject = ViewControllerBuilder()
         let result = subject.makeBenefitsLinkingAccountView(
-            linkAction: { }
+            linkAction: { },
+            dismissAction: { }
         )
 
         let hostingController = result as? HostingViewController<BenefitsLinkingAccountView>
