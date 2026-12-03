@@ -9,12 +9,10 @@ struct LicenceCategoriesListView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 32) {
                 // Top Header
-                VStack(alignment: .leading, spacing: 12) {
-                    Text(.DVLA.licenceCategoriesExplanation)
-                        .font(.body)
-                        .foregroundStyle(.primary)
-                }
-                .padding(.top, 8)
+                HeaderView(
+                    title: String(localized: .DVLA.licenceCategoriesTitle),
+                    subheading: String(localized: .DVLA.licenceCategoriesExplanation)
+                )
                 .padding(.horizontal, 16)
 
                 // "You can drive"
