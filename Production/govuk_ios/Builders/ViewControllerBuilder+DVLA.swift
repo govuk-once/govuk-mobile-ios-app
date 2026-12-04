@@ -142,9 +142,9 @@ extension ViewControllerBuilder: DVLAViewControllerBuilding {
         let urls: DvlaURLs? = configService.dvlaUrls
         let links: [CategoryLink] = [
             CategoryLink(
-                text: String(localized: .DVLA.compareOldAndNewCategories),
-                url: urls?.compareOldNewLicenceCategories ??
-                Constants.API.defaultDvlaCategoriesCompareOldAndNewUrl
+                text: String(localized: .DVLA.addingCategoriesToYourLicence),
+                url: urls?.addCategoriesToLicence ??
+                Constants.API.defaultDvlaCategoriesAddingCategoriesUrl
             ),
             CategoryLink(
                 text: String(localized: .DVLA.vehicleWeightsExplained),
@@ -152,9 +152,9 @@ extension ViewControllerBuilder: DVLAViewControllerBuilding {
                 Constants.API.defaultDvlaCategoriesVehicleWeightsUrl
             ),
             CategoryLink(
-                text: String(localized: .DVLA.addingCategoriesToYourVehicle),
-                url: urls?.addCategoriesToLicence ??
-                Constants.API.defaultDvlaCategoriesAddingCategoriesUrl
+                text: String(localized: .DVLA.compareOldAndNewCategories),
+                url: urls?.compareOldNewLicenceCategories ??
+                Constants.API.defaultDvlaCategoriesCompareOldAndNewUrl
             ),
         ]
 
@@ -164,10 +164,7 @@ extension ViewControllerBuilder: DVLAViewControllerBuilding {
                                             analyticsService: analyticsService)
 
         let view = LicenceCategoriesView(viewModel: viewModel)
-        return makeVoiceOverHostingController(
-                    rootView: view,
-                    largeTitle: String(localized: .DVLA.licenceCategoriesListTitle)
-                )
+        return HostingViewController(rootView: view)
     }
 
     // MARK: -
