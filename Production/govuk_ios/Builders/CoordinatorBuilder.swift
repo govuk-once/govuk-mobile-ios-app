@@ -248,22 +248,31 @@ class CoordinatorBuilder: ServiceAccountCoordinatorBuilding {
     }
 
     func topicDetail(
-        _ topic: Topic,
-        navigationController: UINavigationController) -> BaseCoordinator {
-        TopicDetailsCoordinator(
-            navigationController: navigationController,
-            analyticsService: container.analyticsService.resolve(),
-            topicsService: container.topicsService.resolve(),
-            activityService: container.activityService.resolve(),
-            coordinatorBuilder: self,
-            viewControllerBuilder: ViewControllerBuilder(),
-            topicWidgetProvider: topicWidgetProvider(
-                topic: topic,
-                navigationController: navigationController
-            ),
-            topic: topic
-        )
-    }
+           _ topic: Topic,
+           navigationController: UINavigationController
+       ) -> BaseCoordinator {
+           if topic.isBenefitsTopic, BenefitsLinkingState.shared.isAccountLinked {
+               return benefitsContainer(
+                   navigationController: navigationController,
+                   viewControllerBuilder: ViewControllerBuilder(),
+                   topic: topic
+               )
+           }
+
+           return TopicDetailsCoordinator(
+               navigationController: navigationController,
+               analyticsService: container.analyticsService.resolve(),
+               topicsService: container.topicsService.resolve(),
+               activityService: container.activityService.resolve(),
+               coordinatorBuilder: self,
+               viewControllerBuilder: ViewControllerBuilder(),
+               topicWidgetProvider: topicWidgetProvider(
+                   topic: topic,
+                   navigationController: navigationController
+               ),
+               topic: topic
+           )
+       }
 
     func topicWidgetProvider(
         topic: Topic,
@@ -301,7 +310,7 @@ class CoordinatorBuilder: ServiceAccountCoordinatorBuilding {
                 configService: container.appConfigService.resolve(),
                 coordinatorBuilder: self,
                 widgetViewBuilder: WidgetViewBuilder(),
-                viewControllerBuilder: ViewControllerBuilder()
+                viewControllerBuilder: ViewControllerBuilder(),
             )
         default:
             return nil

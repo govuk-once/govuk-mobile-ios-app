@@ -141,6 +141,12 @@ class MockViewControllerBuilder: ViewControllerBuilder {
         _receivedLocalAuthorityExplainerDismissAction = dismissAction
         return _stubbedLocalAuthorityExplainerViewController ?? UIViewController()
     }
+    
+    var _stubbedBenefitsContainerViewController: UIViewController?
+    var _receivedBenefitsContainerTopic: DisplayableTopic?
+    var _receivedBenefitsContainerSubtopicAction: ((DisplayableTopic) -> Void)?
+    var _receivedBenefitsContainerStepByStepAction: (([TopicDetailResponse.Content]) -> Void)?
+    var _receivedBenefitsContainerOpenAction: ((URL) -> Void)?
 
     var _stubbedAmbiguousAuthoritySelectionViewController: UIViewController?
     var _receivedAmbiguousAuthoritySelectAddressAction: (() -> Void)?
