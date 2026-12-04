@@ -68,6 +68,7 @@ enum LicenceCategory: String, Sendable, CaseIterable {
         case .f: "f"
         case .k: "k"
         case .l: "l"
+        case .n: "n"
         default: rawValue
         }
     }
