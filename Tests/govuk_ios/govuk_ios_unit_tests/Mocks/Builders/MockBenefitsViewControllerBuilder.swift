@@ -6,6 +6,7 @@ import UIKit
 
 @MainActor
 final class MockBenefitsViewControllerBuilder: BenefitsViewControllerBuilding {
+
     var _stubbedBenefitsContainerVC: UIViewController?
     var _receivedBenefitsSubtopicAction: ((DisplayableTopic) -> Void)?
     var _receivedBenefitsStepByStepAction: (([TopicDetailResponse.Content]) -> Void)?
@@ -31,7 +32,8 @@ final class MockBenefitsViewControllerBuilder: BenefitsViewControllerBuilding {
     var _receivedBenefitsLinkAction: (() -> Void)?
 
     func makeBenefitsLinkingAccountView(
-        linkAction: @escaping () -> Void
+        linkAction: @escaping () -> Void,
+        dismissAction: @escaping () -> Void
     ) -> UIViewController {
         _receivedBenefitsLinkAction = linkAction
         return _stubbedBenefitsLinkingVC ?? UIViewController()

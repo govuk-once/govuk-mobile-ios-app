@@ -6,7 +6,10 @@ import Testing
 struct BenefitsLinkingAccountViewModelTests {
     @Test
     func primaryButtonViewModel_hasExpectedTitle() {
-        let sut = BenefitsLinkingAccountViewModel(linkAction: {})
+        let sut = BenefitsLinkingAccountViewModel(
+            linkAction: {},
+            dismissAction: {}
+        )
 
         #expect(sut.primaryButtonViewModel.localisedTitle == "Continue")
     }
@@ -17,7 +20,7 @@ struct BenefitsLinkingAccountViewModelTests {
         let sut = BenefitsLinkingAccountViewModel(
             linkAction: {
                 didCallLinkAction = true
-            }
+            }, dismissAction: {}
         )
 
         sut.primaryButtonViewModel.action()
@@ -31,7 +34,7 @@ struct BenefitsLinkingAccountViewModelTests {
         var sut: BenefitsLinkingAccountViewModel? = BenefitsLinkingAccountViewModel(
             linkAction: {
                 didCallLinkAction = true
-            }
+            }, dismissAction: {}
         )
         weak let weakSut = sut
         let action = sut?.primaryButtonViewModel.action
