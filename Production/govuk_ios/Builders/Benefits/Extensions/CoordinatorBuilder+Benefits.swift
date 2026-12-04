@@ -37,7 +37,7 @@ extension CoordinatorBuilder: BenefitsCoordinatorBuilding {
         BenefitsAccountLinkingCoordinator(
             navigationController: navigationController,
             viewControllerBuilder: viewControllerBuilder,
-            coordinatiorBuilder: coordinatorBuilder,
+            coordinatorBuilder: coordinatorBuilder,
             onLinkingComplete: onLinkingComplete
         )
     }

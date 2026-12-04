@@ -19,7 +19,7 @@ struct BenefitsAccountLinkingCoordinatorTests {
         let subject = BenefitsAccountLinkingCoordinator(
             navigationController: navigationController,
             viewControllerBuilder: mockViewControllerBuilder,
-            coordinatiorBuilder: mockCoordinatorBuilder,
+                        coordinatorBuilder : mockCoordinatorBuilder,
             onLinkingComplete: {}
         )
         subject.start()
@@ -41,7 +41,7 @@ struct BenefitsAccountLinkingCoordinatorTests {
         let subject = BenefitsAccountLinkingCoordinator(
             navigationController: navigationController,
             viewControllerBuilder: mockViewControllerBuilder,
-            coordinatiorBuilder: mockCoordinatorBuilder,
+                        coordinatorBuilder : mockCoordinatorBuilder,
             onLinkingComplete: {
                 onLinkingCompleteCalled = true
             }
