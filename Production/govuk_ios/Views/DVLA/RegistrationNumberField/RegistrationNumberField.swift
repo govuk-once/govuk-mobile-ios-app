@@ -4,6 +4,7 @@ import SwiftUI
 struct RegistrationNumberField: View {
     @Binding var text: String
     var maxCharacters: Int = 7
+    var accessibilityLabel = String(localized: .DVLA.enterNumberPlateLabel)
 
     private var spelledOutText: Text {
         var attributed = AttributedString(text.lowercased()) // lowercased avoids "cap" announcement
@@ -18,6 +19,7 @@ struct RegistrationNumberField: View {
                 .font(.govUK.vehicleRegistrationInputFieldText)
                 .registrationNumberKeyboard()
                 .accessibilityValue(spelledOutText)
+                .accessibilityLabel(accessibilityLabel)
                 .onChange(of: text) { newValue in
                     let sanitized = RegistrationNumberFormatter.sanitize(
                         newValue,
