@@ -29,8 +29,8 @@ struct ErrorViewModel_ChatTests {
         )
 
         #expect(sut.title == String.common.localized("genericErrorTitle"))
-        #expect(sut.subtitle == String.chat.localized("pageNotFoundErrorBody"))
-        #expect(sut.primaryButtonTitle == String.chat.localized("pageNotFoundButtonTitle"))
+        #expect(sut.subtitle == String(localized: .Chat.pageNotFoundErrorBody))
+        #expect(sut.primaryButtonTitle == String(localized: .Chat.pageNotFoundButtonTitle))
         #expect(sut.showPrimaryButton)
     }
 
@@ -43,7 +43,7 @@ struct ErrorViewModel_ChatTests {
         )
 
         #expect(sut.title == String.common.localized("genericErrorTitle"))
-        #expect(sut.subtitle == String.chat.localized("genericErrorBody"))
+        #expect(sut.subtitle == String(localized: .Chat.genericErrorBody))
         #expect(sut.primaryButtonTitle == "")
         #expect(!sut.showPrimaryButton)
     }

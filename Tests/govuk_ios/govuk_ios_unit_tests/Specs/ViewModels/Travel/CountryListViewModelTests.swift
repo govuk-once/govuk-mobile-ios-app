@@ -16,7 +16,8 @@ struct CountryListViewModelTests {
         openFooterLinkAction: @escaping () -> Void = { },
         openExternalURLAction: @escaping (URL) -> Void = { _ in },
         footerLinkURLString: String? = nil,
-        errorCallback: (() -> Void)? = nil
+        errorCallback: (() -> Void)? = nil,
+        searchDebounceScheduler: TestScheduler = TestScheduler()
     ) -> CountryListViewModel {
         let actions = CountryListViewModel.Actions(
             dismissAction: dismissAction,
@@ -30,8 +31,41 @@ struct CountryListViewModelTests {
             urlOpener: MockURLOpener(),
             actions: actions,
             footerLinkURLString: footerLinkURLString,
-            errorCallback: errorCallback
+            errorCallback: errorCallback,
+            searchDebounceScheduler: searchDebounceScheduler
         )
+    }
+
+    private static let debounce: DispatchQueue.SchedulerTimeType.Stride = .milliseconds(
+        CountryListViewModel.noResultsSearchDebounceMilliseconds
+    )
+
+    private func searchEvents(_ analyticsService: MockAnalyticsService) -> [AppEvent] {
+        analyticsService._trackedEvents.filter { $0.name == "Search" }
+    }
+
+    private func closeEvents(_ analyticsService: MockAnalyticsService) -> [AppEvent] {
+        analyticsService._trackedEvents.filter {
+            $0.name == "Navigation" && $0.params?["text"] as? String == "Close"
+        }
+    }
+
+    private func loadedViewModel(
+        analyticsService: MockAnalyticsService,
+        scheduler: TestScheduler = TestScheduler()
+    ) async -> CountryListViewModel {
+        let mockTravelService = MockTravelService()
+        mockTravelService._stubbedGetCountriesResult = .success([
+            Country(name: "France", slug: "france", rawLastUpdate: "", synonyms: ["Gaul"]),
+            Country(name: "Spain", slug: "spain", rawLastUpdate: "", synonyms: [])
+        ])
+        let viewModel = makeViewModel(
+            travelService: mockTravelService,
+            analyticsService: analyticsService,
+            searchDebounceScheduler: scheduler
+        )
+        await viewModel.viewDidAppear()
+        return viewModel
     }
 
     @Test
@@ -69,7 +103,6 @@ struct CountryListViewModelTests {
         let viewModel = makeViewModel(travelService: mockTravelService, analyticsService: MockAnalyticsService(), notificationService: MockNotificationService())
 
         await viewModel.viewDidAppear()
-        await Task.yield()
 
         #expect(mockTravelService._getCountriesCalled)
         if case .loaded = viewModel.viewState {
@@ -95,7 +128,6 @@ struct CountryListViewModelTests {
         let viewModel = makeViewModel(travelService: mockTravelService, analyticsService: MockAnalyticsService(), notificationService: MockNotificationService())
 
         await viewModel.viewDidAppear()
-        await Task.yield()
 
         #expect(mockTravelService._getCountriesCalled)
         if case .error = viewModel.viewState {
@@ -113,7 +145,6 @@ struct CountryListViewModelTests {
         let viewModel = makeViewModel(travelService: mockTravelService, analyticsService: MockAnalyticsService(), notificationService: MockNotificationService())
 
         await viewModel.viewDidAppear()
-        await Task.yield()
 
         if case .empty = viewModel.viewState {
             // expected
@@ -134,7 +165,6 @@ struct CountryListViewModelTests {
         let viewModel = makeViewModel(travelService: mockTravelService, analyticsService: MockAnalyticsService(), notificationService: MockNotificationService())
 
         await viewModel.viewDidAppear()
-        await Task.yield()
 
         viewModel.searchText = "Brazil"
 
@@ -153,7 +183,6 @@ struct CountryListViewModelTests {
         let viewModel = makeViewModel(travelService: mockTravelService, analyticsService: MockAnalyticsService(), notificationService: MockNotificationService())
 
         await viewModel.viewDidAppear()
-        await Task.yield()
 
         viewModel.searchText = "uk"
 
@@ -172,7 +201,6 @@ struct CountryListViewModelTests {
         let viewModel = makeViewModel(travelService: mockTravelService, analyticsService: MockAnalyticsService(), notificationService: MockNotificationService())
 
         await viewModel.viewDidAppear()
-        await Task.yield()
 
         viewModel.searchText = "BRAZIL"
 
@@ -191,7 +219,6 @@ struct CountryListViewModelTests {
         let viewModel = makeViewModel(travelService: mockTravelService, analyticsService: MockAnalyticsService(), notificationService: MockNotificationService())
 
         await viewModel.viewDidAppear()
-        await Task.yield()
 
         viewModel.searchText = "   Bra    "
 
@@ -210,7 +237,6 @@ struct CountryListViewModelTests {
         let viewModel = makeViewModel(travelService: mockTravelService, analyticsService: MockAnalyticsService(), notificationService: MockNotificationService())
 
         await viewModel.viewDidAppear()
-        await Task.yield()
 
         viewModel.searchText = "Brazil"
         #expect(viewModel.filteredSections.first?.rows.count == 1)
@@ -229,7 +255,6 @@ struct CountryListViewModelTests {
         let viewModel = makeViewModel(travelService: mockTravelService, analyticsService: MockAnalyticsService(), notificationService: MockNotificationService())
 
         await viewModel.viewDidAppear()
-        await Task.yield()
 
         viewModel.searchText = "NonExistentCountry"
 
@@ -252,7 +277,6 @@ struct CountryListViewModelTests {
         let viewModel = makeViewModel(travelService: mockTravelService, analyticsService: MockAnalyticsService(), notificationService: MockNotificationService())
 
         await viewModel.viewDidAppear()
-        await Task.yield()
 
         viewModel.searchText = "Br"
 
@@ -319,7 +343,7 @@ struct CountryListViewModelTests {
     }
 
     @Test
-    func subscribeToCountryAlerts_onSuccess_callsDismissAction() async {
+    func subscribeToCountryAlerts_onSuccess_callsDismissAction() async throws {
         var didCallDismiss = false
         let mockTravelService = MockTravelService()
         mockTravelService._stubbedSubscribeResult = .success(())
@@ -332,7 +356,7 @@ struct CountryListViewModelTests {
 
         mockTravelService._receivedSubscribeCompletion?(.success(()))
 
-        await Task.yield()
+        try await Task.sleep(for: .milliseconds(100))
 
         #expect(didCallDismiss == true)
     }
@@ -356,7 +380,7 @@ struct CountryListViewModelTests {
     }
 
     @Test
-    func subscribeToCountryAlerts_onFailure_doesCallDismissAction() async {
+    func subscribeToCountryAlerts_onFailure_doesCallDismissAction() async throws {
         var didCallDismiss = false
         let mockTravelService = MockTravelService()
         mockTravelService._stubbedSubscribeResult = .failure(.apiUnavailable)
@@ -368,12 +392,12 @@ struct CountryListViewModelTests {
 
         mockTravelService._receivedSubscribeCompletion?(.failure(.apiUnavailable))
 
-        await Task.yield()
+        try await Task.sleep(for: .milliseconds(100))
         #expect(didCallDismiss == true)
     }
 
     @Test
-    func subscribeToCountryAlerts_onFailure_callsErrorCallback() async {
+    func subscribeToCountryAlerts_onFailure_callsErrorCallback() async throws {
         var didCallErrorCallback = false
         let mockTravelService = MockTravelService()
         mockTravelService._stubbedSubscribeResult = .failure(.apiUnavailable)
@@ -396,7 +420,7 @@ struct CountryListViewModelTests {
 
         mockTravelService._receivedSubscribeCompletion?(.failure(.apiUnavailable))
 
-        await Task.yield()
+        try await Task.sleep(for: .milliseconds(100))
         #expect(didCallErrorCallback == true)
     }
 
@@ -410,7 +434,6 @@ struct CountryListViewModelTests {
         let viewModel = makeViewModel(travelService: mockTravelService, analyticsService: mockAnalyticsService)
 
         await viewModel.viewDidAppear()
-        await Task.yield()
 
         (viewModel.filteredSections.first?.rows.first as? SelectableRow)?.action()
 
@@ -432,7 +455,6 @@ struct CountryListViewModelTests {
         let viewModel = makeViewModel(travelService: mockTravelService, analyticsService: mockAnalyticsService)
 
         await viewModel.viewDidAppear()
-        await Task.yield()
 
         viewModel.searchText = "France"
         (viewModel.filteredSections.first?.rows.first as? SelectableRow)?.action()
@@ -464,7 +486,7 @@ struct CountryListViewModelTests {
     }
 
     @Test
-    func subscribeToCountryAlerts_onFailure_callsDismissActionWithFalse() async {
+    func subscribeToCountryAlerts_onFailure_callsDismissActionWithFalse() async throws {
         var dismissCalled = false
         var dismissWithForceRefresh = true
         let mockTravelService = MockTravelService()
@@ -486,7 +508,7 @@ struct CountryListViewModelTests {
 
         mockTravelService._receivedSubscribeCompletion?(.failure(.apiUnavailable))
 
-        await Task.yield()
+        try await Task.sleep(for: .milliseconds(100))
 
         #expect(dismissCalled == true)
         #expect(dismissWithForceRefresh == false)
@@ -527,7 +549,6 @@ struct CountryListViewModelTests {
         let viewModel = makeViewModel(travelService: mockTravelService, analyticsService: MockAnalyticsService(), notificationService: MockNotificationService())
 
         await viewModel.retryFetchCountryList()
-        await Task.yield()
 
         #expect(mockTravelService._getCountriesCalled)
         if case .loaded = viewModel.viewState {
@@ -545,7 +566,6 @@ struct CountryListViewModelTests {
         let viewModel = makeViewModel(travelService: mockTravelService, analyticsService: MockAnalyticsService(), notificationService: MockNotificationService())
 
         await viewModel.retryFetchCountryList()
-        await Task.yield()
 
         #expect(mockTravelService._getCountriesCalled)
         if case .error = viewModel.viewState {
@@ -565,7 +585,6 @@ struct CountryListViewModelTests {
         let viewModel = makeViewModel(travelService: mockTravelService, analyticsService: MockAnalyticsService(), notificationService: MockNotificationService())
 
         await viewModel.viewDidAppear()
-        await Task.yield()
 
         let rows = viewModel.filteredSections.first?.rows ?? []
         if let selectableRow = rows.first as? SelectableRow {
@@ -867,7 +886,6 @@ struct CountryListViewModelTests {
         let viewModel = makeViewModel(travelService: mockTravelService, analyticsService: mockAnalyticsService)
 
         await viewModel.viewDidAppear()
-        await Task.yield()
 
         viewModel.searchText = "France"
         (viewModel.filteredSections.first?.rows.first as? SelectableRow)?.action()
@@ -890,7 +908,6 @@ struct CountryListViewModelTests {
         let viewModel = makeViewModel(travelService: mockTravelService, analyticsService: mockAnalyticsService)
 
         await viewModel.viewDidAppear()
-        await Task.yield()
 
         #expect(viewModel.searchText.isEmpty)
         (viewModel.filteredSections.first?.rows.first as? SelectableRow)?.action()
@@ -999,7 +1016,6 @@ struct CountryListViewModelTests {
         let viewModel = makeViewModel(travelService: mockTravelService)
 
         await viewModel.viewDidAppear()
-        await Task.yield()
 
         let rows = viewModel.filteredSections.first?.rows ?? []
         if let selectableRow = rows.first as? SelectableRow {
@@ -1065,7 +1081,6 @@ struct CountryListViewModelTests {
         let viewModel = makeViewModel(travelService: mockTravelService, analyticsService: mockAnalyticsService)
 
         await viewModel.viewDidAppear()
-        await Task.yield()
 
         viewModel.searchText = "Fra"
         (viewModel.filteredSections.first?.rows.first as? SelectableRow)?.action()
@@ -1081,14 +1096,12 @@ struct CountryListViewModelTests {
     }
 
     @Test
-    func onNotNowAlertTap_doesNotTrackToggleOrSearch() async {
+    func onNotNowAlertTap_doesNotTrackToggleOrSearch() {
         let mockAnalyticsService = MockAnalyticsService()
         let viewModel = makeViewModel(analyticsService: mockAnalyticsService)
 
         let country = Country(name: "France", slug: "france", rawLastUpdate: "", synonyms: [])
         viewModel.onNotNowAlertTap(country, text: "Not now")
-
-        await Task.yield()
 
         let navEvents = mockAnalyticsService._trackedEvents.filter { $0.name == "Navigation" }
         let toggleEvents = mockAnalyticsService._trackedEvents.filter { $0.name == "Function" }
@@ -1108,7 +1121,6 @@ struct CountryListViewModelTests {
         let viewModel = makeViewModel(travelService: mockTravelService, analyticsService: mockAnalyticsService)
 
         await viewModel.viewDidAppear()
-        await Task.yield()
 
         (viewModel.filteredSections.first?.rows.first as? SelectableRow)?.action()
         viewModel.selectedCountry = nil
@@ -1158,7 +1170,6 @@ struct CountryListViewModelTests {
         let viewModel = makeViewModel(travelService: mockTravelService, analyticsService: mockAnalyticsService)
 
         await viewModel.viewDidAppear()
-        await Task.yield()
 
         viewModel.searchText = "SW1A 1AA"
         viewModel.onSearchSubmitted()
@@ -1166,5 +1177,304 @@ struct CountryListViewModelTests {
         let searchEvent = mockAnalyticsService._trackedEvents.first(where: { $0.name == "Search" })
         #expect(searchEvent != nil)
         #expect(searchEvent?.params?["text"] as? String == "[postcode]")
+    }
+
+    // MARK: - TA-16: Close
+
+    @Test
+    func closeButtonTapped_tracksCloseAndDismisses() {
+        let mockAnalyticsService = MockAnalyticsService()
+        var receivedForceRefresh: Bool?
+        let viewModel = makeViewModel(
+            analyticsService: mockAnalyticsService,
+            dismissAction: { receivedForceRefresh = $0 }
+        )
+        viewModel.selectedCountry = Country(name: "France", slug: "france", rawLastUpdate: "", synonyms: [])
+
+        viewModel.closeButtonTapped()
+
+        let events = closeEvents(mockAnalyticsService)
+        #expect(events.count == 1)
+        #expect(events.first?.params?["type"] as? String == "Button")
+        #expect(events.first?.params?["external"] as? Bool == false)
+        #expect(events.first?.params?["section"] as? String == "Travel Abroad Notifications")
+        #expect(events.first?.params?["url"] == nil)
+        #expect(viewModel.selectedCountry == nil)
+        #expect(receivedForceRefresh == false)
+    }
+
+    @Test
+    func closeButtonTapped_thenSheetDidDismiss_tracksCloseOnce() {
+        let mockAnalyticsService = MockAnalyticsService()
+        let viewModel = makeViewModel(analyticsService: mockAnalyticsService)
+
+        viewModel.sheetDidAppear()
+        viewModel.closeButtonTapped()
+        viewModel.sheetDidDismiss()
+
+        #expect(closeEvents(mockAnalyticsService).count == 1)
+    }
+
+    @Test
+    func sheetDidDismiss_withoutAppDismissal_tracksClose() {
+        let mockAnalyticsService = MockAnalyticsService()
+        let viewModel = makeViewModel(analyticsService: mockAnalyticsService)
+
+        viewModel.sheetDidAppear()
+        viewModel.sheetDidDismiss()
+
+        let events = closeEvents(mockAnalyticsService)
+        #expect(events.count == 1)
+        #expect(events.first?.params?["type"] as? String == "Button")
+    }
+
+    @Test
+    func sheetDidDismiss_afterSuccessfulFollow_doesNotTrackClose() async throws {
+        let mockTravelService = MockTravelService()
+        mockTravelService._stubbedSubscribeResult = .success(())
+        mockTravelService._autoCallSubscribeCompletion = false
+        let mockAnalyticsService = MockAnalyticsService()
+        let viewModel = makeViewModel(travelService: mockTravelService, analyticsService: mockAnalyticsService)
+
+        viewModel.sheetDidAppear()
+        viewModel.proceedWithCountrySelection(
+            Country(name: "France", slug: "france", rawLastUpdate: "", synonyms: []),
+            false
+        )
+        mockTravelService._receivedSubscribeCompletion?(.success(()))
+        try await Task.sleep(for: .milliseconds(100))
+        viewModel.sheetDidDismiss()
+
+        #expect(closeEvents(mockAnalyticsService).isEmpty)
+    }
+
+    @Test
+    func sheetDidDismiss_afterFailedFollow_doesNotTrackClose() async throws {
+        let mockTravelService = MockTravelService()
+        mockTravelService._autoCallSubscribeCompletion = false
+        let mockAnalyticsService = MockAnalyticsService()
+        let viewModel = makeViewModel(travelService: mockTravelService, analyticsService: mockAnalyticsService)
+
+        viewModel.sheetDidAppear()
+        viewModel.proceedWithCountrySelection(
+            Country(name: "France", slug: "france", rawLastUpdate: "", synonyms: []),
+            false
+        )
+        mockTravelService._receivedSubscribeCompletion?(.failure(.apiUnavailable))
+        try await Task.sleep(for: .milliseconds(100))
+        viewModel.sheetDidDismiss()
+
+        #expect(closeEvents(mockAnalyticsService).isEmpty)
+    }
+
+    @Test
+    func sheetDidDismiss_afterFollowViaPermissionScreen_doesNotTrackClose() async throws {
+        let mockNotificationService = MockNotificationService()
+        mockNotificationService._stubbedhasGivenConsent = false
+        let mockTravelService = MockTravelService()
+        let mockAnalyticsService = MockAnalyticsService()
+        let viewModel = makeViewModel(
+            travelService: mockTravelService,
+            analyticsService: mockAnalyticsService,
+            notificationService: mockNotificationService
+        )
+        viewModel.sheetDidAppear()
+        viewModel.onGetNotificationAlertTap(
+            Country(name: "Spain", slug: "spain", rawLastUpdate: "", synonyms: []),
+            text: "Get notifications"
+        )
+        try await Task.sleep(for: .milliseconds(200))
+        let rationaleViewModel = try #require(viewModel.createNotificationsRationaleViewModel())
+
+        rationaleViewModel.notNowAction()
+        try await Task.sleep(for: .milliseconds(200))
+        viewModel.sheetDidDismiss()
+
+        #expect(closeEvents(mockAnalyticsService).isEmpty)
+    }
+
+    @Test
+    func sheetDidDismiss_resetsSoNextSwipeIsTracked() {
+        let mockAnalyticsService = MockAnalyticsService()
+        let viewModel = makeViewModel(analyticsService: mockAnalyticsService)
+
+        viewModel.sheetDidAppear()
+        viewModel.dismiss(true)
+        viewModel.sheetDidDismiss()
+        viewModel.sheetDidAppear()
+        viewModel.sheetDidDismiss()
+
+        #expect(closeEvents(mockAnalyticsService).count == 1)
+    }
+
+    @Test
+    func sheetDidAppear_clearsDismissalThatHappenedAfterTheSheetClosed() {
+        let mockAnalyticsService = MockAnalyticsService()
+        let viewModel = makeViewModel(analyticsService: mockAnalyticsService)
+
+        // The user swipes the sheet away, then a follow request still in flight completes
+        viewModel.sheetDidAppear()
+        viewModel.sheetDidDismiss()
+        viewModel.dismiss(false)
+        // Next time the sheet opens, a swipe is still counted
+        viewModel.sheetDidAppear()
+        viewModel.sheetDidDismiss()
+
+        #expect(closeEvents(mockAnalyticsService).count == 2)
+    }
+
+    // MARK: - TA-19: Cancel on the "Get notifications?" alert
+
+    @Test
+    func onCancelAlertTap_tracksWidgetNavigationAndClearsSelection() {
+        let mockAnalyticsService = MockAnalyticsService()
+        let viewModel = makeViewModel(analyticsService: mockAnalyticsService)
+        viewModel.selectedCountry = Country(name: "France", slug: "france", rawLastUpdate: "", synonyms: [])
+
+        viewModel.onCancelAlertTap(text: "Cancel")
+
+        #expect(mockAnalyticsService._trackedEvents.count == 1)
+        let event = mockAnalyticsService._trackedEvents.first
+        #expect(event?.name == "Navigation")
+        #expect(event?.params?["text"] as? String == "Cancel")
+        #expect(event?.params?["type"] as? String == "Widget")
+        #expect(event?.params?["external"] as? Bool == false)
+        #expect(event?.params?["section"] as? String == "Travel Abroad Notifications")
+        #expect(viewModel.selectedCountry == nil)
+    }
+
+    // MARK: - TA-18: Search with no results
+
+    @Test
+    func searchWithNoResults_tracksSearchWithZeroResultsAfterDebounce() async {
+        let mockAnalyticsService = MockAnalyticsService()
+        let scheduler = TestScheduler()
+        let viewModel = await loadedViewModel(analyticsService: mockAnalyticsService, scheduler: scheduler)
+
+        viewModel.searchText = "Narnia"
+        scheduler.advance(by: .milliseconds(499))
+        #expect(searchEvents(mockAnalyticsService).isEmpty)
+
+        scheduler.advance(by: .milliseconds(1))
+        let events = searchEvents(mockAnalyticsService)
+        #expect(events.count == 1)
+        #expect(events.first?.params?["text"] as? String == "Narnia")
+        #expect(events.first?.params?["type"] as? String == "typed")
+        #expect(events.first?.params?["section"] as? String == "country_search")
+        #expect(events.first?.params?["results"] as? Int == 0)
+    }
+
+    @Test
+    func searchWithNoResults_whileTyping_onlyTracksSettledQuery() async {
+        let mockAnalyticsService = MockAnalyticsService()
+        let scheduler = TestScheduler()
+        let viewModel = await loadedViewModel(analyticsService: mockAnalyticsService, scheduler: scheduler)
+
+        for query in ["N", "Na", "Nar", "Narn", "Narni", "Narnia"] {
+            viewModel.searchText = query
+            scheduler.advance(by: .milliseconds(200))
+        }
+        scheduler.advance(by: Self.debounce)
+
+        let events = searchEvents(mockAnalyticsService)
+        #expect(events.count == 1)
+        #expect(events.first?.params?["text"] as? String == "Narnia")
+    }
+
+    @Test
+    func searchWithResults_doesNotTrack() async {
+        let mockAnalyticsService = MockAnalyticsService()
+        let scheduler = TestScheduler()
+        let viewModel = await loadedViewModel(analyticsService: mockAnalyticsService, scheduler: scheduler)
+
+        viewModel.searchText = "Fra"
+        scheduler.advance(by: Self.debounce)
+        viewModel.searchText = "Gaul"
+        scheduler.advance(by: Self.debounce)
+
+        #expect(searchEvents(mockAnalyticsService).isEmpty)
+    }
+
+    @Test
+    func searchWithBlankText_doesNotTrack() async {
+        let mockAnalyticsService = MockAnalyticsService()
+        let scheduler = TestScheduler()
+        let viewModel = await loadedViewModel(analyticsService: mockAnalyticsService, scheduler: scheduler)
+
+        viewModel.searchText = "   "
+        scheduler.advance(by: Self.debounce)
+        viewModel.searchText = ""
+        scheduler.advance(by: Self.debounce)
+
+        #expect(searchEvents(mockAnalyticsService).isEmpty)
+    }
+
+    @Test
+    func searchWithNoResults_sameSettledQueryTwice_tracksOnce() async {
+        let mockAnalyticsService = MockAnalyticsService()
+        let scheduler = TestScheduler()
+        let viewModel = await loadedViewModel(analyticsService: mockAnalyticsService, scheduler: scheduler)
+
+        viewModel.searchText = "Narnia"
+        scheduler.advance(by: Self.debounce)
+        viewModel.searchText = "Narnia "
+        scheduler.advance(by: Self.debounce)
+        viewModel.searchText = "Narniaa"
+        viewModel.searchText = "Narnia"
+        scheduler.advance(by: Self.debounce)
+
+        #expect(searchEvents(mockAnalyticsService).count == 1)
+    }
+
+    @Test
+    func searchWithNoResults_newQuery_tracksAgain() async {
+        let mockAnalyticsService = MockAnalyticsService()
+        let scheduler = TestScheduler()
+        let viewModel = await loadedViewModel(analyticsService: mockAnalyticsService, scheduler: scheduler)
+
+        viewModel.searchText = "Narn"
+        scheduler.advance(by: Self.debounce)
+        viewModel.searchText = "Narnia"
+        scheduler.advance(by: Self.debounce)
+
+        let texts = searchEvents(mockAnalyticsService).compactMap { $0.params?["text"] as? String }
+        #expect(texts == ["Narn", "Narnia"])
+    }
+
+    @Test
+    func searchWithNoResults_redactsPII() async {
+        let mockAnalyticsService = MockAnalyticsService()
+        let scheduler = TestScheduler()
+        let viewModel = await loadedViewModel(analyticsService: mockAnalyticsService, scheduler: scheduler)
+
+        viewModel.searchText = "SW1A 1AA"
+        scheduler.advance(by: Self.debounce)
+
+        #expect(searchEvents(mockAnalyticsService).first?.params?["text"] as? String == "[postcode]")
+    }
+
+    @Test
+    func searchSubmitted_doesNotIncludeResults() async {
+        let mockAnalyticsService = MockAnalyticsService()
+        let viewModel = await loadedViewModel(analyticsService: mockAnalyticsService)
+
+        viewModel.searchText = "Fra"
+        viewModel.onSearchSubmitted()
+
+        let events = searchEvents(mockAnalyticsService)
+        #expect(events.count == 1)
+        #expect(events.first?.params?["results"] == nil)
+    }
+
+    @Test
+    func searchWithNoResults_sendsTrimmedText() async {
+        let mockAnalyticsService = MockAnalyticsService()
+        let scheduler = TestScheduler()
+        let viewModel = await loadedViewModel(analyticsService: mockAnalyticsService, scheduler: scheduler)
+
+        viewModel.searchText = "  Narnia "
+        scheduler.advance(by: Self.debounce)
+
+        #expect(searchEvents(mockAnalyticsService).first?.params?["text"] as? String == "Narnia")
     }
 }

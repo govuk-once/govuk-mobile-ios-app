@@ -1,10 +1,13 @@
+import Combine
 import Foundation
 import Testing
 import UIKit
 
 @testable import govuk_ios
+import GovKit
 
 @Suite
+@MainActor
 struct NotificationsRationaleViewModelTests {
     let mockTravelService = MockTravelService()
     let mockNotificationService = MockNotificationService()
@@ -100,27 +103,27 @@ struct NotificationsRationaleViewModelTests {
     }
 
     @Test
-    func allowNotificationsAction_whenAuthorized_subscribesWithNotificationsEnabled() async throws {
+    func allowNotificationsAction_whenAuthorized_subscribesWithNotificationsEnabled() async {
         mockNotificationService._stubbededPermissionState = .authorized
         mockTravelService._autoCallSubscribeCompletion = false
         let viewModel = makeViewModel()
 
         viewModel.allowNotificationsAction()
 
-        try await waitForTrue { viewModel.viewState == .loading }
+        for await state in viewModel.$viewState.values where state == .loading { break }
 
         #expect(mockTravelService._subscribeToGroupsCalled == true)
         #expect(mockTravelService._recievedSubscribeBool == true)
     }
 
     @Test
-    func allowNotificationsAction_whenDenied_displaysSettingsAlert() async throws {
+    func allowNotificationsAction_whenDenied_displaysSettingsAlert() async {
         mockNotificationService._stubbededPermissionState = .denied
         let viewModel = makeViewModel()
 
         viewModel.allowNotificationsAction()
 
-        try await waitForTrue { viewModel.displayNotificationSettingsAlert == true }
+        for await alert in viewModel.$displayNotificationSettingsAlert.values where alert { break }
 
         #expect(viewModel.displayNotificationSettingsAlert == true)
     }
@@ -132,7 +135,7 @@ struct NotificationsRationaleViewModelTests {
 
         viewModel.allowNotificationsAction()
 
-        try await waitForTrue { mockNotificationService._receivedRequestPermissionsCompletion != nil }
+        try await Task.sleep(for: .milliseconds(100))
 
         #expect(mockNotificationService._receivedRequestPermissionsCompletion != nil)
     }
@@ -144,12 +147,12 @@ struct NotificationsRationaleViewModelTests {
         let viewModel = makeViewModel()
 
         viewModel.allowNotificationsAction()
-        try await waitForTrue { mockNotificationService._receivedRequestPermissionsCompletion != nil }
+        try await Task.sleep(for: .milliseconds(100))
 
         // Simulate OS "Don't Allow"
         mockNotificationService._receivedRequestPermissionsCompletion?(false)
 
-        try await waitForTrue { viewModel.viewState == .loading }
+        for await state in viewModel.$viewState.values where state == .loading { break }
 
         #expect(mockTravelService._subscribeToGroupsCalled == true)
         #expect(mockTravelService._recievedSubscribeBool == false)
@@ -167,12 +170,12 @@ struct NotificationsRationaleViewModelTests {
         )
 
         viewModel.allowNotificationsAction()
-        try await waitForTrue { mockNotificationService._receivedRequestPermissionsCompletion != nil }
+        try await Task.sleep(for: .milliseconds(100))
 
         // Simulate OS "Don't Allow"
         mockNotificationService._receivedRequestPermissionsCompletion?(false)
 
-        try await waitForTrue { declinedCallbackCalled || mockTravelService._subscribeToGroupsCalled }
+        try await Task.sleep(for: .milliseconds(100))
 
         #expect(declinedCallbackCalled == true)
         #expect(mockTravelService._subscribeToGroupsCalled == false)
@@ -193,14 +196,14 @@ struct NotificationsRationaleViewModelTests {
     }
 
     @Test
-    func subscribeToCountry_onSuccess_resetsToIdleAndCallsDismiss() async throws {
+    func subscribeToCountry_onSuccess_resetsToIdleAndCallsDismiss() async {
         var successCalled = false
         let viewModel = makeViewModel(dismissAfterSuccessAction: { successCalled = true })
 
         mockTravelService.subscribeToCountryHandler = { _, _, completion in completion(.success(())) }
         viewModel.notNowAction()
 
-        try await waitForTrue { successCalled }
+        for await state in viewModel.$viewState.values where state == .idle { break }
 
         #expect(successCalled == true)
         #expect(viewModel.viewState == .idle)
@@ -214,7 +217,7 @@ struct NotificationsRationaleViewModelTests {
         mockTravelService.subscribeToCountryHandler = { _, _, completion in completion(.failure(.apiUnavailable)) }
         viewModel.notNowAction()
 
-        try await waitForTrue { errorCalled }
+        try await Task.sleep(for: .milliseconds(100))
 
         #expect(errorCalled == true)
     }
@@ -230,7 +233,7 @@ struct NotificationsRationaleViewModelTests {
     }
 
     @Test
-    func retryPermissionCheckAfterSettings_whenAuthorized_subscribesToCountry() async throws {
+    func retryPermissionCheckAfterSettings_whenAuthorized_subscribesToCountry() async {
         mockURLOpener.shouldOpenNotificationSettings = true
         mockNotificationService._stubbededPermissionState = .authorized
         mockTravelService._autoCallSubscribeCompletion = false
@@ -239,7 +242,7 @@ struct NotificationsRationaleViewModelTests {
         viewModel.onSettingsAlertContinueAction()
         NotificationCenter.default.post(name: UIApplication.willEnterForegroundNotification, object: nil)
 
-        try await waitForTrue { viewModel.viewState == .loading }
+        for await state in viewModel.$viewState.values where state == .loading { break }
 
         #expect(mockTravelService._subscribeToGroupsCalled == true)
         #expect(viewModel.displayNotificationSettingsAlert == false)
@@ -315,14 +318,14 @@ struct NotificationsRationaleViewModelTests {
     }
 
     @Test
-    func allowNotificationsAction_tracksAnalyticsEvent() async throws {
+    func allowNotificationsAction_tracksAnalyticsEvent() async {
         mockNotificationService._stubbededPermissionState = .authorized
         mockTravelService._autoCallSubscribeCompletion = false
         let viewModel = makeViewModel()
 
         viewModel.allowNotificationsAction()
 
-        try await waitForTrue { mockAnalyticsService._trackedEvents.count >= 1 }
+        for await state in viewModel.$viewState.values where state == .loading { break }
 
         let events = mockAnalyticsService._trackedEvents
         #expect(!events.isEmpty)
@@ -405,13 +408,13 @@ struct NotificationsRationaleViewModelTests {
     }
 
     @Test
-    func enterBackground_afterAgreeingWithPermissionDenied_acceptsConsent() async throws {
+    func enterBackground_afterAgreeingWithPermissionDenied_acceptsConsent() async {
         let notificationCenter = NotificationCenter()
         mockNotificationService._stubbededPermissionState = .denied
         let viewModel = makeViewModel(notificationCenter: notificationCenter)
 
         viewModel.allowNotificationsAction()
-        try await waitForTrue { viewModel.displayNotificationSettingsAlert }
+        for await alert in viewModel.$displayNotificationSettingsAlert.values where alert { break }
         withExtendedLifetime(viewModel) {
             notificationCenter.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
         }
@@ -420,13 +423,13 @@ struct NotificationsRationaleViewModelTests {
     }
 
     @Test
-    func enterBackground_afterAgreeingThenCancelling_doesNotAcceptConsent() async throws {
+    func enterBackground_afterAgreeingThenCancelling_doesNotAcceptConsent() async {
         let notificationCenter = NotificationCenter()
         mockNotificationService._stubbededPermissionState = .denied
         let viewModel = makeViewModel(notificationCenter: notificationCenter)
 
         viewModel.allowNotificationsAction()
-        try await waitForTrue { viewModel.displayNotificationSettingsAlert }
+        for await alert in viewModel.$displayNotificationSettingsAlert.values where alert { break }
         viewModel.onSettingsAlertCancelAction()
         withExtendedLifetime(viewModel) {
             notificationCenter.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
@@ -461,7 +464,7 @@ struct NotificationsRationaleViewModelTests {
         #expect(viewEvents.count == 1)
     }
 
-    // MARK: - T8: Privacy notice external=false
+    // MARK: - TA-09: Privacy notice external=true with url
 
     @Test
     func openPrivacyPolicy_tracksButtonNavigation() {
@@ -472,25 +475,177 @@ struct NotificationsRationaleViewModelTests {
             $0.name == "Navigation" && $0.params?["type"] as? String == "Button"
         })
         #expect(navEvent != nil)
-        #expect(navEvent?.params?["external"] as? Bool == false)
+        #expect(navEvent?.params?["external"] as? Bool == true)
+        #expect(
+            navEvent?.params?["url"] as? String ==
+            "https://www.gov.uk/government/publications/govuk-app-privacy-notice-how-we-use-your-data"
+        )
         #expect(navEvent?.params?["text"] as? String == viewModel.privacyPolicyLinkTitle)
         #expect(navEvent?.params?["section"] as? String == "Travel Abroad Notifications")
     }
 
+    // MARK: - Q9: Back button
+
     @Test
-    func enterForeground_afterLeavingApp_whenAuthorized_subscribesToCountry() async throws {
+    func backButtonAction_editOrigin_tracksNotNowAndDeclines() {
+        var declinedCalled = false
+        var dismissSheetCalled = false
+        let viewModel = makeViewModel(
+            declineBehaviour: .report({ declinedCalled = true }),
+            dismissSheetAction: { dismissSheetCalled = true },
+            origin: .EDIT
+        )
+
+        viewModel.backButtonAction()
+
+        let navEvents = mockAnalyticsService._trackedEvents.filter { $0.name == "Navigation" }
+        #expect(navEvents.count == 1)
+        #expect(navEvents.first?.params?["text"] as? String == viewModel.secondaryButtonTitle)
+        #expect(navEvents.first?.params?["type"] as? String == "Button")
+        #expect(navEvents.first?.params?["external"] as? Bool == false)
+        #expect(navEvents.first?.params?["section"] as? String == "Travel Abroad Notifications")
+        #expect(declinedCalled)
+        #expect(!dismissSheetCalled)
+    }
+
+    @Test
+    func backButtonAction_followOrigin_dismissesWithoutTracking() {
+        var dismissSheetCalled = false
+        let viewModel = makeViewModel(
+            dismissSheetAction: { dismissSheetCalled = true },
+            origin: .FOLLOW
+        )
+
+        viewModel.backButtonAction()
+
+        #expect(dismissSheetCalled)
+        #expect(mockAnalyticsService._trackedEvents.isEmpty)
+        #expect(mockTravelService._subscribeToGroupsCalled == false)
+    }
+
+    @Test
+    func notNowEvent_matchesNotNowButtonEvent() {
+        let viewModel = makeViewModel()
+        viewModel.notNowAction()
+
+        let tracked = mockAnalyticsService._trackedEvents.first
+        let notNowEvent = NotificationsRationaleViewModel.notNowEvent
+        #expect(tracked?.name == notNowEvent.name)
+        #expect(tracked?.params?["text"] as? String == notNowEvent.params?["text"] as? String)
+        #expect(tracked?.params?["text"] as? String == "Not now")
+    }
+
+    // MARK: - TA-20: System permission prompt result
+
+    @Test(arguments: [(true, "Granted"), (false, "Denied")])
+    func systemPermissionPrompt_tracksResult(granted: Bool, action: String) async throws {
+        mockNotificationService._stubbededPermissionState = .notDetermined
+        mockTravelService._autoCallSubscribeCompletion = false
+        let viewModel = makeViewModel(declineBehaviour: .report({ }))
+
+        viewModel.allowNotificationsAction()
+        try await Task.sleep(for: .milliseconds(100))
+        mockNotificationService._receivedRequestPermissionsCompletion?(granted)
+        try await Task.sleep(for: .milliseconds(100))
+
+        let events = permissionEvents()
+        #expect(events.count == 1)
+        #expect(events.first?.params?["text"] as? String == "Notification permission")
+        #expect(events.first?.params?["type"] as? String == "System")
+        #expect(events.first?.params?["action"] as? String == action)
+        #expect(events.first?.params?["section"] as? String == "Travel Abroad Notifications")
+    }
+
+    @Test
+    func allowNotificationsAction_whenAlreadyAuthorized_doesNotTrackPermissionResult() async {
+        mockNotificationService._stubbededPermissionState = .authorized
+        mockTravelService._autoCallSubscribeCompletion = false
+        let viewModel = makeViewModel()
+
+        viewModel.allowNotificationsAction()
+        for await state in viewModel.$viewState.values where state == .loading { break }
+
+        #expect(permissionEvents().isEmpty)
+    }
+
+    @Test
+    func allowNotificationsAction_whenDenied_doesNotTrackPermissionResult() async {
+        mockNotificationService._stubbededPermissionState = .denied
+        let viewModel = makeViewModel()
+
+        viewModel.allowNotificationsAction()
+        for await alert in viewModel.$displayNotificationSettingsAlert.values where alert { break }
+
+        #expect(permissionEvents().isEmpty)
+    }
+
+    // MARK: - TA-21: Permission after returning from Settings
+
+    @Test(arguments: [
+        (NotificationPermissionState.authorized, "Granted"),
+        (NotificationPermissionState.denied, "Denied")
+    ])
+    func returningFromSettings_tracksResultOnce(
+        state: NotificationPermissionState,
+        action: String
+    ) async throws {
+        let notificationCenter = NotificationCenter()
+        mockURLOpener.shouldOpenNotificationSettings = true
+        mockNotificationService._stubbededPermissionState = state
+        mockTravelService._autoCallSubscribeCompletion = false
+        let viewModel = makeViewModel(notificationCenter: notificationCenter)
+
+        viewModel.onSettingsAlertContinueAction()
+        notificationCenter.post(name: UIApplication.willEnterForegroundNotification, object: nil)
+        try await Task.sleep(for: .milliseconds(100))
+        // A later return to the app isn't another trip to Settings
+        notificationCenter.post(name: UIApplication.willEnterForegroundNotification, object: nil)
+        try await Task.sleep(for: .milliseconds(200))
+
+        withExtendedLifetime(viewModel) {
+            let events = permissionEvents()
+            #expect(events.count == 1)
+            #expect(events.first?.params?["text"] as? String == "Notification permission")
+            #expect(events.first?.params?["type"] as? String == "Settings")
+            #expect(events.first?.params?["action"] as? String == action)
+            #expect(events.first?.params?["section"] as? String == "Travel Abroad Notifications")
+        }
+    }
+
+    @Test
+    func returningToApp_withoutGoingToSettings_doesNotTrackPermissionResult() async throws {
+        let notificationCenter = NotificationCenter()
+        mockNotificationService._stubbededPermissionState = .authorized
+        let viewModel = makeViewModel(notificationCenter: notificationCenter)
+
+        notificationCenter.post(name: UIApplication.willEnterForegroundNotification, object: nil)
+        try await Task.sleep(for: .milliseconds(200))
+
+        withExtendedLifetime(viewModel) {
+            #expect(permissionEvents().isEmpty)
+        }
+    }
+
+    private func permissionEvents() -> [AppEvent] {
+        mockAnalyticsService._trackedEvents.filter {
+            $0.name == "Function" && $0.params?["text"] as? String == "Notification permission"
+        }
+    }
+
+    @Test
+    func enterForeground_afterLeavingApp_whenAuthorized_subscribesToCountry() async {
         let notificationCenter = NotificationCenter()
         mockNotificationService._stubbededPermissionState = .denied
         mockTravelService._autoCallSubscribeCompletion = false
         let viewModel = makeViewModel(notificationCenter: notificationCenter)
 
         viewModel.allowNotificationsAction()
-        try await waitForTrue { viewModel.displayNotificationSettingsAlert }
+        for await alert in viewModel.$displayNotificationSettingsAlert.values where alert { break }
         notificationCenter.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
         mockNotificationService._stubbededPermissionState = .authorized
         notificationCenter.post(name: UIApplication.willEnterForegroundNotification, object: nil)
 
-        try await waitForTrue { viewModel.viewState == .loading }
+        for await state in viewModel.$viewState.values where state == .loading { break }
 
         #expect(mockTravelService._subscribeToGroupsCalled == true)
     }
@@ -529,20 +684,4 @@ struct NotificationsRationaleViewModelTests {
         )
     }
 
-    private func waitForTrue(
-        timeout: TimeInterval = 1.0,
-        condition: () -> Bool
-    ) async throws {
-        let deadline = Date().addingTimeInterval(timeout)
-        while !condition() && Date() < deadline {
-            await Task.yield()
-        }
-        if !condition() {
-            throw TestError.timeout
-        }
-    }
-
-    private enum TestError: Error {
-        case timeout
-    }
 }

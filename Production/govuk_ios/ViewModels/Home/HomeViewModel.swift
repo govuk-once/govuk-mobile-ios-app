@@ -12,7 +12,6 @@ class HomeViewModel: ObservableObject {
     let topicsWidgetViewModel: TopicsWidgetViewModel
     let localAuthorityAction: () -> Void
     let editLocalAuthorityAction: () -> Void
-    let feedbackAction: () -> Void
     let notificationsAction: () -> Void
     let recentActivityAction: () -> Void
     let openURLAction: (URL) -> Void
@@ -51,7 +50,6 @@ class HomeViewModel: ObservableObject {
          chatService: ChatServiceInterface,
          localAuthorityAction: @escaping () -> Void,
          editLocalAuthorityAction: @escaping () -> Void,
-         feedbackAction: @escaping () -> Void,
          notificationsAction: @escaping () -> Void,
          recentActivityAction: @escaping () -> Void,
          openURLAction: @escaping (URL) -> Void,
@@ -63,7 +61,6 @@ class HomeViewModel: ObservableObject {
         self.topicsWidgetViewModel = topicsWidgetViewModel
         self.localAuthorityAction = localAuthorityAction
         self.editLocalAuthorityAction = editLocalAuthorityAction
-        self.feedbackAction = feedbackAction
         self.notificationsAction = notificationsAction
         self.recentActivityAction = recentActivityAction
         self.openURLAction = openURLAction
@@ -114,9 +111,13 @@ class HomeViewModel: ObservableObject {
 
         let viewModel = StoredLocalAuthorityWidgetViewModel(
             analyticsService: analyticsService,
+            localAuthorityService: localAuthorityService,
             localAuthorities: localAuthorities,
             openURLAction: openURLAction,
-            openEditViewAction: editLocalAuthorityAction
+            openEditViewAction: editLocalAuthorityAction,
+            deleteCompletion: { [weak self] in
+                self?.updateWidgets()
+            }
         )
         let view = StoredLocalAuthorityWidgetView(
             viewModel: viewModel

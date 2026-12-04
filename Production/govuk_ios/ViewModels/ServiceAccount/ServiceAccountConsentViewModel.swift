@@ -20,22 +20,21 @@ final class ServiceAccountConsentViewModel: ObservableObject {
     }
 
     private var accountName: String {
-        accountType == .dvla ? String.dvla.localized("accountName") : ""
+        accountType == .dvla ? String(localized: .DVLA.accountName) : ""
     }
 
     var title: String {
-        let format = String.serviceAccount.localized("linkAccountFullScreenTitle")
-        return String.localizedStringWithFormat(format, accountName)
+        String(localized: .ServiceAccount.linkAccountFullScreenTitle(accountName))
     }
 
     var descriptionTop: String {
         accountType == .dvla
-        ? String.dvla.localized("linkAccountFullScreenDescriptionTop")
+        ? String(localized: .DVLA.linkAccountFullScreenDescriptionTop)
         : ""
     }
 
     var descriptionBottom: String {
-        String.serviceAccount.localized("linkAccountFullScreenDescriptionBottom")
+        String(localized: .ServiceAccount.linkAccountFullScreenDescriptionBottom)
     }
 
     var primaryButtonTitle: String {

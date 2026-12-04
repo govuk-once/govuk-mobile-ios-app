@@ -4,8 +4,8 @@ import UIKit
 extension UIAlertController {
     static var deeplinkNotFoundAlert: UIAlertController {
         .generalAlert(
-            title: String.deeplinks.localized("pageNotFoundAlertTitle"),
-            message: String.deeplinks.localized("pageNotFoundAlertMessage"),
+            title: String(localized: .Deeplinks.pageNotFoundAlertTitle),
+            message: String(localized: .Deeplinks.pageNotFoundAlertMessage),
             handler: nil
         )
     }
