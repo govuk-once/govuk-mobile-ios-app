@@ -10,6 +10,7 @@ struct BenefitsWidgetView: View {
             viewModel.fetchDWPData()
         }
     }
+
     @ViewBuilder
     private var accountView: some View {
         switch viewModel.state {

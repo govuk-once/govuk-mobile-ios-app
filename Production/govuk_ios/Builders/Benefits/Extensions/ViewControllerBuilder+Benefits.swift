@@ -5,22 +5,105 @@ import UIKit
 
 @MainActor
 protocol BenefitsViewControllerBuilding: AnyObject {
-    func makeBenefitsContainer() -> UIViewController
+    // swiftlint:disable:next function_parameter_count
+    func makeBenefitsContainerView(
+        topic: DisplayableTopic,
+        topicsService: TopicsServiceInterface,
+        analyticsService: AnalyticsServiceInterface,
+        activityService: ActivityServiceInterface,
+        subtopicAction: @escaping (DisplayableTopic) -> Void,
+        stepByStepAction: @escaping ([TopicDetailResponse.Content]) -> Void,
+        openAction: @escaping (URL) -> Void
+    ) -> UIViewController
+
+    func makeBenefitsLinkingAccountView(
+        linkAction: @escaping () -> Void,
+        dismissAction: @escaping () -> Void
+    ) -> UIViewController
+
+    func makeBenefitsLinkingConfirmationView(
+        continueAction: @escaping () -> Void
+    ) -> UIViewController
 }
 
 @MainActor
 extension ViewControllerBuilder: BenefitsViewControllerBuilding {
-    func makeBenefitsContainer(
+    // swiftlint:disable:next function_parameter_count
+    func makeBenefitsContainerView(
+        topic: DisplayableTopic,
+        topicsService: TopicsServiceInterface,
+        analyticsService: AnalyticsServiceInterface,
+        activityService: ActivityServiceInterface,
+        subtopicAction: @escaping (DisplayableTopic) -> Void,
+        stepByStepAction: @escaping ([TopicDetailResponse.Content]) -> Void,
+        openAction: @escaping (URL) -> Void
     ) -> UIViewController {
+        let actions = TopicDetailViewModel.Actions(
+            subtopicAction: subtopicAction,
+            stepByStepAction: stepByStepAction,
+            openAction: openAction
+        )
+        let topicViewModel = TopicDetailViewModel(
+            topic: topic,
+            topicsService: topicsService,
+            analyticsService: analyticsService,
+            activityService: activityService,
+            urlOpener: UIApplication.shared,
+            actions: actions
+        )
+
         let viewModel = BenefitsContainerViewModel()
-        let view = BenefitsContainerView(
+        let view = BenefitsContainerView(viewModel: viewModel) {
+            TopicDetailView(
+                viewModel: topicViewModel,
+                widgetView: nil,
+                showHeader: false
+            )
+        }
+
+        let viewController = HostingViewController(
+            rootView: view
+        )
+        viewController.navigationController?.navigationBar.prefersLargeTitles = true
+
+        viewController.view.backgroundColor = .clear
+        viewController.title = "Benefits"
+        viewController.navigationItem.largeTitleDisplayMode = .always
+        return viewController
+    }
+
+    func makeBenefitsLinkingAccountView(
+        linkAction: @escaping () -> Void,
+        dismissAction: @escaping () -> Void
+    ) -> UIViewController {
+        let viewModel = BenefitsLinkingAccountViewModel(
+            linkAction: linkAction,
+            dismissAction: dismissAction
+        )
+        let view = BenefitsLinkingAccountView(
             viewModel: viewModel
         )
         let viewController = HostingViewController(
             rootView: view
         )
         viewController.view.backgroundColor = .clear
-        viewController.title = "Benefits"
+        viewController.navigationItem.largeTitleDisplayMode = .always
+        return viewController
+    }
+
+    func makeBenefitsLinkingConfirmationView(
+        continueAction: @escaping () -> Void
+    ) -> UIViewController {
+        let viewModel = BenefitsAccountConfirmationViewModel(
+            continueAction: continueAction
+        )
+        let view = BenefitsAccountConfirmationView(
+            viewModel: viewModel
+        )
+        let viewController = HostingViewController(
+            rootView: view
+        )
+        viewController.view.backgroundColor = .clear
         viewController.navigationItem.largeTitleDisplayMode = .always
         return viewController
     }

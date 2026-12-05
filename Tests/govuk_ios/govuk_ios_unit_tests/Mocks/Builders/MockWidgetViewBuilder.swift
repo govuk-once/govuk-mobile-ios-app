@@ -40,4 +40,15 @@ class MockWidgetViewBuilder: WidgetViewBuilder {
         _receivedTravelAlertOpenURLAction = openURLAction
         return AnyView(EmptyView())
     }
+
+    var _receivedBenefitsWidgetLinkAction: (() -> Void)?
+
+    override func makeBenefitsWidget(
+        analyticsService: AnalyticsServiceInterface,
+        linkAction: @escaping () -> Void
+    ) -> AnyView? { // Change to `AnyView` (non-optional) if that matches WidgetViewBuilder's signature
+        _receivedBenefitsWidgetLinkAction = linkAction
+        return AnyView(EmptyView())
+    }
 }
+
