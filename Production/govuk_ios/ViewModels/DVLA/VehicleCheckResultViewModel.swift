@@ -17,10 +17,6 @@ struct VehicleCheckResultViewModel {
     private let specSectionBuilder: VehicleSpecSectionBuilder
     private let specFormatter = VehicleSpecFormatter()
 
-    let regNumberAccessibilityLabelPrefix = String(
-        localized: .DVLA.registrationNumberAccessibilityLabelPrefix
-    )
-
     var make: String {
         vehicle.make
     }

@@ -12,14 +12,13 @@ struct NotificationCentreDetailDeeplinkRouteTests {
     func pattern_returnsExpectedValue() {
         let mockCoordinatorBuilder = MockCoordinatorBuilder.mock
         let subject = NotificationCentreDetailDeeplinkRoute(
-            coordinatorBuilder: mockCoordinatorBuilder,
-            analyticsService: MockAnalyticsService())
+            coordinatorBuilder: mockCoordinatorBuilder)
 
         #expect(subject.pattern == "/notificationcentre/detail")
     }
 
     @Test
-    func open_detail() async {
+    func open_detail() async throws {
         let mockCoordinatorBuilder = MockCoordinatorBuilder.mock
         let mockNotificationCentreCoordinator = MockNotificationCentreCoordinator(
             navigationController: UINavigationController(),
@@ -32,32 +31,24 @@ struct NotificationCentreDetailDeeplinkRouteTests {
         mockCoordinatorBuilder._stubbedNotificationCentreCoordinator = mockNotificationCentreCoordinator
 
         let subject = NotificationCentreDetailDeeplinkRoute(
-            coordinatorBuilder: mockCoordinatorBuilder,
-            analyticsService: MockAnalyticsService())
+            coordinatorBuilder: mockCoordinatorBuilder)
 
         #expect(mockNotificationCentreCoordinator._stubbedDidShowDetail == false)
-        await subject.action(parent: mockCoordinatorBuilder._mockHomeCoordinator, params: ["id":"test"])
+        try await subject.action(parent: mockCoordinatorBuilder._mockHomeCoordinator, params: ["id":"test"])
         #expect(mockNotificationCentreCoordinator._stubbedDidShowDetail == true)
     }
 
     @Test
-    func action_missingId_tracksError() async {
-        let mockAnalyticsService = MockAnalyticsService()
+    func action_missingId_throwsError() async {
         let subject = NotificationCentreDetailDeeplinkRoute(
-            coordinatorBuilder: MockCoordinatorBuilder.mock,
-            analyticsService: mockAnalyticsService)
+            coordinatorBuilder: MockCoordinatorBuilder.mock)
 
-        await subject.action(
-            parent: MockCoordinatorBuilder.mock._mockHomeCoordinator,
-            params: [:]
-        )
-
-        #expect(mockAnalyticsService._trackErrorReceivedErrors.count == 1)
-        #expect(
-            mockAnalyticsService._trackErrorReceivedErrors.first
-                as? NotificationCentreDetailDeeplinkRoute.NotificationCentreDeeplinkError
-                == .missingId
-        )
+        await #expect(throws: NotificationCentreDetailDeeplinkRoute.NotificationCentreDeeplinkError.missingId) {
+            try await subject.action(
+                parent: MockCoordinatorBuilder.mock._mockHomeCoordinator,
+                params: [:]
+            )
+        }
     }
 
     @Test
@@ -74,10 +65,9 @@ struct NotificationCentreDetailDeeplinkRouteTests {
         mockCoordinatorBuilder._stubbedNotificationCentreCoordinator = mockNotificationCentreCoordinator
 
         let subject = NotificationCentreDetailDeeplinkRoute(
-            coordinatorBuilder: mockCoordinatorBuilder,
-            analyticsService: MockAnalyticsService())
+            coordinatorBuilder: mockCoordinatorBuilder)
 
-        await subject.action(
+        try? await subject.action(
             parent: mockCoordinatorBuilder._mockHomeCoordinator,
             params: [:]
         )

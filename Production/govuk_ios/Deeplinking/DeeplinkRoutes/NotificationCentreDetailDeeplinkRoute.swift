@@ -1,16 +1,11 @@
 import Foundation
 import UIKit
 
-import GovKit
-
 struct NotificationCentreDetailDeeplinkRoute: DeeplinkRoute {
     private let coordinatorBuilder: CoordinatorBuilder
-    private let analyticsService: AnalyticsServiceInterface
 
-    init(coordinatorBuilder: CoordinatorBuilder,
-         analyticsService: AnalyticsServiceInterface) {
+    init(coordinatorBuilder: CoordinatorBuilder) {
         self.coordinatorBuilder = coordinatorBuilder
-        self.analyticsService = analyticsService
     }
 
     var pattern: URLPattern {
@@ -18,11 +13,9 @@ struct NotificationCentreDetailDeeplinkRoute: DeeplinkRoute {
     }
 
     @MainActor
-    func action(parent: BaseCoordinator, params: [String: String]) {
+    func action(parent: BaseCoordinator, params: [String: String]) throws {
         guard let id = params["id"] else {
-            analyticsService.track(error: NotificationCentreDeeplinkError.missingId)
-            parent.root.present(UIAlertController.deeplinkNotFoundAlert, animated: true)
-            return
+            throw NotificationCentreDeeplinkError.missingId
         }
 
         guard let coordinator = coordinatorBuilder
