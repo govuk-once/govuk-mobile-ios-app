@@ -75,7 +75,7 @@ final class RegistrationNumberFormViewModel: ObservableObject {
             backgroundColor: .primaryBlue,
             focusedTextColor: .black,
             focusedBackgroundColor: .primaryYellow,
-            cornerRadius: 14
+            cornerRadius: 16
         )
     }
 
