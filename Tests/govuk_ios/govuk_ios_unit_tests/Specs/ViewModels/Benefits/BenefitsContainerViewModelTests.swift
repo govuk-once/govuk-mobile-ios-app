@@ -7,63 +7,134 @@ import Foundation
 struct BenefitsContainerViewModelTests {
 
     @Test
-    func init_setsDefaultTab_and_loadsBenefits() {
-        let sut = BenefitsContainerViewModel()
+    func init_setsDefaultTab_and_hasNoBenefits() {
+        let sut = BenefitsContainerViewModel(
+            paymentsService: MockBenefitsPaymentsService(),
+            paymentHistoryAction: { _ in }
+        )
 
         #expect(sut.selectedTab == .yourBenefits)
-        #expect(sut.benefits.count == 3)
+        #expect(sut.benefits.isEmpty)
     }
 
     @Test
-    func loadBenefits_populatesExpectedBenefitsData() {
-        let sut = BenefitsContainerViewModel()
-        sut.benefits = []
+    func loadBenefits_success_mapsUpcomingPaymentsToCards() async {
+        let mockService = MockBenefitsPaymentsService()
+        mockService._stubbedUpcomingPayments = [
+            .arrange(
+                benefitShortName: "DLA",
+                benefitName: "Disability Living Allowance",
+                amount: 1000.5,
+                translatedDueDate: "14 November 2026"
+            ),
+            .arrange(benefitShortName: "XX", benefitName: "Unknown benefit"),
+            .arrange(hasBenefitAmounts: false)
+        ]
+        let sut = BenefitsContainerViewModel(
+            paymentsService: mockService,
+            paymentHistoryAction: { _ in }
+        )
 
-        sut.loadBenefits()
+        await sut.loadBenefits()
 
-        #expect(sut.benefits.count == 3)
-
-        let statePension = sut.benefits.first { $0.title == "State Pension" }
-        #expect(statePension?.frequency == "Paid every 4 weeks")
-        #expect(statePension?.amount == "£884.80")
-        #expect(statePension?.nextPaymentText == "1 November 2027 (in 2 days)")
-        #expect(statePension?.category == .yourBenefits)
-
-        let winterFuel = sut.benefits.first { $0.title == "Winter Fuel Payment" }
-        #expect(winterFuel?.frequency == "Paid annually")
-        #expect(winterFuel?.amount == "£200.00")
-        #expect(winterFuel?.nextPaymentText == "15 November 2027 (in 16 days)")
-        #expect(winterFuel?.category == .yourBenefits)
-
-        let pensionCredit = sut.benefits.first { $0.title == "Pension Credit" }
-        #expect(pensionCredit?.frequency == "Check eligibility")
-        #expect(pensionCredit?.amount == "£0.00")
-        #expect(pensionCredit?.nextPaymentText == "Available to claim")
-        #expect(pensionCredit?.category == .otherBenefits)
+        #expect(sut.benefits.count == 2)
+        let card = sut.benefits.first
+        #expect(card?.title == "Disability Living Allowance")
+        #expect(card?.shortName == "DLA")
+        #expect(card?.frequency == "Usually every 4 weeks")
+        #expect(card?.amount == "£1,000.50")
+        #expect(card?.nextPaymentText == "14 November 2026")
+        #expect(card?.category == .yourBenefits)
+        #expect(card?.isAmountHidden == true)
+        #expect(sut.benefits.last?.frequency == "")
     }
 
     @Test
-    func filteredBenefits_whenYourBenefitsSelected_returnsOnlyYourBenefits() {
-        let sut = BenefitsContainerViewModel()
+    func loadBenefits_failure_clearsBenefits() async {
+        let mockService = MockBenefitsPaymentsService()
+        mockService._stubbedUpcomingPayments = [.arrange]
+        let sut = BenefitsContainerViewModel(
+            paymentsService: mockService,
+            paymentHistoryAction: { _ in }
+        )
+        await sut.loadBenefits()
+        #expect(sut.benefits.count == 1)
+
+        mockService._stubbedError = URLError(.notConnectedToInternet)
+        await sut.loadBenefits()
+
+        #expect(sut.benefits.isEmpty)
+    }
+
+    @Test
+    func showPaymentHistory_filtersAndSortsMostRecentFirst() async throws {
+        let mockService = MockBenefitsPaymentsService()
+        mockService._stubbedUpcomingPayments = [.arrange(benefitShortName: "SP")]
+        mockService._stubbedPaymentHistory = [
+            .arrange(benefitShortName: "SP", dueDate: "2026-08-15"),
+            .arrange(benefitShortName: "DLA", dueDate: "2026-10-12"),
+            .arrange(benefitShortName: "SP", dueDate: "2026-10-11"),
+            .arrange(benefitShortName: "SP", dueDate: "2025-12-06")
+        ]
+        var receivedHistory: BenefitPaymentHistory?
+        let sut = BenefitsContainerViewModel(
+            paymentsService: mockService,
+            paymentHistoryAction: { receivedHistory = $0 }
+        )
+        await sut.loadBenefits()
+        let card = try #require(sut.benefits.first)
+
+        sut.showPaymentHistory(for: card)
+
+        #expect(receivedHistory?.benefitName == "State Pension")
+        #expect(receivedHistory?.benefitShortName == "SP")
+        #expect(receivedHistory?.frequency == "Usually every 4 weeks")
+        #expect(receivedHistory?.payments.map(\.dueDate) == [
+            "2026-10-11",
+            "2026-08-15",
+            "2025-12-06"
+        ])
+    }
+
+    @Test
+    func showPaymentHistory_noMatchingPayments_sendsEmptyHistory() async throws {
+        let mockService = MockBenefitsPaymentsService()
+        mockService._stubbedUpcomingPayments = [
+            .arrange(
+                benefitShortName: "ESA",
+                benefitName: "Employment and Support Allowance"
+            )
+        ]
+        mockService._stubbedPaymentHistory = [.arrange(benefitShortName: "SP")]
+        var receivedHistory: BenefitPaymentHistory?
+        let sut = BenefitsContainerViewModel(
+            paymentsService: mockService,
+            paymentHistoryAction: { receivedHistory = $0 }
+        )
+        await sut.loadBenefits()
+        let card = try #require(sut.benefits.first)
+
+        sut.showPaymentHistory(for: card)
+
+        #expect(receivedHistory?.benefitShortName == "ESA")
+        #expect(receivedHistory?.payments.isEmpty == true)
+    }
+
+    @Test
+    func filteredBenefits_returnsBenefitsForSelectedTab() async {
+        let mockService = MockBenefitsPaymentsService()
+        mockService._stubbedUpcomingPayments = [.arrange, .arrange(benefitShortName: "DLA")]
+        let sut = BenefitsContainerViewModel(
+            paymentsService: mockService,
+            paymentHistoryAction: { _ in }
+        )
+        await sut.loadBenefits()
+
         sut.selectedTab = .yourBenefits
+        #expect(sut.filteredBenefits.count == 2)
 
-        let filtered = sut.filteredBenefits
-
-        #expect(filtered.count == 2)
-        #expect(filtered.allSatisfy { $0.category == .yourBenefits })
-        #expect(filtered.map(\.title) == ["State Pension", "Winter Fuel Payment"])
-    }
-
-    @Test
-    func filteredBenefits_whenOtherBenefitsSelected_returnsOnlyOtherBenefits() {
-        let sut = BenefitsContainerViewModel()
         sut.selectedTab = .otherBenefits
-
-        let filtered = sut.filteredBenefits
-
-        #expect(filtered.count == 1)
-        #expect(filtered.allSatisfy { $0.category == .otherBenefits })
-        #expect(filtered.first?.title == "Pension Credit")
+        #expect(sut.filteredBenefits.isEmpty)
     }
 
     @Test
@@ -77,4 +148,3 @@ struct BenefitsContainerViewModelTests {
         #expect(BenefitsTab.otherBenefits.title == "Other Benefits")
     }
 }
-

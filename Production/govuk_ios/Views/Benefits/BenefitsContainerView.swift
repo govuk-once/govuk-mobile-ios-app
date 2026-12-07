@@ -47,12 +47,17 @@ struct BenefitsContainerView<OtherBenefits: View>: View {
                         benefit: benefit,
                         onToggleVisibility: { /* Do nothing */ },
                         onMoreActions: { /* Do nothing */ },
-                        onPaymentHistory: { /* Do nothing */ }
+                        onPaymentHistory: {
+                            viewModel.showPaymentHistory(for: benefit)
+                        }
                     )
                 }
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
+        }
+        .task {
+            await viewModel.loadBenefits()
         }
     }
 }

@@ -21,7 +21,9 @@ struct ViewControllerBuilderBenefitsTests {
             activityService: MockActivityService(context: coreData.viewContext),
             subtopicAction: { _ in },
             stepByStepAction: { _ in },
-            openAction: { _ in }
+            openAction: { _ in },
+            paymentsService: MockBenefitsPaymentsService(),
+            paymentHistoryAction: { _ in }
         )
 
         let hostingController = result as? HostingViewController<
@@ -31,6 +33,25 @@ struct ViewControllerBuilderBenefitsTests {
         #expect(result.title == "Benefits")
         #expect(result.view.backgroundColor == .clear)
         #expect(result.navigationItem.largeTitleDisplayMode == .always)
+    }
+
+    @Test
+    func makeBenefitsPaymentHistoryView_returnsExpectedResult() {
+        let subject = ViewControllerBuilder()
+        let result = subject.makeBenefitsPaymentHistoryView(
+            paymentHistory: BenefitPaymentHistory(
+                benefitName: "State Pension",
+                benefitShortName: "SP",
+                frequency: "Usually every 4 weeks",
+                payments: [.arrange]
+            ),
+            openURLAction: { _ in },
+            dismissAction: { }
+        )
+
+        let hostingController = result as? HostingViewController<BenefitsPaymentHistoryView>
+        #expect(hostingController?.rootView != nil)
+        #expect(result.navigationItem.largeTitleDisplayMode == .never)
     }
 
     @Test
