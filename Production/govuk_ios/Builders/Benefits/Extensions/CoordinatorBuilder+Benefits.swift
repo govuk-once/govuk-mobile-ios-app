@@ -66,6 +66,7 @@ extension CoordinatorBuilder: BenefitsCoordinatorBuilding {
             analyticsService: container.analyticsService.resolve(),
             topicsService: container.topicsService.resolve(),
             activityService: container.activityService.resolve(),
+            paymentsService: container.benefitsPaymentsService.resolve(),
             topic: topic
         )
     }

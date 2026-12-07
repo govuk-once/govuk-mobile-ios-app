@@ -5,39 +5,59 @@ import Combine
 final class BenefitsContainerViewModel: ObservableObject {
     @Published var selectedTab: BenefitsTab = .yourBenefits
     @Published var benefits: [BenefitsSummaryCard] = []
+    private var paymentHistory: [BenefitsPaymentsQueryResponse.Payment] = []
+    private let paymentsService: BenefitsPaymentsServiceInterface
+    private let paymentHistoryAction: (BenefitPaymentHistory) -> Void
 
-    init() {
-        loadBenefits()
+    init(paymentsService: BenefitsPaymentsServiceInterface,
+         paymentHistoryAction: @escaping (BenefitPaymentHistory) -> Void) {
+        self.paymentsService = paymentsService
+        self.paymentHistoryAction = paymentHistoryAction
     }
 
     var filteredBenefits: [BenefitsSummaryCard] {
         benefits.filter { $0.category == selectedTab }
     }
 
-    func loadBenefits() {
-        benefits = [
-            BenefitsSummaryCard(
-                title: "State Pension",
-                frequency: "Paid every 4 weeks",
-                amount: "£884.80",
-                nextPaymentText: "1 November 2027 (in 2 days)",
-                category: .yourBenefits
-            ),
-            BenefitsSummaryCard(
-                title: "Winter Fuel Payment",
-                frequency: "Paid annually",
-                amount: "£200.00",
-                nextPaymentText: "15 November 2027 (in 16 days)",
-                category: .yourBenefits
-            ),
-            BenefitsSummaryCard(
-                title: "Pension Credit",
-                frequency: "Check eligibility",
-                amount: "£0.00",
-                nextPaymentText: "Available to claim",
-                category: .otherBenefits
+    func loadBenefits() async {
+        do {
+            async let upcoming = paymentsService.fetchUpcomingPayments()
+            async let history = paymentsService.fetchPaymentHistory()
+            let (upcomingPayments, historicalPayments) = try await (upcoming, history)
+            benefits = upcomingPayments.compactMap(makeSummaryCard)
+            paymentHistory = historicalPayments
+        } catch {
+            benefits = []
+            paymentHistory = []
+        }
+    }
+
+    func showPaymentHistory(for benefit: BenefitsSummaryCard) {
+        let payments = paymentHistory
+            .filter { $0.benefitShortName == benefit.shortName }
+            .sorted { $0.dueDate > $1.dueDate }
+        paymentHistoryAction(
+            BenefitPaymentHistory(
+                benefitName: benefit.title,
+                benefitShortName: benefit.shortName,
+                frequency: benefit.frequency,
+                payments: payments
             )
-        ]
+        )
+    }
+
+    private func makeSummaryCard(
+        from payment: BenefitsAwardDetailsResponse.Payment
+    ) -> BenefitsSummaryCard? {
+        guard let benefit = payment.amountsPerBenefitCode.first else { return nil }
+        return BenefitsSummaryCard(
+            title: benefit.benefitName,
+            shortName: benefit.benefitShortName,
+            frequency: BenefitGuidance.frequency(forBenefitName: benefit.benefitName),
+            amount: payment.amount.poundsAndPenceString,
+            nextPaymentText: payment.translatedDueDate,
+            category: .yourBenefits
+        )
     }
 }
 

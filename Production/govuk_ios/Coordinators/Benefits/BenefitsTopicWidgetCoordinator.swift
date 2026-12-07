@@ -69,7 +69,6 @@ final class BenefitsTopicWidgetCoordinator: BaseCoordinator,
         )
 
         root.popViewController(animated: false)
-        root.delegate = containerCoordinator
-        containerCoordinator.start()
+        start(containerCoordinator)
     }
 }

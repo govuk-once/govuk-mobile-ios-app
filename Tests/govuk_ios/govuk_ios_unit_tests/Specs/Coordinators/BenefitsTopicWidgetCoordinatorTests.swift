@@ -143,7 +143,9 @@ struct BenefitsTopicWidgetCoordinatorTests {
         )
         mockConfigService.features = [.dwp]
 
-        let mockContainerCoordinator = MockBaseCoordinator()
+        let mockContainerCoordinator = MockBaseCoordinator(
+            navigationController: mockNavigationController
+        )
         mockCoordinatorBuilder._stubbedBenefitsContainerCoordinator = mockContainerCoordinator
 
         let sut = BenefitsTopicWidgetCoordinator(
@@ -162,6 +164,7 @@ struct BenefitsTopicWidgetCoordinatorTests {
         #expect(mockNavigationController._popCalled)
         #expect(mockNavigationController.delegate === mockContainerCoordinator)
         #expect(mockContainerCoordinator._startCalled)
+        #expect(sut.childCoordinators.contains { $0 === mockContainerCoordinator })
     }
 
     @Test
