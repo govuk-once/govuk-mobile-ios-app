@@ -1158,6 +1158,61 @@ struct CountryListViewModelTests {
         #expect(mockAnalyticsService._trackedEvents.isEmpty)
     }
 
+    @Test
+    func onSearchSubmitted_withOnlySpaces_tracksNothing() {
+        let mockAnalyticsService = MockAnalyticsService()
+        let viewModel = makeViewModel(analyticsService: mockAnalyticsService)
+
+        viewModel.searchText = "   "
+        viewModel.onSearchSubmitted()
+
+        #expect(mockAnalyticsService._trackedEvents.isEmpty)
+    }
+
+    @Test
+    func onSearchSubmitted_withSurroundingSpaces_tracksTrimmedText() {
+        let mockAnalyticsService = MockAnalyticsService()
+        let viewModel = makeViewModel(analyticsService: mockAnalyticsService)
+
+        viewModel.searchText = "  Spain "
+        viewModel.onSearchSubmitted()
+
+        let events = searchEvents(mockAnalyticsService)
+        #expect(events.count == 1)
+        #expect(events.first?.params?["text"] as? String == "Spain")
+    }
+
+    @Test
+    func onCountryTap_withOnlySpaces_tracksOnlyToggle() async {
+        let mockAnalyticsService = MockAnalyticsService()
+        let viewModel = await loadedViewModel(analyticsService: mockAnalyticsService)
+        let france = Country(name: "France", slug: "france", rawLastUpdate: "", synonyms: ["Gaul"])
+
+        viewModel.searchText = "   "
+        viewModel.onCountryTap(france)
+
+        #expect(searchEvents(mockAnalyticsService).isEmpty)
+        let toggleEvent = mockAnalyticsService._trackedEvents.first(where: {
+            $0.params?["text"] as? String == "France" && $0.params?["action"] as? String == "Add"
+        })
+        #expect(toggleEvent != nil)
+        #expect(viewModel.selectedCountry?.slug == "france")
+    }
+
+    @Test
+    func onCountryTap_withSurroundingSpaces_tracksTrimmedText() async {
+        let mockAnalyticsService = MockAnalyticsService()
+        let viewModel = await loadedViewModel(analyticsService: mockAnalyticsService)
+        let france = Country(name: "France", slug: "france", rawLastUpdate: "", synonyms: ["Gaul"])
+
+        viewModel.searchText = " Fra "
+        viewModel.onCountryTap(france)
+
+        let events = searchEvents(mockAnalyticsService)
+        #expect(events.count == 1)
+        #expect(events.first?.params?["text"] as? String == "Fra")
+    }
+
     // MARK: - T5: PII redaction
 
     @Test
@@ -1476,5 +1531,37 @@ struct CountryListViewModelTests {
         scheduler.advance(by: Self.debounce)
 
         #expect(searchEvents(mockAnalyticsService).first?.params?["text"] as? String == "Narnia")
+    }
+
+    // MARK: - TA-18 isn't sent after the screen closes
+
+    @Test
+    func searchWithNoResults_closedBeforeDebounce_doesNotTrack() async {
+        let mockAnalyticsService = MockAnalyticsService()
+        let scheduler = TestScheduler()
+        let viewModel = await loadedViewModel(analyticsService: mockAnalyticsService, scheduler: scheduler)
+
+        viewModel.searchText = "Narnia"
+        scheduler.advance(by: .milliseconds(200))
+        viewModel.closeButtonTapped()
+        scheduler.advance(by: Self.debounce)
+
+        #expect(searchEvents(mockAnalyticsService).isEmpty)
+    }
+
+    @Test
+    func searchWithNoResults_swipedAwayBeforeDebounce_doesNotTrack() async {
+        let mockAnalyticsService = MockAnalyticsService()
+        let scheduler = TestScheduler()
+        let viewModel = await loadedViewModel(analyticsService: mockAnalyticsService, scheduler: scheduler)
+
+        viewModel.sheetDidAppear()
+        viewModel.searchText = "Narnia"
+        scheduler.advance(by: .milliseconds(200))
+        viewModel.sheetDidDismiss()
+        scheduler.advance(by: Self.debounce)
+
+        #expect(searchEvents(mockAnalyticsService).isEmpty)
+        #expect(closeEvents(mockAnalyticsService).count == 1)
     }
 }

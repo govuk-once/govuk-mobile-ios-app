@@ -38,8 +38,10 @@ struct EditCountriesView: View, TrackableScreen {
             onDismiss: {
                 viewModel.countryListSheetDidDismiss()
             }, content: {
-                NavigationView {
-                    CountryListView(viewModel: viewModel.countryListViewModel)
+                if let countryListViewModel = viewModel.countryListViewModel {
+                    NavigationView {
+                        CountryListView(viewModel: countryListViewModel)
+                    }
                 }
             }
         )

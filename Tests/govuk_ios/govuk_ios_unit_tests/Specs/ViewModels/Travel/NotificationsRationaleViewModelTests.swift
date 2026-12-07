@@ -369,9 +369,10 @@ struct NotificationsRationaleViewModelTests {
         #expect(!events.isEmpty)
 
         let settingsEvent = events.first(where: {
-            $0.name == "notifications_rationale_settings_continue"
+            $0.name == "notifications_rationale_settings"
         })
         #expect(settingsEvent != nil)
+        #expect(settingsEvent?.params?["action"] as? String == "continue")
         #expect(settingsEvent?.params?["origin"] as? String == "FOLLOW")
     }
 
@@ -384,9 +385,10 @@ struct NotificationsRationaleViewModelTests {
         #expect(!events.isEmpty)
 
         let settingsEvent = events.first(where: {
-            $0.name == "notifications_rationale_settings_cancel"
+            $0.name == "notifications_rationale_settings"
         })
         #expect(settingsEvent != nil)
+        #expect(settingsEvent?.params?["action"] as? String == "cancel")
         #expect(settingsEvent?.params?["origin"] as? String == "FOLLOW")
     }
 
@@ -610,6 +612,54 @@ struct NotificationsRationaleViewModelTests {
             #expect(events.first?.params?["action"] as? String == action)
             #expect(events.first?.params?["section"] as? String == "Travel Abroad Notifications")
         }
+    }
+
+    @Test
+    func settingsEventName_isWithinFirebaseLimit() {
+        let event = AppEvent.notificationRationaleSettings(action: .openSettings, origin: "EDIT")
+
+        #expect(event.name == "notifications_rationale_settings")
+        #expect(event.name.count <= FirebaseLimits.maxNameLength)
+        #expect(event.params?["action"] as? String == "continue")
+        #expect(event.params?["origin"] as? String == "EDIT")
+    }
+
+    @Test
+    func pressingHomeInsteadOfContinue_thenReturning_doesNotTrackDenied() async throws {
+        let notificationCenter = NotificationCenter()
+        mockNotificationService._stubbededPermissionState = .denied
+        let viewModel = makeViewModel(notificationCenter: notificationCenter)
+
+        viewModel.allowNotificationsAction()
+        for await alert in viewModel.$displayNotificationSettingsAlert.values where alert { break }
+        notificationCenter.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
+        notificationCenter.post(name: UIApplication.willEnterForegroundNotification, object: nil)
+        try await Task.sleep(for: .milliseconds(200))
+
+        withExtendedLifetime(viewModel) {
+            #expect(permissionEvents().isEmpty)
+            #expect(viewModel.displayNotificationSettingsAlert == false)
+        }
+    }
+
+    @Test
+    func pressingHomeInsteadOfContinue_thenTurningOnInSettings_tracksGranted() async {
+        let notificationCenter = NotificationCenter()
+        mockNotificationService._stubbededPermissionState = .denied
+        mockTravelService._autoCallSubscribeCompletion = false
+        let viewModel = makeViewModel(notificationCenter: notificationCenter)
+
+        viewModel.allowNotificationsAction()
+        for await alert in viewModel.$displayNotificationSettingsAlert.values where alert { break }
+        notificationCenter.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
+        mockNotificationService._stubbededPermissionState = .authorized
+        notificationCenter.post(name: UIApplication.willEnterForegroundNotification, object: nil)
+        for await state in viewModel.$viewState.values where state == .loading { break }
+
+        let events = permissionEvents()
+        #expect(events.count == 1)
+        #expect(events.first?.params?["type"] as? String == "Settings")
+        #expect(events.first?.params?["action"] as? String == "Granted")
     }
 
     @Test
