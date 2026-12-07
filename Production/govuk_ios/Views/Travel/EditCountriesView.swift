@@ -3,7 +3,7 @@ import SwiftUI
 import GovKitUI
 import GovKit
 
-struct EditCountriesView: View {
+struct EditCountriesView: View, TrackableScreen {
     @StateObject var viewModel: EditCountriesViewModel
 
     var body: some View {
@@ -36,7 +36,7 @@ struct EditCountriesView: View {
         .sheet(
             isPresented: $viewModel.isShowingList,
             onDismiss: {
-                viewModel.didDismissList(forceRefresh: false)
+                viewModel.countryListSheetDidDismiss()
             }, content: {
                 NavigationView {
                     CountryListView(viewModel: viewModel.countryListViewModel)
@@ -45,28 +45,32 @@ struct EditCountriesView: View {
         )
         .modifier(CountryDetailsSheetModifier(viewModel: viewModel))
         .alert(
-            String(localized: .Travel.editCountriesErrorTitle),
+            .Travel.editCountriesErrorTitle,
             isPresented: .constant(viewModel.displayUnfollowError),
             presenting: viewModel.displayUnfollowError
         ) { _ in
-            Button(String(localized: .Travel.editCountriesErrorButton)) {
+            Button(.Travel.editCountriesErrorButton) {
                 viewModel.clearUnfollowError()
             }
         } message: { _ in
-            Text(String(localized: .Travel.editCountriesErrorDescription))
+            Text(.Travel.editCountriesErrorDescription)
         }
         .alert(
-            String(localized: .Travel.editCountriesErrorTitle),
+            .Travel.editCountriesErrorTitle,
             isPresented: $viewModel.isShowingFollowError,
             presenting: viewModel.isShowingFollowError
         ) { _ in
-            Button(String(localized: .Travel.editCountriesErrorButton)) {
+            Button(.Travel.editCountriesErrorButton) {
                 viewModel.clearFollowError()
             }
         } message: { _ in
-            Text(String(localized: .Travel.editCountriesErrorDescription))
+            Text(.Travel.editCountriesErrorDescription)
         }
     }
+
+    var trackingClass: String { "EditCountriesScreen" }
+    var trackingTitle: String? { "Edit countries" }
+    var trackingName: String { "Edit countries" }
 
     private var scrollView: some View {
         ScrollView {
@@ -93,10 +97,4 @@ struct EditCountriesView: View {
             .padding(.vertical, 16)
         }
     }
-}
-
-extension EditCountriesView: TrackableScreen {
-    var trackingClass: String { "EditCountriesScreen" }
-    var trackingTitle: String? { "Edit countries" }
-    var trackingName: String { "Edit countries" }
 }

@@ -3,12 +3,12 @@ import GovKit
 
 extension ChatViewModel {
     func openAboutURL() {
-        trackMenuTap(String.chat.localized("aboutMenuTitle"))
+        trackMenuTap(String(localized: .Chat.aboutMenuTitle))
         openURLAction(chatService.about)
     }
 
     func openPrivacyURL() {
-        trackMenuTap(String.chat.localized("privacyMenuTitle"))
+        trackMenuTap(String(localized: .Chat.privacyMenuTitle))
         openURLAction(chatService.privacyPolicy)
     }
 
@@ -18,7 +18,7 @@ extension ChatViewModel {
 
     func trackMenuClearChatTap() {
         let event = AppEvent.chatActionButtonFunction(
-            text: String.chat.localized("clearMenuTitle"),
+            text: String(localized: .Chat.clearMenuTitle),
             action: "Clear Chat Tapped"
         )
         analyticsService.track(event: event)
@@ -26,7 +26,7 @@ extension ChatViewModel {
 
     func trackMenuClearChatConfirmTap() {
         let event = AppEvent.chatActionButtonFunction(
-            text: String.chat.localized("clearAlertConfirmTitle"),
+            text: String(localized: .Chat.clearAlertConfirmTitle),
             action: "Clear Chat Yes Tapped"
         )
         analyticsService.track(event: event)
@@ -34,7 +34,7 @@ extension ChatViewModel {
 
     func trackMenuClearChatDenyTap() {
         let event = AppEvent.chatActionButtonFunction(
-            text: String.chat.localized("clearAlertDenyTitle"),
+            text: String(localized: .Chat.clearAlertDenyTitle),
             action: "Clear Chat No Tapped"
         )
         analyticsService.track(event: event)

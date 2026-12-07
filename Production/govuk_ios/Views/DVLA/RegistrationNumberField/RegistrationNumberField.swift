@@ -5,12 +5,19 @@ struct RegistrationNumberField: View {
     @Binding var text: String
     var maxCharacters: Int = 7
 
+    private var spelledOutText: Text {
+        var attributed = AttributedString(text.lowercased()) // lowercased avoids "cap" announcement
+        attributed.accessibilitySpeechSpellsOutCharacters = true
+        return Text(attributed)
+    }
+
     var body: some View {
         ZStack(alignment: .trailing) {
             TextField("", text: $text)
                 .multilineTextAlignment(.center)
                 .font(.govUK.vehicleRegistrationInputFieldText)
                 .registrationNumberKeyboard()
+                .accessibilityValue(spelledOutText)
                 .onChange(of: text) { newValue in
                     let sanitized = RegistrationNumberFormatter.sanitize(
                         newValue,

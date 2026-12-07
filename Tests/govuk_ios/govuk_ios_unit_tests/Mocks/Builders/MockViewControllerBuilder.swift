@@ -33,7 +33,6 @@ extension ViewControllerBuilder {
                 chatService: MockChatService(),
                 localAuthorityAction: { },
                 editLocalAuthorityAction: { },
-                feedbackAction: { },
                 notificationsAction: { },
                 recentActivityAction: { },
                 openURLAction: { _ in },

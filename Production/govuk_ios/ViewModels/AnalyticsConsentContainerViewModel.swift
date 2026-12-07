@@ -8,20 +8,20 @@ class AnalyticsConsentContainerViewModel: ObservableObject {
     private let completion: () -> Void
     private let viewPrivacyAction: () -> Void
 
-    let title = String.onboarding.localized("analyticsConsentTitle")
-    let descriptionTop = String.onboarding.localized("analyticsConsentDescriptionTop")
-    let descriptionBullets: [String] = [String.onboarding.localized("analyticsConsentBulletOne"),
-                                        String.onboarding.localized("analyticsConsentBulletTwo"),
-                                        String.onboarding.localized("analyticsConsentBulletThree"),
-                                        String.onboarding.localized("analyticsConsentBulletFour")]
-    let descriptionBottom = String.onboarding.localized("analyticsConsentDescriptionBottom")
-    let privacyPolicyLinkTitle = String.onboarding.localized("privacyPolicyLinkTitle")
+    let title = String(localized: .Onboarding.analyticsConsentTitle)
+    let descriptionTop = String(localized: .Onboarding.analyticsConsentDescriptionTop)
+    let descriptionBullets: [String] = [String(localized: .Onboarding.analyticsConsentBulletOne),
+                                        String(localized: .Onboarding.analyticsConsentBulletTwo),
+                                        String(localized: .Onboarding.analyticsConsentBulletThree),
+                                        String(localized: .Onboarding.analyticsConsentBulletFour)]
+    let descriptionBottom = String(localized: .Onboarding.analyticsConsentDescriptionBottom)
+    let privacyPolicyLinkTitle = String(localized: .Onboarding.privacyPolicyLinkTitle)
     let privacyPolicyLinkAccessibilityTitle =
-    String.onboarding.localized("privacyPolicyLinkAccessibilityTitle")
+    String(localized: .Onboarding.privacyPolicyLinkAccessibilityTitle)
     let privacyPolicyLinkHint = String.common.localized("openWebLinkHint")
     let privacyPolicyLinkUrl = Constants.API.privacyPolicyUrl
-    let allowButtonTitle = String.onboarding.localized("allowAnalyticsButtonTitle")
-    let dontAllowButtonTitle = String.onboarding.localized("dontAllowAnalyticsButtonTitle")
+    let allowButtonTitle = String(localized: .Onboarding.allowAnalyticsButtonTitle)
+    let dontAllowButtonTitle = String(localized: .Onboarding.dontAllowAnalyticsButtonTitle)
 
     var allowButtonViewModel: GOVUKButton.ButtonViewModel {
         .init(

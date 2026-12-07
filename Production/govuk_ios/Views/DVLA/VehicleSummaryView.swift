@@ -83,7 +83,7 @@ struct VehicleSummaryView: View {
                 )
                 .foregroundColor(Color(UIColor.govUK.text.link))
         }
-        .accessibilityLabel(String.dvla.localized("moreOptionsButtonAccessibilityLabel"))
+        .accessibilityLabel(String(localized: .DVLA.moreOptionsButtonAccessibilityLabel))
     }
 
     private var detailsButton: some View {
@@ -91,7 +91,7 @@ struct VehicleSummaryView: View {
             viewModel.detailAction()
         } label: {
             HStack {
-                Text(String.dvla.localized("detailsButtonTitle"))
+                Text(String(localized: .DVLA.detailsButtonTitle))
                     .font(Font.govUK.body)
                     .foregroundStyle(Color(uiColor: .govUK.text.primary))
                     .multilineTextAlignment(.leading)

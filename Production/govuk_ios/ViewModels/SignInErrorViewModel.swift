@@ -38,24 +38,24 @@ final class SignInErrorViewModel: InfoViewModelInterface {
     }
 
     var title: String {
-        String.signOut.localized("signInErrorTitle")
+        String(localized: .SignOut.signInErrorTitle)
     }
 
     var subtitle: String {
         switch error {
         case .unknown:
-            return String.signOut.localized("signInErrorUnknownSubtitle")
+            return String(localized: .SignOut.signInErrorUnknownSubtitle)
         default:
-            return String.signOut.localized("signInErrorSubtitle")
+            return String(localized: .SignOut.signInErrorSubtitle)
         }
     }
 
     var primaryButtonTitle: String {
         switch error {
         case .unknown:
-            return String.signOut.localized("signInReportButtonTitle")
+            return String(localized: .SignOut.signInReportButtonTitle)
         default:
-            return String.signOut.localized("signInRetryButtonTitle")
+            return String(localized: .SignOut.signInRetryButtonTitle)
         }
     }
 
@@ -72,7 +72,7 @@ final class SignInErrorViewModel: InfoViewModelInterface {
         guard case .unknown = error
         else { return nil }
         return GOVUKButton.ButtonViewModel(
-            localisedTitle: String.signOut.localized("signInSecondaryButtonTitle"),
+            localisedTitle: String(localized: .SignOut.signInSecondaryButtonTitle),
             action: { [weak self] in
                 self?.retryAction()
             }

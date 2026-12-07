@@ -18,7 +18,7 @@ struct RecentActivityListViewModelTests {
         )
 
         #expect(
-            sut.pageTitle == String.recentActivity.localized("recentActivityNavigationTitle")
+            sut.pageTitle == String(localized: .RecentActivity.recentActivityNavigationTitle)
         )
     }
 
