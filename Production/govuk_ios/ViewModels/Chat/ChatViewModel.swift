@@ -128,7 +128,6 @@ class ChatViewModel: ObservableObject {
     private func pollForAnswer(_ question: PendingQuestion) {
         requestInFlight = true
         addCellModels([.gettingAnswer])
-        // This replaces "Sending…", and is taller than it at large text sizes.
         scrollToBottom = true
         announceGeneratingAnswer()
         chatService.pollForAnswer(question) { [weak self] result in
