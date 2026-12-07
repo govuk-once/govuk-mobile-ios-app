@@ -10,8 +10,6 @@ struct ChatScrollStateTests {
     private let portraitWidth: CGFloat = 400
     private let landscapeWidth: CGFloat = 800
 
-    /// Records a layout at portrait width, then lays out at landscape width (a rotation)
-    /// and returns where the transcript should scroll back to.
     private func restoreAfterRotating(content: CGRect,
                                       cells: [String: CGRect],
                                       cellsAfterRotating: [String: CGRect]? = nil,
@@ -92,9 +90,7 @@ struct ChatScrollStateTests {
 
     @Test
     func rotating_partWayThroughCell_keepsSameFractionOfCellAtTop() {
-        // A quarter of the 1000pt cell is above the top of the screen.
         let before = ["answer": cell(minY: -250, height: 1000)]
-        // After rotating, the cell is laid out at a different height.
         let after = ["answer": cell(minY: -100, height: 1400)]
 
         let restore = restoreAfterRotating(
@@ -103,7 +99,6 @@ struct ChatScrollStateTests {
             cellsAfterRotating: after
         )
 
-        // 0.25 × 1400 / (1400 − 600) = 0.4375
         #expect(restore == .cell(cellID: "answer", anchor: UnitPoint(x: 0.5, y: 0.4375)))
     }
 
@@ -114,7 +109,6 @@ struct ChatScrollStateTests {
             cells: ["last": cell(minY: -250, height: 1000)]
         )
 
-        // 0.25 × 1000 / (1000 − 600) = 0.625
         #expect(restore == .cell(cellID: "last", anchor: UnitPoint(x: 0.5, y: 0.625)))
     }
 
@@ -128,7 +122,6 @@ struct ChatScrollStateTests {
 
         let restore = restoreAfterRotating(content: content(minY: -1500), cells: cells)
 
-        // 400 / 1600 = 0.25 through the cell, then 0.25 × 1600 / (1600 − 600) = 0.4
         #expect(restore == .cell(cellID: "atTop", anchor: UnitPoint(x: 0.5, y: 0.4)))
     }
 
@@ -235,9 +228,9 @@ struct ChatScrollStateTests {
     // MARK: - anchor(showing:ofCellHeight:viewportHeight:)
 
     @Test(arguments: [
-        (0.0, 1000.0, 0.0),     // The top of the cell
-        (0.25, 1000.0, 0.625),  // 0.25 × 1000 / (1000 − 600)
-        (0.9, 1000.0, 1.0),     // Beyond what the cell can scroll, so clamped to its bottom
+        (0.0, 1000.0, 0.0),
+        (0.25, 1000.0, 0.625),
+        (0.9, 1000.0, 1.0),
         (1.0, 1000.0, 1.0),
     ] as [(CGFloat, CGFloat, CGFloat)])
     func anchor_tallCell(fraction: CGFloat, height: CGFloat, expectedY: CGFloat) {

@@ -50,7 +50,6 @@ extension RegistrationNumberFormContent {
         )
         .frame(minHeight: 44)
         .fixedSize(horizontal: false, vertical: true)
-        .disabled(!viewModel.isValidPlate || viewModel.isLoading)
         .transition(.opacity.combined(with:
                 .move(edge: .trailing))
         )

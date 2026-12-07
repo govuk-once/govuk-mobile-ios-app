@@ -1,7 +1,9 @@
 import UIKit
 
-/// A focusable `UIButton` styled with GOV.UK typography that adapts its appearance on focus
-/// and displays a centered loading indicator while disabling interaction during async actions.
+/// A focusable `UIButton` styled with GOV.UK typography that:
+/// - adapts its appearance on focus
+/// - displays a centered loading indicator while disabling interaction during async actions
+/// - announces a custom loading label to VoiceOver without the "dimmed" trait.
 final class LoadingUIButton: UIButton {
     var viewModel: ButtonViewModel {
         didSet {
@@ -135,6 +137,21 @@ final class LoadingUIButton: UIButton {
                 height: labelFrame.height
             )
             titleLabel?.frame = newFrame
+        }
+    }
+
+    /// Strips `.notEnabled` while loading so VoiceOver announces `loadingAccessibilityLabel`
+    /// directly instead of saying "dimmed" when `isUserInteractionEnabled` is `false`.
+    override var accessibilityTraits: UIAccessibilityTraits {
+        get {
+            var traits = super.accessibilityTraits
+            if viewModel.isLoading {
+                traits.remove(.notEnabled)
+            }
+            return traits
+        }
+        set {
+            super.accessibilityTraits = newValue
         }
     }
 }

@@ -89,6 +89,46 @@ struct TabCoordinatorTests {
     }
 
     @Test
+    func start_withKnownURL_actionThrows_tracksFailedEvent() {
+        let mockCoordinatorBuilder = MockCoordinatorBuilder.mock
+        let mockAnalyticsService = MockAnalyticsService()
+
+        let mockHomeCoordinator = MockBaseCoordinator()
+        mockCoordinatorBuilder._stubbedHomeCoordinator = mockHomeCoordinator
+
+        let mockChatCoordinator = MockBaseCoordinator()
+        mockCoordinatorBuilder._stubbedChatCoordinator = mockChatCoordinator
+
+        let mockSettingsCoordinator = MockBaseCoordinator()
+        let mockRoute = MockDeeplinkRoute(pattern: "/test")
+        mockRoute._stubbedError = URLError(.badURL)
+        mockSettingsCoordinator._stubbedRoute = .mock(
+            parent: mockSettingsCoordinator,
+            route: mockRoute
+        )
+        mockCoordinatorBuilder._stubbedSettingsCoordinator = mockSettingsCoordinator
+
+        let navigationController = UINavigationController()
+        let subject = TabCoordinator(
+            coordinatorBuilder: mockCoordinatorBuilder,
+            navigationController: navigationController,
+            analyticsService: mockAnalyticsService
+        )
+
+        let url = URL(string: "govuk://gov.uk/test")
+        subject.start(url: url)
+
+        #expect(mockRoute._actionCalled)
+        #expect(mockAnalyticsService._trackedEvents.count == 1)
+        let trackedEvent = mockAnalyticsService._trackedEvents[0]
+        #expect(trackedEvent.name == "Navigation")
+        let receivedType = trackedEvent.params?["type"] as? String
+        #expect(receivedType == "DeepLink")
+        let receivedTitle = trackedEvent.params?["text"] as? String
+        #expect(receivedTitle == "Failed")
+    }
+
+    @Test
     func start_unknownURL_selectsTabs() {
         let mockCoordinatorBuilder = MockCoordinatorBuilder.mock
 
