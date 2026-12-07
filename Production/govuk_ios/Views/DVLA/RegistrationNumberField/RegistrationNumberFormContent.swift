@@ -35,7 +35,6 @@ struct RegistrationNumberFormContent: View {
             // VoiceOver is handled by .accessibilitySortPriority(1).
             // Only auto-open the keyboard for standard users after transition animation...
             guard !UIAccessibility.isVoiceOverRunning else { return }
-            try? await Task.sleep(for: .milliseconds(150))
             isFieldFocused = true
         }
     }
