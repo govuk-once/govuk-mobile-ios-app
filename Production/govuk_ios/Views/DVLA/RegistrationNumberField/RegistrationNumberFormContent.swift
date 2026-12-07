@@ -6,7 +6,7 @@ struct RegistrationNumberFormContent: View {
     @FocusState private var isFieldFocused: Bool
 
     var body: some View {
-        VStack(spacing: 4) { // Tightened inner vertical spacing
+        VStack(spacing: 0) {
             StateLabel(content: labelContent)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, labelContent.isError ? 0 : 4)
@@ -19,14 +19,15 @@ struct RegistrationNumberFormContent: View {
             )
             .focused($isFieldFocused)
             .accessibilitySortPriority(1)
-            .padding(.bottom, 12)
-            .padding(.trailing, 8)
+            .padding(.top, 18)
+            .padding(.bottom, 8)
 
             actionButtons
                 .accessibilitySortPriority(-1)
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 16) // Reset top inset back to compact normal state
+        .padding(.top, 17)      // match Figmas deeper top inset above label
+        .padding(.bottom, 16)  // more compact bottom inset below buttons
         .animation(.spring(response: 0.3, dampingFraction: 0.8),
                    value: viewModel.isValidPlate)
         .task {
