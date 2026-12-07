@@ -10,7 +10,7 @@ struct LicenceCategoriesListView: View {
             VStack(alignment: .leading, spacing: 32) {
                 // Top Header
                 HeaderView(
-                    title: String(localized: .DVLA.licenceCategoriesTitle),
+                    title: viewModel.title,
                     subheading: String(localized: .DVLA.licenceCategoriesExplanation)
                 )
                 .padding(.horizontal, 16)
@@ -74,8 +74,8 @@ struct LicenceCategoriesView: View {
 }
 
 extension LicenceCategoriesView: TrackableScreen {
-    var trackingTitle: String? { "Categories" }
-    var trackingName: String { "Categories" }
+    var trackingTitle: String? { viewModel.title }
+    var trackingName: String { viewModel.title }
 }
 
 #if DEBUG
