@@ -33,6 +33,7 @@ struct BenefitsContainerCoordinatorTests {
             analyticsService: MockAnalyticsService(),
             topicsService: MockTopicsService(),
             activityService: MockActivityService(context: coreData.viewContext),
+            paymentsService: MockBenefitsPaymentsService(),
             topic: benefitsTopic
         )
         subject.start()
@@ -64,6 +65,7 @@ struct BenefitsContainerCoordinatorTests {
             analyticsService: MockAnalyticsService(),
             topicsService: MockTopicsService(),
             activityService: MockActivityService(context: coreData.viewContext),
+            paymentsService: MockBenefitsPaymentsService(),
             topic: benefitsTopic
         )
         subject.start()
@@ -99,6 +101,7 @@ struct BenefitsContainerCoordinatorTests {
             analyticsService: MockAnalyticsService(),
             topicsService: MockTopicsService(),
             activityService: MockActivityService(context: coreData.viewContext),
+            paymentsService: MockBenefitsPaymentsService(),
             topic: benefitsTopic
         )
         subject.start()
@@ -130,6 +133,7 @@ struct BenefitsContainerCoordinatorTests {
             analyticsService: MockAnalyticsService(),
             topicsService: MockTopicsService(),
             activityService: MockActivityService(context: coreData.viewContext),
+            paymentsService: MockBenefitsPaymentsService(),
             topic: benefitsTopic
         )
         subject.start()
@@ -138,6 +142,117 @@ struct BenefitsContainerCoordinatorTests {
 
         #expect(navigationController.viewControllers.count == 1)
         #expect(navigationController.viewControllers.first == expectedViewController)
+    }
+
+    @Test
+    @MainActor
+    func paymentHistoryAction_presentsPaymentHistorySheet() async {
+        let coreData = await CoreDataRepository.arrangeAndLoad
+        let mockViewControllerBuilder = MockBenefitsViewControllerBuilder()
+        let expectedViewController = UIViewController()
+        mockViewControllerBuilder._stubbedBenefitsPaymentHistoryVC = expectedViewController
+        let navigationController = MockNavigationController()
+        let mockPaymentsService = MockBenefitsPaymentsService()
+        let paymentHistory = BenefitPaymentHistory(
+            benefitName: "State Pension",
+            benefitShortName: "SP",
+            frequency: "Usually every 4 weeks",
+            payments: [.arrange]
+        )
+
+        let subject = BenefitsContainerCoordinator(
+            navigationController: navigationController,
+            viewControllerBuilder: mockViewControllerBuilder,
+            coordinatorBuilder: MockCoordinatorBuilder.mock,
+            analyticsService: MockAnalyticsService(),
+            topicsService: MockTopicsService(),
+            activityService: MockActivityService(context: coreData.viewContext),
+            paymentsService: mockPaymentsService,
+            topic: Topic.arrange(context: coreData.viewContext, ref: "benefits")
+        )
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = navigationController
+        window.makeKeyAndVisible()
+        subject.start()
+
+        #expect(mockViewControllerBuilder._receivedBenefitsPaymentsService
+                as? MockBenefitsPaymentsService === mockPaymentsService)
+
+        mockViewControllerBuilder._receivedBenefitsPaymentHistoryAction?(paymentHistory)
+
+        let presented = navigationController._presentedViewController as? UINavigationController
+        #expect(mockViewControllerBuilder._receivedPaymentHistory == paymentHistory)
+        #expect(presented?.viewControllers.first == expectedViewController)
+        #expect(presented?.sheetPresentationController?.prefersGrabberVisible == true)
+    }
+
+    @Test
+    @MainActor
+    func paymentHistoryOpenURLAction_presentsSafariCoordinator() async {
+        let coreData = await CoreDataRepository.arrangeAndLoad
+        let mockCoordinatorBuilder = MockCoordinatorBuilder.mock
+        let mockSafariCoordinator = MockBaseCoordinator()
+        mockCoordinatorBuilder._stubbedSafariCoordinator = mockSafariCoordinator
+        let mockViewControllerBuilder = MockBenefitsViewControllerBuilder()
+        let expectedURL = URL(string: "https://www.gov.uk/new-state-pension")!
+
+        let subject = BenefitsContainerCoordinator(
+            navigationController: MockNavigationController(),
+            viewControllerBuilder: mockViewControllerBuilder,
+            coordinatorBuilder: mockCoordinatorBuilder,
+            analyticsService: MockAnalyticsService(),
+            topicsService: MockTopicsService(),
+            activityService: MockActivityService(context: coreData.viewContext),
+            paymentsService: MockBenefitsPaymentsService(),
+            topic: Topic.arrange(context: coreData.viewContext, ref: "benefits")
+        )
+        subject.start()
+        mockViewControllerBuilder._receivedBenefitsPaymentHistoryAction?(
+            BenefitPaymentHistory(
+                benefitName: "State Pension",
+                benefitShortName: "SP",
+                frequency: "",
+                payments: []
+            )
+        )
+
+        mockViewControllerBuilder._receivedPaymentHistoryOpenURLAction?(expectedURL)
+
+        #expect(mockSafariCoordinator._startCalled)
+        #expect(mockSafariCoordinator._receivedStartURL == expectedURL)
+    }
+
+    @Test
+    @MainActor
+    func paymentHistoryDismissAction_dismissesSheet() async {
+        let coreData = await CoreDataRepository.arrangeAndLoad
+        let mockViewControllerBuilder = MockBenefitsViewControllerBuilder()
+        let navigationController = MockNavigationController()
+
+        let subject = BenefitsContainerCoordinator(
+            navigationController: navigationController,
+            viewControllerBuilder: mockViewControllerBuilder,
+            coordinatorBuilder: MockCoordinatorBuilder.mock,
+            analyticsService: MockAnalyticsService(),
+            topicsService: MockTopicsService(),
+            activityService: MockActivityService(context: coreData.viewContext),
+            paymentsService: MockBenefitsPaymentsService(),
+            topic: Topic.arrange(context: coreData.viewContext, ref: "benefits")
+        )
+        subject.start()
+        mockViewControllerBuilder._receivedBenefitsPaymentHistoryAction?(
+            BenefitPaymentHistory(
+                benefitName: "State Pension",
+                benefitShortName: "SP",
+                frequency: "",
+                payments: []
+            )
+        )
+
+        mockViewControllerBuilder._receivedPaymentHistoryDismissAction?()
+
+        #expect(navigationController._dismissCalled)
+        #expect(navigationController._receivedDismissAnimated == true)
     }
 }
 

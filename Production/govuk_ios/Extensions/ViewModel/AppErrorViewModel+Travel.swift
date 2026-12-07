@@ -4,7 +4,7 @@ extension AppErrorViewModel {
     static func travelAlertErrorWithoutAction() -> AppErrorViewModel {
         AppErrorViewModel(
             title: String.common.localized("genericErrorTitle"),
-            body: String.travel.localized("countryListErrorDescription"),
+            body: String(localized: .Travel.countryListErrorDescription),
             buttonTitle: nil,
             buttonAccessibilityLabel: nil,
             isWebLink: false,
@@ -15,8 +15,8 @@ extension AppErrorViewModel {
     static func travelGenericError(retryAction: @escaping () -> Void) -> AppErrorViewModel {
         AppErrorViewModel(
             title: String.common.localized("genericErrorTitle"),
-            body: String.travel.localized("travelGenericErrorMessage"),
-            buttonTitle: String.travel.localized("travelGenericErrorButtonTitle"),
+            body: String(localized: .Travel.travelGenericErrorMessage),
+            buttonTitle: String(localized: .Travel.travelGenericErrorButtonTitle),
             buttonAccessibilityLabel: nil,
             isWebLink: false,
             action: retryAction

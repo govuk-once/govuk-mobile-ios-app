@@ -4,19 +4,12 @@ import Foundation
 @MainActor
 final class BenefitsContainerViewModel: ObservableObject {
     @Published var selectedTab: BenefitsTab = .yourBenefits
-    @Published private(set) var benefits: [BenefitsSummaryCard] = []
+    @Published var benefits: [BenefitsSummaryCard] = []
 
-    private let fetchPayments: () throws -> AwardDetailsResponse
-    private let fetchFrequencies: () -> [String: String]
+    private var paymentHistory: [BenefitsPaymentsQueryResponse.Payment] = []
+    private let paymentsService: BenefitsPaymentsServiceInterface
+    private let paymentHistoryAction: (BenefitPaymentHistory) -> Void
     private let now: () -> Date
-
-    private static let gbpFormatter: NumberFormatter = {
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .currency
-        formatter.currencyCode = "GBP"
-        formatter.locale = Locale(identifier: "en_GB")
-        return formatter
-    }()
 
     private static let isoDateFormatter: DateFormatter = {
         let formatter = DateFormatter()
@@ -26,87 +19,61 @@ final class BenefitsContainerViewModel: ObservableObject {
     }()
 
     init(
-        fetchPayments: @escaping () throws -> AwardDetailsResponse = latestUpcomingPayments,
-        fetchFrequencies: @escaping () -> [String: String] = benefitFrequencyContentItem,
+        paymentsService: BenefitsPaymentsServiceInterface,
+        paymentHistoryAction: @escaping (BenefitPaymentHistory) -> Void,
         now: @escaping () -> Date = Date.init
     ) {
-        self.fetchPayments = fetchPayments
-        self.fetchFrequencies = fetchFrequencies
+        self.paymentsService = paymentsService
+        self.paymentHistoryAction = paymentHistoryAction
         self.now = now
-        loadBenefits()
     }
 
     var filteredBenefits: [BenefitsSummaryCard] {
         benefits.filter { $0.category == selectedTab }
     }
 
-    func loadBenefits() {
+    func loadBenefits() async {
         do {
-            let response = try fetchPayments()
-            let frequencies = fetchFrequencies()
-            let combined = response.data.ameUpcoming.data + response.data.ameLastIssued.data
-
-            var seenShortNames = Set<String>()
-            let uniquePayments = combined.filter { payment in
-                let key = payment.amountsPerBenefitCode.first?.benefitShortName
-                    ?? "\(payment.benefitCodes.first ?? 0)"
-                return seenShortNames.insert(key).inserted
-            }
-
-            benefits = uniquePayments.map {
-                mapPaymentToCard($0, frequencies: frequencies, category: .yourBenefits)
-            }
+            async let upcoming = paymentsService.fetchUpcomingPayments()
+            async let history = paymentsService.fetchPaymentHistory()
+            let (upcomingPayments, historicalPayments) = try await (upcoming, history)
+            benefits = upcomingPayments.compactMap(makeSummaryCard)
+            paymentHistory = historicalPayments
         } catch {
             benefits = []
+            paymentHistory = []
         }
     }
 
-    // MARK: - Mapping & Formatting
+    func showPaymentHistory(for benefit: BenefitsSummaryCard) {
+        let payments = paymentHistory
+            .filter { $0.benefitShortName == benefit.shortName }
+            .sorted { $0.dueDate > $1.dueDate }
+        paymentHistoryAction(
+            BenefitPaymentHistory(
+                benefitName: benefit.title,
+                benefitShortName: benefit.shortName,
+                frequency: benefit.frequency,
+                payments: payments
+            )
+        )
+    }
 
-    private func mapPaymentToCard(
-        _ payment: PaymentItem,
-        frequencies: [String: String],
-        category: BenefitsTab
-    ) -> BenefitsSummaryCard {
-        let title = payment.amountsPerBenefitCode.first?.benefitName ?? "Benefit Payment"
-
+    private func makeSummaryCard(
+        from payment: BenefitsAwardDetailsResponse.Payment
+    ) -> BenefitsSummaryCard? {
+        guard let benefit = payment.amountsPerBenefitCode.first else { return nil }
         return BenefitsSummaryCard(
-            title: title,
-            frequency: formatFrequency(for: title, in: frequencies),
-            amount: formatGBP(payment.amount),
+            title: benefit.benefitName,
+            shortName: benefit.benefitShortName,
+            frequency: BenefitGuidance.frequency(forBenefitName: benefit.benefitName),
+            amount: payment.amount.poundsAndPenceString,
             nextPaymentText: formatNextPayment(
                 dueDateString: payment.dueDate,
                 translatedDueDate: payment.translatedDueDate
             ),
-            category: category
+            category: .yourBenefits
         )
-    }
-
-    private func formatFrequency(
-        for benefitName: String,
-        in frequencies: [String: String]
-    ) -> String {
-        let normalizedName = benefitName.replacingOccurrences(of: "’", with: "'")
-        let normalizedFrequencies = Dictionary(
-            uniqueKeysWithValues: frequencies.map {
-                ($0.key.replacingOccurrences(of: "’", with: "'"), $0.value)
-            }
-        )
-
-        guard let rawFrequency = normalizedFrequencies[normalizedName] else {
-            return "Paid every 4 weeks"
-        }
-
-        if rawFrequency.hasPrefix("Usually ") {
-            return "Paid " + rawFrequency.dropFirst("Usually ".count)
-        }
-
-        return rawFrequency
-    }
-
-    private func formatGBP(_ value: Double) -> String {
-        Self.gbpFormatter.string(from: NSNumber(value: value))
-            ?? String(format: "£%.2f", value)
     }
 
     private func formatNextPayment(dueDateString: String, translatedDueDate: String) -> String {

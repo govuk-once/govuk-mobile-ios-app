@@ -13,7 +13,9 @@ protocol BenefitsViewControllerBuilding: AnyObject {
         activityService: ActivityServiceInterface,
         subtopicAction: @escaping (DisplayableTopic) -> Void,
         stepByStepAction: @escaping ([TopicDetailResponse.Content]) -> Void,
-        openAction: @escaping (URL) -> Void
+        openAction: @escaping (URL) -> Void,
+        paymentsService: BenefitsPaymentsServiceInterface,
+        paymentHistoryAction: @escaping (BenefitPaymentHistory) -> Void
     ) -> UIViewController
 
     func makeBenefitsLinkingAccountView(
@@ -23,6 +25,12 @@ protocol BenefitsViewControllerBuilding: AnyObject {
 
     func makeBenefitsLinkingConfirmationView(
         continueAction: @escaping () -> Void
+    ) -> UIViewController
+
+    func makeBenefitsPaymentHistoryView(
+        paymentHistory: BenefitPaymentHistory,
+        openURLAction: @escaping (URL) -> Void,
+        dismissAction: @escaping () -> Void
     ) -> UIViewController
 }
 
@@ -36,7 +44,9 @@ extension ViewControllerBuilder: BenefitsViewControllerBuilding {
         activityService: ActivityServiceInterface,
         subtopicAction: @escaping (DisplayableTopic) -> Void,
         stepByStepAction: @escaping ([TopicDetailResponse.Content]) -> Void,
-        openAction: @escaping (URL) -> Void
+        openAction: @escaping (URL) -> Void,
+        paymentsService: BenefitsPaymentsServiceInterface,
+        paymentHistoryAction: @escaping (BenefitPaymentHistory) -> Void
     ) -> UIViewController {
         let actions = TopicDetailViewModel.Actions(
             subtopicAction: subtopicAction,
@@ -52,7 +62,10 @@ extension ViewControllerBuilder: BenefitsViewControllerBuilding {
             actions: actions
         )
 
-        let viewModel = BenefitsContainerViewModel()
+        let viewModel = BenefitsContainerViewModel(
+            paymentsService: paymentsService,
+            paymentHistoryAction: paymentHistoryAction
+        )
         let view = BenefitsContainerView(viewModel: viewModel) {
             TopicDetailView(
                 viewModel: topicViewModel,
@@ -105,6 +118,25 @@ extension ViewControllerBuilder: BenefitsViewControllerBuilding {
         )
         viewController.view.backgroundColor = .clear
         viewController.navigationItem.largeTitleDisplayMode = .always
+        return viewController
+    }
+
+    func makeBenefitsPaymentHistoryView(
+        paymentHistory: BenefitPaymentHistory,
+        openURLAction: @escaping (URL) -> Void,
+        dismissAction: @escaping () -> Void
+    ) -> UIViewController {
+        let viewModel = BenefitsPaymentHistoryViewModel(
+            paymentHistory: paymentHistory,
+            openURLAction: openURLAction,
+            dismissAction: dismissAction
+        )
+        let view = BenefitsPaymentHistoryView(
+            viewModel: viewModel,
+            accessibilityAnnouncer: AccessibilityAnnouncerService()
+        )
+        let viewController = HostingViewController(rootView: view)
+        viewController.navigationItem.largeTitleDisplayMode = .never
         return viewController
     }
 }

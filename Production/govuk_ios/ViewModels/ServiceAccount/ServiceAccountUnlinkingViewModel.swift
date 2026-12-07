@@ -14,7 +14,7 @@ final class ServiceAccountUnlinkingViewModel: ObservableObject, ProgressIndicati
     }
 
     var accessibilityLabel: String {
-        String.serviceAccount.localized("unlinkingLoadingIndicatorAccessibilityTitle")
+        String(localized: .ServiceAccount.unlinkingLoadingIndicatorAccessibilityTitle)
     }
 
     init(userService: UserServiceInterface,

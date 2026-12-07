@@ -7,8 +7,12 @@ import GovKit
 
 @MainActor
 class BenefitsContainerViewControllerSnapshotTests: SnapshotTestCase {
-    func test_benefitsContainerView_light_rendersCorrectly() {
-        let viewModel = BenefitsContainerViewModel()
+    func test_benefitsContainerView_light_rendersCorrectly() async {
+        let viewModel = BenefitsContainerViewModel(
+            paymentsService: BenefitsPaymentsService(bundle: .main),
+            paymentHistoryAction: { _ in }
+        )
+        await viewModel.loadBenefits()
         let view = BenefitsContainerView(
             viewModel: viewModel
         )
@@ -21,9 +25,13 @@ class BenefitsContainerViewControllerSnapshotTests: SnapshotTestCase {
             mode: .light
         )
     }
-    
-    func test_benefitsContainerView_dark_rendersCorrectly() {
-        let viewModel = BenefitsContainerViewModel()
+
+    func test_benefitsContainerView_dark_rendersCorrectly() async {
+        let viewModel = BenefitsContainerViewModel(
+            paymentsService: BenefitsPaymentsService(bundle: .main),
+            paymentHistoryAction: { _ in }
+        )
+        await viewModel.loadBenefits()
         let view = BenefitsContainerView(
             viewModel: viewModel
         )

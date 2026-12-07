@@ -37,7 +37,7 @@ extension CoordinatorBuilder: BenefitsCoordinatorBuilding {
         BenefitsAccountLinkingCoordinator(
             navigationController: navigationController,
             viewControllerBuilder: viewControllerBuilder,
-            coordinatiorBuilder: coordinatorBuilder,
+            coordinatorBuilder: coordinatorBuilder,
             onLinkingComplete: onLinkingComplete
         )
     }
@@ -66,6 +66,7 @@ extension CoordinatorBuilder: BenefitsCoordinatorBuilding {
             analyticsService: container.analyticsService.resolve(),
             topicsService: container.topicsService.resolve(),
             activityService: container.activityService.resolve(),
+            paymentsService: container.benefitsPaymentsService.resolve(),
             topic: topic
         )
     }

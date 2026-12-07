@@ -358,4 +358,10 @@ extension Container {
             )
         }.scope(.singleton)
     }
+
+    var benefitsPaymentsService: Factory<BenefitsPaymentsServiceInterface> {
+        Factory(self) {
+            BenefitsPaymentsService(bundle: .main)
+        }
+    }
 }

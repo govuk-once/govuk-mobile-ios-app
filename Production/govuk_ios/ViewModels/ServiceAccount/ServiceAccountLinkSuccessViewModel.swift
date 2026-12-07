@@ -18,13 +18,13 @@ final class ServiceAccountLinkSuccessViewModel: ObservableObject {
 
     private var accountName: String {
         accountType == .dvla
-        ? String.dvla.localized("accountName")
+        ? String(localized: .DVLA.accountName)
         : ""
     }
 
     var title: String {
-        let format = String.serviceAccount.localized("accountLinkSuccessTitle")
-        return String.localizedStringWithFormat(format, accountName).sentenceCased()
+        String(localized: .ServiceAccount.accountLinkSuccessTitle(accountName))
+            .sentenceCased()
     }
 
     var primaryButtonTitle: String {

@@ -1,0 +1,206 @@
+{
+  "statusCode": 200,
+  "status": "success",
+  "data": [
+    {
+      "benefitShortName": "DLA",
+      "benefitName": "Disability Living Allowance",
+      "awardamount": 500,
+      "deductionamount": 100,
+      "amount": 4000,
+      "status": "Issued",
+      "dueDate": "2026-10-12",
+      "translatedDueDate": "12 October 2026"
+    },
+    {
+      "benefitShortName": "SP",
+      "benefitName": "State Pension",
+      "awardamount": 500,
+      "deductionamount": 100,
+      "amount": 9890,
+      "status": "Issued",
+      "dueDate": "2026-10-11",
+      "translatedDueDate": "11 October 2026"
+    },
+    {
+      "benefitShortName": "DLA",
+      "benefitName": "Disability Living Allowance",
+      "awardamount": 500,
+      "deductionamount": 100,
+      "amount": 4000,
+      "status": "Issued",
+      "dueDate": "2026-09-22",
+      "translatedDueDate": "22 September 2026"
+    },
+    {
+      "benefitShortName": "SP",
+      "benefitName": "State Pension",
+      "awardamount": 500,
+      "deductionamount": 100,
+      "amount": 9890,
+      "status": "Issued",
+      "dueDate": "2026-09-12",
+      "translatedDueDate": "12 September 2026"
+    },
+    {
+      "benefitShortName": "AA",
+      "benefitName": "Attendance Allowance",
+      "awardamount": 500,
+      "deductionamount": 100,
+      "amount": 2590,
+      "status": "Issued",
+      "dueDate": "2026-09-11",
+      "translatedDueDate": "11 September 2026"
+    },
+    {
+      "benefitShortName": "CA",
+      "benefitName": "Carer's Allowance",
+      "awardamount": 500,
+      "deductionamount": 100,
+      "amount": 3500,
+      "status": "Issued",
+      "dueDate": "2026-08-15",
+      "translatedDueDate": "15 August 2026"
+    },
+    {
+      "benefitShortName": "IB",
+      "benefitName": "Incapacity Benefit",
+      "awardamount": 500,
+      "deductionamount": 100,
+      "amount": 5200,
+      "status": "Issued",
+      "dueDate": "2026-08-13",
+      "translatedDueDate": "13 August 2026"
+    },
+    {
+      "benefitShortName": "AA",
+      "benefitName": "Attendance Allowance",
+      "awardamount": 500,
+      "deductionamount": 100,
+      "amount": 2590,
+      "status": "Issued",
+      "dueDate": "2026-08-12",
+      "translatedDueDate": "12 August 2026"
+    },
+    {
+      "benefitShortName": "SP",
+      "benefitName": "State Pension",
+      "awardamount": 500,
+      "deductionamount": 100,
+      "amount": 9890,
+      "status": "Issued",
+      "dueDate": "2026-08-15",
+      "translatedDueDate": "15 August 2026"
+    },
+    {
+      "benefitShortName": "SP",
+      "benefitName": "State Pension",
+      "awardamount": 500,
+      "deductionamount": 100,
+      "amount": 9890,
+      "status": "Issued",
+      "dueDate": "2026-07-18",
+      "translatedDueDate": "18 July 2026"
+    },
+    {
+      "benefitShortName": "SP",
+      "benefitName": "State Pension",
+      "awardamount": 500,
+      "deductionamount": 100,
+      "amount": 9890,
+      "status": "Issued",
+      "dueDate": "2026-06-20",
+      "translatedDueDate": "20 June 2026"
+    },
+    {
+      "benefitShortName": "SP",
+      "benefitName": "State Pension",
+      "awardamount": 500,
+      "deductionamount": 100,
+      "amount": 9890,
+      "status": "Issued",
+      "dueDate": "2026-05-23",
+      "translatedDueDate": "23 May 2026"
+    },
+    {
+      "benefitShortName": "SP",
+      "benefitName": "State Pension",
+      "awardamount": 500,
+      "deductionamount": 100,
+      "amount": 9890,
+      "status": "Issued",
+      "dueDate": "2026-04-25",
+      "translatedDueDate": "25 April 2026"
+    },
+    {
+      "benefitShortName": "SP",
+      "benefitName": "State Pension",
+      "awardamount": 500,
+      "deductionamount": 100,
+      "amount": 9890,
+      "status": "Issued",
+      "dueDate": "2026-03-28",
+      "translatedDueDate": "28 March 2026"
+    },
+    {
+      "benefitShortName": "SP",
+      "benefitName": "State Pension",
+      "awardamount": 500,
+      "deductionamount": 100,
+      "amount": 9890,
+      "status": "Issued",
+      "dueDate": "2026-02-28",
+      "translatedDueDate": "28 February 2026"
+    },
+    {
+      "benefitShortName": "SP",
+      "benefitName": "State Pension",
+      "awardamount": 500,
+      "deductionamount": 100,
+      "amount": 9890,
+      "status": "Issued",
+      "dueDate": "2026-01-31",
+      "translatedDueDate": "31 January 2026"
+    },
+    {
+      "benefitShortName": "SP",
+      "benefitName": "State Pension",
+      "awardamount": 500,
+      "deductionamount": 100,
+      "amount": 9890,
+      "status": "Issued",
+      "dueDate": "2026-01-03",
+      "translatedDueDate": "3 January 2026"
+    },
+    {
+      "benefitShortName": "SP",
+      "benefitName": "State Pension",
+      "awardamount": 500,
+      "deductionamount": 100,
+      "amount": 9890,
+      "status": "Issued",
+      "dueDate": "2025-12-06",
+      "translatedDueDate": "6 December 2025"
+    },
+    {
+      "benefitShortName": "SP",
+      "benefitName": "State Pension",
+      "awardamount": 500,
+      "deductionamount": 100,
+      "amount": 9890,
+      "status": "Issued",
+      "dueDate": "2025-11-08",
+      "translatedDueDate": "8 November 2025"
+    },
+    {
+      "benefitShortName": "SP",
+      "benefitName": "State Pension",
+      "awardamount": 500,
+      "deductionamount": 100,
+      "amount": 9890,
+      "status": "Issued",
+      "dueDate": "2025-10-11",
+      "translatedDueDate": "11 October 2025"
+    }
+  ]
+}

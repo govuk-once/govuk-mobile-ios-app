@@ -219,8 +219,8 @@ class ChatViewModel: ObservableObject {
 
     private func setPersonalDataValidationAlertDetails() {
         validationAlertDetails = AlertDetails(
-            title: String.chat.localized("personalDataValidationTitle"),
-            message: String.chat.localized("personalDataValidationErrorText"),
+            title: String(localized: .Chat.personalDataValidationTitle),
+            message: String(localized: .Chat.personalDataValidationErrorText),
             primaryButtonTitle: String.common.localized("ok")
         )
     }
@@ -229,7 +229,7 @@ class ChatViewModel: ObservableObject {
         DispatchQueue.main.async {
             UIAccessibility.post(
                 notification: .announcement,
-                argument: String.chat.localized("answerReceivedAccessibilityTitle")
+                argument: String(localized: .Chat.answerReceivedAccessibilityTitle)
             )
         }
     }
@@ -335,7 +335,7 @@ extension ChatViewModel {
 extension ChatViewModel {
     private func appendIntroMessage(animate: Bool) {
         let introMessage = Intro(
-            message: String.chat.localized("introMessage")
+            message: String(localized: .Chat.introMessage)
         )
         let model = ChatCellViewModel(
             intro: introMessage,

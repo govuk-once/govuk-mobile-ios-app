@@ -6,10 +6,13 @@ import UIKit
 
 @MainActor
 final class MockBenefitsViewControllerBuilder: BenefitsViewControllerBuilding {
+
     var _stubbedBenefitsContainerVC: UIViewController?
     var _receivedBenefitsSubtopicAction: ((DisplayableTopic) -> Void)?
     var _receivedBenefitsStepByStepAction: (([TopicDetailResponse.Content]) -> Void)?
     var _receivedBenefitsOpenAction: ((URL) -> Void)?
+    var _receivedBenefitsPaymentsService: BenefitsPaymentsServiceInterface?
+    var _receivedBenefitsPaymentHistoryAction: ((BenefitPaymentHistory) -> Void)?
 
     // swiftlint:disable:next function_parameter_count
     func makeBenefitsContainerView(
@@ -19,11 +22,15 @@ final class MockBenefitsViewControllerBuilder: BenefitsViewControllerBuilding {
         activityService: ActivityServiceInterface,
         subtopicAction: @escaping (DisplayableTopic) -> Void,
         stepByStepAction: @escaping ([TopicDetailResponse.Content]) -> Void,
-        openAction: @escaping (URL) -> Void
+        openAction: @escaping (URL) -> Void,
+        paymentsService: BenefitsPaymentsServiceInterface,
+        paymentHistoryAction: @escaping (BenefitPaymentHistory) -> Void
     ) -> UIViewController {
         _receivedBenefitsSubtopicAction = subtopicAction
         _receivedBenefitsStepByStepAction = stepByStepAction
         _receivedBenefitsOpenAction = openAction
+        _receivedBenefitsPaymentsService = paymentsService
+        _receivedBenefitsPaymentHistoryAction = paymentHistoryAction
         return _stubbedBenefitsContainerVC ?? UIViewController()
     }
 
@@ -31,7 +38,8 @@ final class MockBenefitsViewControllerBuilder: BenefitsViewControllerBuilding {
     var _receivedBenefitsLinkAction: (() -> Void)?
 
     func makeBenefitsLinkingAccountView(
-        linkAction: @escaping () -> Void
+        linkAction: @escaping () -> Void,
+        dismissAction: @escaping () -> Void
     ) -> UIViewController {
         _receivedBenefitsLinkAction = linkAction
         return _stubbedBenefitsLinkingVC ?? UIViewController()
@@ -45,6 +53,22 @@ final class MockBenefitsViewControllerBuilder: BenefitsViewControllerBuilding {
     ) -> UIViewController {
         _receivedBenefitsContinueAction = continueAction
         return _stubbedBenefitsConfirmationVC ?? UIViewController()
+    }
+
+    var _stubbedBenefitsPaymentHistoryVC: UIViewController?
+    var _receivedPaymentHistory: BenefitPaymentHistory?
+    var _receivedPaymentHistoryOpenURLAction: ((URL) -> Void)?
+    var _receivedPaymentHistoryDismissAction: (() -> Void)?
+
+    func makeBenefitsPaymentHistoryView(
+        paymentHistory: BenefitPaymentHistory,
+        openURLAction: @escaping (URL) -> Void,
+        dismissAction: @escaping () -> Void
+    ) -> UIViewController {
+        _receivedPaymentHistory = paymentHistory
+        _receivedPaymentHistoryOpenURLAction = openURLAction
+        _receivedPaymentHistoryDismissAction = dismissAction
+        return _stubbedBenefitsPaymentHistoryVC ?? UIViewController()
     }
 }
 

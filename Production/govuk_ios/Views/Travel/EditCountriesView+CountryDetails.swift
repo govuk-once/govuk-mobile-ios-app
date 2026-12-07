@@ -45,15 +45,15 @@ struct CountryDetailsSheetModifier: ViewModifier {
                 content: { rationaleSheetContent }
             )
             .alert(
-                String(localized: .Travel.editCountriesErrorTitle),
+                .Travel.editCountriesErrorTitle,
                 isPresented: .constant(viewModel.displayToggleError),
                 presenting: viewModel.displayToggleError
             ) { _ in
-                Button(String(localized: .Travel.editCountriesErrorButton)) {
+                Button(.Travel.editCountriesErrorButton) {
                     viewModel.clearToggleError()
                 }
             } message: { _ in
-                Text(String(localized: .Travel.editCountriesErrorDescription))
+                Text(.Travel.editCountriesErrorDescription)
             }
         }
     }

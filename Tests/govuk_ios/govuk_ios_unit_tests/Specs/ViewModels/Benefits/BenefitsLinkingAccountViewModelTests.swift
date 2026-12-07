@@ -10,6 +10,7 @@ struct BenefitsLinkingAccountViewModelTests {
             linkAction: {},
             dismissAction: {}
         )
+
         #expect(sut.primaryButtonViewModel.localisedTitle == "Continue")
     }
 
@@ -47,3 +48,4 @@ struct BenefitsLinkingAccountViewModelTests {
         #expect(!didCallLinkAction)
     }
 }
+

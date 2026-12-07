@@ -5,17 +5,17 @@ import UIKit
 @MainActor
 final class BenefitsAccountLinkingCoordinator: BaseCoordinator {
     private let viewControllerBuilder: BenefitsViewControllerBuilding
-    private let coordinatiorBuilder: BenefitsCoordinatorBuilding
+    private let coordinatorBuilder: BenefitsCoordinatorBuilding
     private let onLinkingComplete: () -> Void
 
     init(
         navigationController: UINavigationController,
         viewControllerBuilder: BenefitsViewControllerBuilding,
-        coordinatiorBuilder: BenefitsCoordinatorBuilding,
+        coordinatorBuilder: BenefitsCoordinatorBuilding,
         onLinkingComplete: @escaping () -> Void
     ) {
         self.viewControllerBuilder = viewControllerBuilder
-        self.coordinatiorBuilder = coordinatiorBuilder
+        self.coordinatorBuilder = coordinatorBuilder
         self.onLinkingComplete = onLinkingComplete
         super.init(navigationController: navigationController)
     }
@@ -33,7 +33,7 @@ final class BenefitsAccountLinkingCoordinator: BaseCoordinator {
     }
 
     private func navigateToConfirmationView() {
-        let coordinator = coordinatiorBuilder.benefitsAccountConfirmation(
+        let coordinator = coordinatorBuilder .benefitsAccountConfirmation(
             navigationController: root,
             viewControllerBuilder: viewControllerBuilder,
             onLinkingComplete: onLinkingComplete
