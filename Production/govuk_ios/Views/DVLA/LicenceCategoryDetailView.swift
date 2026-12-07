@@ -47,7 +47,7 @@ struct LicenceCategoryDetailView: View {
                     .foregroundStyle(Color(uiColor: .govUK.strokes.listDivider))
                 labeledRow(label: String(localized: .DVLA.validTo), value: viewModel.validTo)
                 restrictionListView
-                Text(.DVLA.categoryDescriptionTitle)
+                Text(viewModel.categoryDescriptionTitle)
                     .font(.govUK.title2Bold)
                     .accessibilityAddTraits(.isHeader)
                     .padding(.top, 48)

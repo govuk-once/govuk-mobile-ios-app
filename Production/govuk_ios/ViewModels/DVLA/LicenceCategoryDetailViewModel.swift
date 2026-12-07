@@ -36,6 +36,12 @@ class LicenceCategoryDetailViewModel: ObservableObject {
         dateFormatter.string(from: entitlement.expiryDate)
     }
 
+    var categoryDescriptionTitle: String {
+        entitlement.categoryType == .provisional
+        ? String(localized: .DVLA.provisionalCategoryDescriptionTitle)
+        : String(localized: .DVLA.fullCategoryDescriptionTitle)
+    }
+
     var categoryDescription: String {
         entitlement.categoryLegalLiteral
     }

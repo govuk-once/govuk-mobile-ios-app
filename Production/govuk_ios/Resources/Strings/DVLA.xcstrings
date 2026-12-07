@@ -67,7 +67,7 @@
         }
       }
     },
-    "addingCategoriesToYourVehicle" : {
+    "addingCategoriesToYourLicence" : {
       "extractionState" : "manual",
       "localizations" : {
         "en-GB" : {
@@ -85,17 +85,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bi-fuel"
-          }
-        }
-      }
-    },
-    "categoryDescriptionTitle" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You can drive"
           }
         }
       }
@@ -795,13 +784,13 @@
         }
       }
     },
-    "furtherInformation" : {
+    "fullCategoryDescriptionTitle" : {
       "extractionState" : "manual",
       "localizations" : {
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Further information"
+            "value" : "You can drive"
           }
         }
       }
@@ -835,6 +824,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Getting vehicle details"
+          }
+        }
+      }
+    },
+    "guidanceTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guidance"
           }
         }
       }
@@ -889,7 +889,7 @@
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your licence categories and codes show which vehicles you can drive and any restrictions or requirements. Check each category for restrictions and expiry dates."
+            "value" : "There may be restrictions on when you can drive some vehicle categories. Check each category for restrictions and expiry dates."
           }
         }
       }
@@ -900,7 +900,7 @@
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Categories"
+            "value" : "What you can drive"
           }
         }
       }
@@ -1385,6 +1385,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$(primary)@ and %2$(secondary)@"
+          }
+        }
+      }
+    },
+    "provisionalCategoryDescriptionTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can provisionally drive"
           }
         }
       }
