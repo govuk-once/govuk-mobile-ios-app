@@ -45,7 +45,6 @@ struct BenefitsContainerView<OtherBenefits: View>: View {
                 ForEach(viewModel.filteredBenefits) { benefit in
                     BenefitsSummaryCardView(
                         benefit: benefit,
-                        onToggleVisibility: { /* Do nothing */ },
                         onMoreActions: { /* Do nothing */ },
                         onPaymentHistory: { /* Do nothing */ }
                     )
