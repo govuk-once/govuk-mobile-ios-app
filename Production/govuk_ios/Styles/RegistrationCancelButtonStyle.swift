@@ -6,6 +6,8 @@ struct RegistrationCancelButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
+            .font(.govUK.body)
+            .lineLimit(1)
             .padding(.vertical, 8)
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, minHeight: 44, maxHeight: .infinity)
