@@ -120,11 +120,11 @@ struct DrivingLicenceTests {
 
     @Test
     func encode_mapsDrivingLicenceNumberKeyAndOmitsGeneratedIDs() throws {
-        let restriction = EntitlementRestriction(
+        let restriction = EntitlementRestriction.arrange(
             restrictionCode: "78",
             restrictionLiteral: "Automatic transmission only"
         )
-        let entitlement = Entitlement(
+        let entitlement = Entitlement.arrange(
             categoryCode: "B",
             categoryLegalLiteral: "Cars",
             categoryType: .full,
@@ -132,7 +132,7 @@ struct DrivingLicenceTests {
             expiryDate: Date(timeIntervalSince1970: 2_000_000_000),
             restrictions: [restriction]
         )
-        let licence = DrivingLicence(
+        let licence = DrivingLicence.arrange(
             licenceType: "Full",
             licenceNumber: "TEST12345",
             driverTitle: nil,
@@ -262,21 +262,12 @@ struct DrivingLicenceTests {
 
     @Test
     func entitlementGroup_resolvesMatchingGroupForCategoryCode() {
-        let knownEntitlement = Entitlement(
-            categoryCode: "B",
-            categoryLegalLiteral: "Cars",
-            categoryType: .full,
-            fromDate: Date(),
-            expiryDate: Date(),
-            restrictions: []
+        let knownEntitlement = Entitlement.arrange(
+            categoryCode: "B"
         )
-        let unknownEntitlement = Entitlement(
-            categoryCode: "UNKNOWN_CODE",
-            categoryLegalLiteral: "Unknown",
-            categoryType: .full,
-            fromDate: Date(),
-            expiryDate: Date(),
-            restrictions: []
+
+        let unknownEntitlement = Entitlement.arrange(
+            categoryCode: "UNKNOWN_CODE"
         )
 
         #expect(knownEntitlement.group == LicenceCategoryGroup.cars)

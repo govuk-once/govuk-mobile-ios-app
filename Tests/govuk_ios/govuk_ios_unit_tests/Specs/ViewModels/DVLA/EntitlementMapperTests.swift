@@ -16,23 +16,109 @@ struct EntitlementMapperTests {
 
         #expect(result.entitledToDrive.isEmpty)
         #expect(result.provisionallyEntitledToDrive.isEmpty)
+        #expect(result.expired.isEmpty)
     }
 
     // MARK: - Category Type Splitting
 
     @Test
     func map_splitsFullAndProvisionalEntitlementsCorrectly() {
-        let fullCar = makeEntitlement(code: "B", type: .full)
-        let provisionalMotorcycle = makeEntitlement(code: "A", type: .provisional)
+        let fullB = Entitlement.arrange(
+            categoryCode: "B",
+            categoryType: .full,
+            categoryStatus: .valid
+        )
+        let provisionalA = Entitlement.arrange(
+            categoryCode: "A",
+            categoryType: .provisional,
+            categoryStatus: .valid
+        )
 
-        let result = sut.map(entitlements: [fullCar, provisionalMotorcycle])
+        let result = sut.map(entitlements: [fullB, provisionalA])
 
         #expect(result.entitledToDrive == [
-            EntitlementGroup(group: .cars, entitlements: [fullCar])
+            EntitlementGroup(group: .cars, entitlements: [fullB])
         ])
         #expect(result.provisionallyEntitledToDrive == [
-            EntitlementGroup(group: .motorcycles, entitlements: [provisionalMotorcycle])
+            EntitlementGroup(group: .motorcycles, entitlements: [provisionalA])
         ])
+    }
+
+    @Test
+    func map_groupsExpiredEntitlements() {
+        let validB = Entitlement.arrange(
+            categoryCode: "B",
+            categoryType: .full,
+            categoryStatus: .valid
+        )
+        let expiredC1 = Entitlement.arrange(
+            categoryCode: "C1",
+            categoryType: .full,
+            categoryStatus: .expired
+        )
+        let expiredD1 = Entitlement.arrange(
+            categoryCode: "D1",
+            categoryType: .provisional,
+            categoryStatus: .expired
+        )
+        let result = sut.map(
+            entitlements: [
+                validB,
+                expiredD1,
+                expiredC1
+            ]
+        )
+
+        let expectedEntitledToDrive = [
+            EntitlementGroup(group: .cars, entitlements: [validB])
+        ]
+        let expectedExpired = [
+            EntitlementGroup(group: .mediumSizedVehicles, entitlements: [expiredC1]),
+            EntitlementGroup(group: .minibuses, entitlements: [expiredD1])
+        ]
+        #expect(result.entitledToDrive == expectedEntitledToDrive)
+        #expect(result.expired == expectedExpired)
+        #expect(result.provisionallyEntitledToDrive.isEmpty)
+    }
+
+    @Test
+    func map_excludesNonValidAndNonExpiredEntitlements() {
+        let validB = Entitlement.arrange(
+            categoryCode: "B",
+            categoryType: .full,
+            categoryStatus: .valid
+        )
+        let revokedC1 = Entitlement.arrange(
+            categoryCode: "C1",
+            categoryType: .full,
+            categoryStatus: .revoked
+        )
+        let disqualifiedD1 = Entitlement.arrange(
+            categoryCode: "D1",
+            categoryType: .full,
+            categoryStatus: .disqualified
+        )
+        let refusedA = Entitlement.arrange(
+            categoryCode: "A",
+            categoryType: .provisional,
+            categoryStatus: .refused
+        )
+
+        let result = sut.map(
+            entitlements: [
+                validB,
+                revokedC1,
+                disqualifiedD1,
+                refusedA
+            ]
+        )
+
+        let expected = [
+            EntitlementGroup(group: .cars, entitlements: [validB])
+        ]
+        #expect(result.entitledToDrive == expected)
+        #expect(result.provisionallyEntitledToDrive.isEmpty)
+        #expect(result.expired.isEmpty)
     }
 
     // MARK: - Ordering (GOVUKAPP-4152)
@@ -40,15 +126,15 @@ struct EntitlementMapperTests {
     @Test
     func map_ordersGroupsAccordingToCatalogSpecificationRegardlessOfInputOrder() {
         let entitlements = [
-            makeEntitlement(code: "n", type: .full),
-            makeEntitlement(code: "D", type: .full),
-            makeEntitlement(code: "D1", type: .full),
-            makeEntitlement(code: "C", type: .full),
-            makeEntitlement(code: "C1", type: .full),
-            makeEntitlement(code: "B", type: .full),
-            makeEntitlement(code: "B1", type: .full),
-            makeEntitlement(code: "A", type: .full),
-            makeEntitlement(code: "AM", type: .full)
+            Entitlement.arrange(categoryCode: "n", categoryType: .full),
+            .arrange(categoryCode: "D", categoryType: .full),
+            .arrange(categoryCode: "D1", categoryType: .full),
+            .arrange(categoryCode: "C", categoryType: .full),
+            .arrange(categoryCode: "C1", categoryType: .full),
+            .arrange(categoryCode: "B", categoryType: .full),
+            .arrange(categoryCode: "B1", categoryType: .full),
+            .arrange(categoryCode: "A", categoryType: .full),
+            .arrange(categoryCode: "AM", categoryType: .full)
         ]
 
         let result = sut.map(entitlements: entitlements)
@@ -69,8 +155,8 @@ struct EntitlementMapperTests {
 
     @Test
     func map_ordersCodesWithinGroupAccordingToCatalogOrder() {
-        let be = makeEntitlement(code: "BE", type: .full)
-        let b = makeEntitlement(code: "B", type: .full)
+        let be = Entitlement.arrange(categoryCode: "BE", categoryType: .full)
+        let b = Entitlement.arrange(categoryCode: "B", categoryType: .full)
 
         let result = sut.map(entitlements: [be, b])
         let carGroup = result.entitledToDrive.first
@@ -81,7 +167,7 @@ struct EntitlementMapperTests {
 
     @Test
     func map_omitsGroupsWhenNoMatchingEntitlementsAreHeld() {
-        let b = makeEntitlement(code: "B", type: .full)
+        let b = Entitlement.arrange(categoryCode: "B", categoryType: .full)
 
         let result = sut.map(entitlements: [b])
 
@@ -92,8 +178,8 @@ struct EntitlementMapperTests {
 
     @Test
     func map_omitsUnrecognisedCategoryCodes() {
-        let known = makeEntitlement(code: "B", type: .full)
-        let unknown = makeEntitlement(code: "Z99", type: .full)
+        let known = Entitlement.arrange(categoryCode: "B", categoryType: .full)
+        let unknown = Entitlement.arrange(categoryCode: "Z99", categoryType: .full)
 
         let result = sut.map(entitlements: [known, unknown])
 
@@ -106,8 +192,8 @@ struct EntitlementMapperTests {
 
     @Test
     func map_categoryCodeMatchingIsCaseInsensitive() {
-        let lowercaseB = makeEntitlement(code: "b", type: .full)
-        let lowercaseAM = makeEntitlement(code: "am", type: .full)
+        let lowercaseB = Entitlement.arrange(categoryCode: "b", categoryType: .full)
+        let lowercaseAM = Entitlement.arrange(categoryCode: "am", categoryType: .full)
 
         let result = sut.map(entitlements: [lowercaseB, lowercaseAM])
 
@@ -119,7 +205,7 @@ struct EntitlementMapperTests {
 
     @Test(arguments: ["F", "f", "K", "k", "L", "l", "N", "n"])
     func map_forLowercaseCatalogCategories_matchesRegardlessOfInputCasing(inputCode: String) {
-        let entitlement = makeEntitlement(code: inputCode, type: .full)
+        let entitlement = Entitlement.arrange(categoryCode: inputCode, categoryType: .full)
 
         let result = sut.map(entitlements: [entitlement])
 
@@ -128,21 +214,4 @@ struct EntitlementMapperTests {
         ])
     }
 
-    // MARK: - Helpers
-
-    private func makeEntitlement(
-        code: String,
-        type: CategoryType,
-        fromDate: Date = Date(),
-        expiryDate: Date = Date()
-    ) -> Entitlement {
-        Entitlement(
-            categoryCode: code,
-            categoryLegalLiteral: "Category \(code)",
-            categoryType: type,
-            fromDate: fromDate,
-            expiryDate: expiryDate,
-            restrictions: []
-        )
-    }
 }

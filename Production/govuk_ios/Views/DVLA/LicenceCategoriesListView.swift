@@ -43,6 +43,17 @@ struct LicenceCategoriesListView: View {
                     )
                 }
 
+                if !viewModel.expired.isEmpty {
+                    EntitlementMajorSectionView(
+                        title: "Expired",
+                        groups: viewModel.expired,
+                        showsHighlight: viewModel.showsRowHighlight,
+                        onSelectRow: { entitlement in
+                            viewModel.onRowTap(entitlement)
+                        }
+                    )
+                }
+
                 // "Further information"
                 if !viewModel.links.isEmpty {
                     FurtherInformationSectionView(
@@ -94,6 +105,7 @@ extension Entitlement {
             categoryCode: categoryCode,
             categoryLegalLiteral: categoryLegalLiteral.isEmpty ? "Category \(categoryCode)" : categoryLegalLiteral,
             categoryType: categoryType,
+            categoryStatus: .valid,
             fromDate: fromDate,
             expiryDate: expiryDate,
             restrictions: restrictions

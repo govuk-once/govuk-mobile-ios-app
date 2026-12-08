@@ -128,6 +128,7 @@ Vehicles weighing over 3,500 kg (with a trailer up to 750 kg), with no more than
 8 passengers and driver
 """,
         categoryType: .full,
+        categoryStatus: .valid,
         fromDate: Date(),
         expiryDate: Date().addingTimeInterval(1800000),
         restrictions: [

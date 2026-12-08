@@ -7,32 +7,52 @@ struct EntitlementGroup: Identifiable, Equatable {
     let entitlements: [Entitlement]
 }
 
-/// Driving entitlements partitioned into full and provisional licence groups.
+/// Driving entitlements partitioned into full (valid), provisional (valid) and expired licence groups.
 struct CategorisedEntitlements: Equatable {
     let entitledToDrive: [EntitlementGroup]
     let provisionallyEntitledToDrive: [EntitlementGroup]
+    let expired: [EntitlementGroup]
 }
 
 /// A type that groups and orders raw driving entitlements into categorised collections.
 protocol EntitlementMapping {
-    /// Partitions and orders the given entitlements into full and provisional category groups.
+    /// Partitions and orders the given entitlements into full, provisional and expired category groups.
     func map(entitlements: [Entitlement]) -> CategorisedEntitlements
 }
 
 /// Maps flat driving entitlements into ordered category groups matching the predefined catalog specification.
 struct EntitlementMapper: EntitlementMapping {
     func map(entitlements: [Entitlement]) -> CategorisedEntitlements {
-        CategorisedEntitlements(
-            entitledToDrive: makeOrderedGroups(from: entitlements, type: .full),
-            provisionallyEntitledToDrive: makeOrderedGroups(from: entitlements, type: .provisional)
+        let validFullEntitlementGroups = makeOrderedGroups(
+            from: entitlements,
+            matching: {
+                $0.categoryType == .full && $0.categoryStatus == .valid
+            }
+        )
+        let validProvisionalEntitlementGroups = makeOrderedGroups(
+            from: entitlements,
+            matching: {
+                $0.categoryType == .provisional && $0.categoryStatus == .valid
+            }
+        )
+        let expiredEntitlementGroups = makeOrderedGroups(
+            from: entitlements,
+            matching: {
+                $0.categoryStatus == .expired
+            }
+        )
+        return CategorisedEntitlements(
+            entitledToDrive: validFullEntitlementGroups,
+            provisionallyEntitledToDrive: validProvisionalEntitlementGroups,
+            expired: expiredEntitlementGroups
         )
     }
 
     private func makeOrderedGroups(
         from entitlements: [Entitlement],
-        type: CategoryType
+        matching predicate: (Entitlement) -> Bool
     ) -> [EntitlementGroup] {
-        let filtered = entitlements.filter { $0.categoryType == type }
+        let filtered = entitlements.filter(predicate)
         let entitlementsByCode = Dictionary(
             grouping: filtered,
             by: { $0.categoryCode.uppercased() }

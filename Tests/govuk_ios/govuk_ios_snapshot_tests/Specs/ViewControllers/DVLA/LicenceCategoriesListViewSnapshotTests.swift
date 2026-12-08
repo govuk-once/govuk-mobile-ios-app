@@ -8,7 +8,7 @@ import GovKit
 @MainActor
 class LicenceCategoriesListViewSnapshotTests: SnapshotTestCase {
 
-    // MARK: - Full list (both sections + links)
+    // MARK: - Full list (3 sections + links)
 
     func test_fullList_light_rendersCorrectly() {
         let hostingViewController = HostingViewController(rootView: LicenceCategoriesView(viewModel: fullListViewModel))
@@ -98,6 +98,11 @@ class LicenceCategoriesListViewSnapshotTests: SnapshotTestCase {
             provisionallyEntitledToDrive: [
                 EntitlementGroup(group: .motorcycles, entitlements: [
                     .arrange(categoryCode: "A", categoryType: .provisional)
+                ])
+            ],
+            expired: [
+                EntitlementGroup(group: .largeVehicles, entitlements: [
+                    .arrange(categoryCode: "C", categoryStatus: .expired)
                 ])
             ],
             actions: CategoriesActions(

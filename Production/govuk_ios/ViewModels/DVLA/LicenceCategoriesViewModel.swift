@@ -17,6 +17,7 @@ struct CategoryLink: Identifiable, Hashable {
 final class LicenceCategoriesViewModel: ObservableObject {
     @Published private(set) var entitledToDrive: [EntitlementGroup] = []
     @Published private(set) var provisionallyEntitledToDrive: [EntitlementGroup] = []
+    @Published private(set) var expired: [EntitlementGroup] = []
     @Published private(set) var links: [CategoryLink] = []
     let title = String(localized: .DVLA.licenceCategoriesTitle)
 
@@ -31,6 +32,7 @@ final class LicenceCategoriesViewModel: ObservableObject {
     init(
         entitledToDrive: [EntitlementGroup] = [],
         provisionallyEntitledToDrive: [EntitlementGroup] = [],
+        expired: [EntitlementGroup] = [],
         showsRowHighlight: Bool = true,
         actions: CategoriesActions,
         links: [CategoryLink],
@@ -38,6 +40,7 @@ final class LicenceCategoriesViewModel: ObservableObject {
     ) {
         self.entitledToDrive = entitledToDrive
         self.provisionallyEntitledToDrive = provisionallyEntitledToDrive
+        self.expired = expired
         self.links = links
         self.showsRowHighlight = showsRowHighlight
         self.didSelectAction = actions.didSelectAction
@@ -59,6 +62,7 @@ final class LicenceCategoriesViewModel: ObservableObject {
         self.init(
             entitledToDrive: categorised.entitledToDrive,
             provisionallyEntitledToDrive: categorised.provisionallyEntitledToDrive,
+            expired: categorised.expired,
             showsRowHighlight: showsRowHighlight,
             actions: actions,
             links: links,
