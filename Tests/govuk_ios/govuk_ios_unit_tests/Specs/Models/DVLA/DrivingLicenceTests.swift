@@ -26,6 +26,7 @@ struct DrivingLicenceTests {
                         "categoryCode": "B",
                         "categoryLegalLiteral": "Motor vehicles up to 3,500kg",
                         "categoryType": "Full",
+                        "categoryStatus": "Valid",
                         "fromDate": "2015-06-01T00:00:00Z",
                         "expiryDate": "2060-01-01T00:00:00Z",
                         "restrictions": [
@@ -242,6 +243,7 @@ struct DrivingLicenceTests {
             "categoryCode": "B",
             "categoryLegalLiteral": "Motor vehicles",
             "categoryType": "Full",
+            "categoryStatus": "Valid",
             "fromDate": "2020-01-01T00:00:00Z",
             "expiryDate": "2030-01-01T00:00:00Z",
             "restrictions": [
