@@ -6,5 +6,5 @@ protocol DeeplinkRoute {
 
     @MainActor
     func action(parent: BaseCoordinator,
-                params: [String: String])
+                params: [String: String]) throws
 }

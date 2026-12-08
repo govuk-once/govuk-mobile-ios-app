@@ -6,11 +6,6 @@ struct VehicleCheckResultView: View {
     let viewModel: VehicleCheckResultViewModel
     private static let standardPadding: CGFloat = 16.0
 
-    private var registrationNumberAccessibilityLabel: Text {
-        Text(viewModel.regNumberAccessibilityLabelPrefix)
-        + Text(viewModel.registrationNumber.lowercased()).speechSpellsOutCharacters()
-    }
-
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
@@ -62,7 +57,7 @@ struct VehicleCheckResultView: View {
                     )
                     .padding(8)
                     .accessibilityLabel(
-                        registrationNumberAccessibilityLabel
+                        .vehicleRegistrationAccessibilityLabel(viewModel.registrationNumber)
                     )
                 GroupedList(
                     content: [viewModel.specificationSection],
