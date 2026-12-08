@@ -618,6 +618,17 @@
         }
       }
     },
+    "entitlementSectionTitleExpired" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expired"
+          }
+        }
+      }
+    },
     "entitlementSectionTitleYouCanDrive" : {
       "extractionState" : "manual",
       "localizations" : {

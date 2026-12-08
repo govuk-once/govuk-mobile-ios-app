@@ -42,10 +42,10 @@ struct LicenceCategoriesListView: View {
                         }
                     )
                 }
-
+                // "Expired"
                 if !viewModel.expired.isEmpty {
                     EntitlementMajorSectionView(
-                        title: "Expired",
+                        title: String(localized: .DVLA.entitlementSectionTitleExpired),
                         groups: viewModel.expired,
                         showsHighlight: viewModel.showsRowHighlight,
                         onSelectRow: { entitlement in
