@@ -12,20 +12,14 @@ class TopicsOnboardingViewModel: ObservableObject {
     private let topicsService: TopicsServiceInterface
     private let dismissAction: () -> Void
 
-    let title = String.topics.localized(
-        "topicOnboardingPageTitle"
-    )
+    let title = String(localized: .Topics.topicOnboardingPageTitle)
 
-    let subtitle = String.topics.localized(
-        "topicOnboardingPageSubtitle"
-    )
+    let subtitle = String(localized: .Topics.topicOnboardingPageSubtitle)
 
-    private let primaryButtonTitle = String.topics.localized(
-        "topicOnboardingPrimaryButtonTitle"
-    )
+    private let primaryButtonTitle = String(localized: .Topics.topicOnboardingPrimaryButtonTitle)
 
-    private let secondaryButtonTitle = String.topics.localized(
-        "topicOnboardingSecondaryButtonTitle"
+    private let secondaryButtonTitle = String(
+        localized: .Topics.topicOnboardingSecondaryButtonTitle
     )
 
     init(topics: [Topic],

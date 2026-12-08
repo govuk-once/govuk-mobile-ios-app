@@ -35,11 +35,11 @@ class ChatInfoOnboardingViewModel: InfoViewModelInterface {
     }
 
     var title: String {
-        String.chat.localized("onboardingInfoTitle")
+        String(localized: .Chat.onboardingInfoTitle)
     }
 
     var subtitle: String {
-        String.chat.localized("onboardingInfoDescription")
+        String(localized: .Chat.onboardingInfoDescription)
     }
 
     var primaryButtonTitle: String {

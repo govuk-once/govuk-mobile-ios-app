@@ -39,7 +39,6 @@ class ViewControllerBuilder: ErrorViewControllerBuilding {
     }
 
     struct HomeActions {
-        let feedbackAction: () -> Void
         let notificationsAction: () -> Void
         let recentActivityAction: () -> Void
         let localAuthorityAction: () -> Void
@@ -63,7 +62,6 @@ class ViewControllerBuilder: ErrorViewControllerBuilding {
             chatService: dependencies.chatService,
             localAuthorityAction: actions.localAuthorityAction,
             editLocalAuthorityAction: actions.editLocalAuthorityAction,
-            feedbackAction: actions.feedbackAction,
             notificationsAction: actions.notificationsAction,
             recentActivityAction: actions.recentActivityAction,
             openURLAction: actions.openURLAction,

@@ -7,9 +7,9 @@ class AppRecommendUpdateContainerViewModel: ObservableObject {
     private let urlOpener: URLOpener
     private let dismissAction: () -> Void
 
-    let title = String.appAvailability.localized("recommendUpdateTitle")
-    let subheading = String.appAvailability.localized("recommendUpdateSubheading")
-    let updateButtonTitle = String.appAvailability.localized("updateButtonTitle")
+    let title = String(localized: .AppAvailability.recommendUpdateTitle)
+    let subheading = String(localized: .AppAvailability.recommendUpdateSubheading)
+    let updateButtonTitle = String(localized: .AppAvailability.updateButtonTitle)
     let skipButtonTitle = String.common.localized("skip")
 
     var updateButtonViewModel: GOVUKButton.ButtonViewModel {

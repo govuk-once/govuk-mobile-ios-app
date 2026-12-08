@@ -24,7 +24,7 @@ final class WelcomeOnboardingViewModel: InfoViewModelInterface,
     var trackingTitle: String { "" }
 
     var title: String {
-        String.onboarding.localized("welcomeTitle")
+        String(localized: .Onboarding.welcomeTitle)
     }
 
     var markdownText: String {
@@ -37,7 +37,7 @@ final class WelcomeOnboardingViewModel: InfoViewModelInterface,
     }
 
     var primaryButtonTitle: String {
-        String.signOut.localized("signInRetryButtonTitle")
+        String(localized: .SignOut.signInRetryButtonTitle)
     }
 
     var primaryButtonViewModel: GOVUKButton.ButtonViewModel {
@@ -62,7 +62,7 @@ final class WelcomeOnboardingViewModel: InfoViewModelInterface,
     var bottomContentText: String? {
         guard let versionNumber = Bundle.main.versionNumber
         else { return "" }
-        return "\(String.onboarding.localized("appVersionText")) \(versionNumber)"
+        return "\(String(localized: .Onboarding.appVersionText)) \(versionNumber)"
     }
 
     var animationDelay: TimeInterval {
@@ -70,6 +70,6 @@ final class WelcomeOnboardingViewModel: InfoViewModelInterface,
     }
 
     var accessibilityLabel: String {
-        String.onboarding.localized("loadingIndicatorAccessibilityTitle")
+        String(localized: .Onboarding.loadingIndicatorAccessibilityTitle)
     }
 }

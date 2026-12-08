@@ -177,7 +177,7 @@ struct AmbiguousAddressSelectionViewModelTests {
         sut.confirmButtonModel.action()
         #expect(mockAnalyticsService._trackedEvents.count == 1)
         #expect(mockAnalyticsService._trackedEvents.first?.params?["text"] as? String ==
-                String.localAuthority.localized("addressSelectionPrimaryButtonTitle"))
+                String(localized: .LocalAuthority.addressSelectionPrimaryButtonTitle))
 
     }
 }

@@ -19,7 +19,7 @@ class NotificationConsentAlertViewController: BaseViewController {
         localView.adjustsFontForContentSizeCategory = true
         localView.font = UIFont.govUK.largeTitleBold
         localView.textColor = UIColor.govUK.text.primary
-        localView.text = String.notifications.localized("consentAlertTitle")
+        localView.text = String(localized: .Notifications.consentAlertTitle)
         localView.numberOfLines = 0
         localView.lineBreakMode = .byWordWrapping
         localView.translatesAutoresizingMaskIntoConstraints = false
@@ -32,7 +32,7 @@ class NotificationConsentAlertViewController: BaseViewController {
         localView.adjustsFontForContentSizeCategory = true
         localView.font = UIFont.govUK.body
         localView.textColor = UIColor.govUK.text.primary
-        localView.text = String.notifications.localized("consentAlertBody")
+        localView.text = String(localized: .Notifications.consentAlertBody)
         localView.numberOfLines = 0
         localView.lineBreakMode = .byWordWrapping
         localView.translatesAutoresizingMaskIntoConstraints = false
@@ -47,7 +47,7 @@ class NotificationConsentAlertViewController: BaseViewController {
         localView.contentHorizontalAlignment = .leading
         localView.accessibilityHint = String.common.localized("openWebLinkHint")
         localView.viewModel = .init(
-            localisedTitle: String.notifications.localized("consentAlertPrivacyButtonTitle"),
+            localisedTitle: String(localized: .Notifications.consentAlertPrivacyButtonTitle),
             action: { [weak self] in
                 self?.viewPrivacyAction?()
             }
@@ -75,7 +75,7 @@ class NotificationConsentAlertViewController: BaseViewController {
     private lazy var settingsButton: UIButton = {
         let localView = UIButton.govUK.groupedSecondary
         localView.viewModel = .init(
-            localisedTitle: String.notifications.localized("consentAlertSecondaryButtonTitle"),
+            localisedTitle: String(localized: .Notifications.consentAlertSecondaryButtonTitle),
             action: { [weak self] in
                 self?.openSettingsAction?()
             }
@@ -86,7 +86,7 @@ class NotificationConsentAlertViewController: BaseViewController {
     private lazy var actionButton: UIButton = {
         let localView = UIButton.govUK.primary
         localView.viewModel = .init(
-            localisedTitle: String.notifications.localized("consentAlertPrimaryButtonTitle"),
+            localisedTitle: String(localized: .Notifications.consentAlertPrimaryButtonTitle),
             action: { [weak self] in
                 self?.grantConsentAction?()
             }

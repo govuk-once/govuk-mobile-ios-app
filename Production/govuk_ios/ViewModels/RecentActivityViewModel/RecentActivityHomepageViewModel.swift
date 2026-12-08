@@ -25,14 +25,10 @@ class RecentActivityHomepageWidgetViewModel: NSObject,
         self.setupFetchResultsController()
     }
 
-    let title: String = String.recentActivity.localized(
-        "recentActivityNavigationTitle"
-    )
-    let emptyActivityStateTitle: String = String.recentActivity.localized(
-        "emptyActivityStateTitle"
-    )
-    let seeAllButtonTitle: String = String.recentActivity.localized(
-        "recentActivitySeeAllButtonTitle"
+    let title: String = String(localized: .RecentActivity.recentActivityNavigationTitle)
+    let emptyActivityStateTitle: String = String(localized: .RecentActivity.emptyActivityStateTitle)
+    let seeAllButtonTitle: String = String(
+        localized: .RecentActivity.recentActivitySeeAllButtonTitle
     )
 
     private func setupFetchResultsController() {
@@ -78,9 +74,7 @@ class RecentActivityHomepageWidgetViewModel: NSObject,
         }
 
     private func lastVisitedString(activity: ActivityItem) -> String {
-        let copy = String.recentActivity.localized(
-            "recentActivityFormattedDateStringComponent"
-        )
+        let copy = String(localized: .RecentActivity.recentActivityFormattedDateStringComponent)
         let formattedDateString = lastVisitedFormatter.string(from: activity.date)
         return "\(copy) \(formattedDateString)"
     }

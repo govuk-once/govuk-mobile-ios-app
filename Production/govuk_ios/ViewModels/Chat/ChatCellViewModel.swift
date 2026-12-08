@@ -86,7 +86,7 @@ class ChatCellViewModel: ObservableObject {
     }
 
     var accessibilityPrompt: String {
-        type == .question ? String.chat.localized("accessibilityPrompt") : ""
+        type == .question ? String(localized: .Chat.accessibilityPrompt) : ""
     }
 
     var isCopyable: Bool {
@@ -98,7 +98,7 @@ class ChatCellViewModel: ObservableObject {
     func copyToClipboard() {
         var textToCopy = MarkdownContent(message).renderPlainText()
         if !sources.isEmpty {
-            textToCopy.append("\n\n" + String.chat.localized("mistakesTitle"))
+            textToCopy.append("\n\n" + String(localized: .Chat.mistakesTitle))
             sources.forEach { source in
                 textToCopy.append("\n\n" + source.url)
             }
@@ -194,13 +194,13 @@ extension ChatCellViewModel {
 // MARK: - Convenience
 extension ChatCellViewModel {
     static var loadingQuestion: ChatCellViewModel = .init(
-        message: String.chat.localized("loadingQuestionMessage"),
+        message: String(localized: .Chat.loadingQuestionMessage),
         id: UUID().uuidString,
         type: .sending
     )
 
     static var gettingAnswer: ChatCellViewModel = .init(
-        message: String.chat.localized("gettingAnswerMessage"),
+        message: String(localized: .Chat.gettingAnswerMessage),
         id: UUID().uuidString,
         type: .pendingAnswer
     )

@@ -119,7 +119,9 @@ struct VehicleDetailView: View {
                     )
                     .padding(8)
                     .accessibilityLabel(
-                        registrationNumberAccessibilityLabel(viewVehicleDetails: viewVehicleDetails)
+                        .vehicleRegistrationAccessibilityLabel(
+                            viewVehicleDetails.registrationNumber
+                        )
                     )
                 GroupedList(
                     content: [viewVehicleDetails.specificationSection],
@@ -143,7 +145,7 @@ struct VehicleDetailView: View {
                 } label: {
                     Image(systemName: "ellipsis")
                 }
-                .accessibilityLabel(String.dvla.localized("moreOptionsButtonAccessibilityLabel"))
+                .accessibilityLabel(String(localized: .DVLA.moreOptionsButtonAccessibilityLabel))
             }
         }
     }
@@ -171,13 +173,6 @@ struct VehicleDetailView: View {
             Text(.DVLA.unknown)
                 .padding(Self.standardPadding)
         }
-    }
-
-    private func registrationNumberAccessibilityLabel(
-        viewVehicleDetails: ViewVehicleDetails
-    ) -> Text {
-        Text(viewVehicleDetails.regNumberAccessibilityLabelPrefix)
-        + Text(viewVehicleDetails.registrationNumber.lowercased()).speechSpellsOutCharacters()
     }
 
     private func makeErrorView(for errorViewModel: InlineActionErrorViewModel) -> some View {
