@@ -60,7 +60,6 @@ struct BenefitsContainerViewModelTests {
         #expect(card?.amount == "£1,000.50")
         #expect(card?.nextPaymentText == "14 November 2026 (4 days ago)")
         #expect(card?.category == .yourBenefits)
-        #expect(card?.isAmountHidden == true)
         #expect(sut.benefits.last?.frequency == "")
     }
 

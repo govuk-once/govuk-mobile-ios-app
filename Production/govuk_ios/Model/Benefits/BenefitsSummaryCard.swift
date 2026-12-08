@@ -8,5 +8,4 @@ struct BenefitsSummaryCard: Identifiable {
     let amount: String
     let nextPaymentText: String
     let category: BenefitsTab
-    var isAmountHidden: Bool = true
 }
