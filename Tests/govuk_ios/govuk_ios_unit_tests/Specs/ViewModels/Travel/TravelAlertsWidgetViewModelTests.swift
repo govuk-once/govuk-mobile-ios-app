@@ -328,7 +328,7 @@ struct TravelAlertsWidgetViewModelTests {
     }
 
     @Test
-    func countryListViewModel_hasErrorCallback() {
+    func countryListViewModel_hasErrorCallback() throws {
         let sut = TravelAlertsWidgetViewModel(
             travelService: MockTravelService(),
             analyticsService: MockAnalyticsService(),
@@ -340,7 +340,8 @@ struct TravelAlertsWidgetViewModelTests {
             openURLAction: { _ in /*Empty For Tests*/ }
         )
 
-        let viewModel = sut.countryListViewModel
+        sut.onFollowCountryTap(text: "Follow countries for updates")
+        let viewModel = try #require(sut.countryListViewModel)
 
         // Calling errorCallback should set isShowingError
         viewModel.errorCallback?()
@@ -437,7 +438,8 @@ struct TravelAlertsWidgetViewModelTests {
         )
 
         // Simulate successful subscription via countryListViewModel's dismiss action
-        sut.countryListViewModel.dismiss(true)
+        sut.onFollowCountryTap(text: "Follow countries for updates")
+        try #require(sut.countryListViewModel).dismiss(true)
 
         try await waitForViewState(of: sut) { state in
             if case .loaded = state { return true }
@@ -448,7 +450,7 @@ struct TravelAlertsWidgetViewModelTests {
     }
 
     @Test
-    func countryListViewModel_openFooterLinkAction_callsOpenURLActionWithFeedbackURL() {
+    func countryListViewModel_openFooterLinkAction_callsOpenURLActionWithFeedbackURL() throws {
         var openedURL: URL? = nil
         let feedbackURL = URL(string: "https://example.com/feedback")!
         let sut = TravelAlertsWidgetViewModel(
@@ -463,7 +465,8 @@ struct TravelAlertsWidgetViewModelTests {
             openURLAction: { url in openedURL = url }
         )
 
-        let countryListVM = sut.countryListViewModel
+        sut.onFollowCountryTap(text: "Follow countries for updates")
+        let countryListVM = try #require(sut.countryListViewModel)
         countryListVM.openFooterLink(text: "Follow countries for updates")
 
         #expect(openedURL == feedbackURL)
@@ -592,7 +595,7 @@ struct TravelAlertsWidgetViewModelTests {
     }
 
     @Test
-    func countryListViewModel_openFooterLink_tracksStaticHelpAndFeedbackURL() {
+    func countryListViewModel_openFooterLink_tracksStaticHelpAndFeedbackURL() throws {
         let mockAnalyticsService = MockAnalyticsService()
         let feedbackURL = URL(string: "https://example.com/feedback?app_version=1.0")!
         let sut = TravelAlertsWidgetViewModel(
@@ -606,9 +609,11 @@ struct TravelAlertsWidgetViewModelTests {
             openURLAction: { _ in /*Empty For Tests*/ }
         )
 
-        sut.countryListViewModel.openFooterLink(text: "Tell us the country you're looking for")
+        sut.onFollowCountryTap(text: "Follow countries for updates")
+        try #require(sut.countryListViewModel)
+            .openFooterLink(text: "Tell us the country you're looking for")
 
-        let event = mockAnalyticsService._trackedEvents.first(where: { $0.name == "Navigation" })
+        let event = mockAnalyticsService._trackedEvents.last(where: { $0.name == "Navigation" })
         #expect(event?.params?["url"] as? String == "https://www.gov.uk/contact/govuk-app")
     }
 
@@ -631,7 +636,8 @@ struct TravelAlertsWidgetViewModelTests {
             openURLAction: { _ in /*Empty For Tests*/ }
         )
 
-        let countryListVM = sut.countryListViewModel
+        sut.onFollowCountryTap(text: "Follow countries for updates")
+        let countryListVM = try #require(sut.countryListViewModel)
         let france = Country(name: "France", slug: "france", rawLastUpdate: "2024-08-05", synonyms: [])
         countryListVM.onGetNotificationAlertTap(
             france,
@@ -652,7 +658,7 @@ struct TravelAlertsWidgetViewModelTests {
     }
 
     @Test
-    func countryListViewModel_dismiss_callsDismissActionWithForceRefresh() {
+    func countryListViewModel_dismiss_callsDismissActionWithForceRefresh() throws {
         var dismissCalled = false
         let sut = TravelAlertsWidgetViewModel(
             travelService: MockTravelService(),
@@ -665,10 +671,37 @@ struct TravelAlertsWidgetViewModelTests {
             openURLAction: { _ in /*Empty For Tests*/ }
         )
 
-        let countryListVM = sut.countryListViewModel
+        sut.onFollowCountryTap(text: "Follow countries for updates")
+        let countryListVM = try #require(sut.countryListViewModel)
         countryListVM.dismiss(true)
 
         #expect(dismissCalled == true)
+    }
+
+    // MARK: - A new country list view model for each opening
+
+    @Test
+    func countryListViewModel_isNilUntilListOpened() {
+        let sut = makeSut(analyticsService: MockAnalyticsService())
+
+        #expect(sut.countryListViewModel == nil)
+        sut.onFollowCountryTap(text: "Follow countries for updates")
+        #expect(sut.countryListViewModel != nil)
+    }
+
+    @Test
+    func onFollowCountryTap_eachOpening_getsNewCountryListViewModel() throws {
+        let sut = makeSut(analyticsService: MockAnalyticsService())
+
+        sut.onFollowCountryTap(text: "Follow countries for updates")
+        let first = try #require(sut.countryListViewModel)
+        first.searchText = "Narnia"
+        sut.countryListSheetDidDismiss()
+        sut.onFollowCountryTap(text: "Follow countries for updates")
+        let second = try #require(sut.countryListViewModel)
+
+        #expect(first !== second)
+        #expect(second.searchText == "")
     }
 
     private func waitForViewState(
@@ -728,7 +761,7 @@ struct TravelAlertsWidgetViewModelTests {
     }
 
     @Test
-    func countryListSheetDidDismiss_whenSwipedAway_tracksCloseAndHidesSheet() {
+    func countryListSheetDidDismiss_whenSwipedAway_tracksCloseAndHidesSheet() throws {
         let mockAnalyticsService = MockAnalyticsService()
         var dismissActionCalled = false
         let sut = makeSut(
@@ -736,7 +769,7 @@ struct TravelAlertsWidgetViewModelTests {
             dismissAction: { dismissActionCalled = true }
         )
         sut.onFollowCountryTap(text: "Follow a country")
-        sut.countryListViewModel.sheetDidAppear()
+        try #require(sut.countryListViewModel).sheetDidAppear()
 
         sut.countryListSheetDidDismiss()
 
@@ -745,30 +778,33 @@ struct TravelAlertsWidgetViewModelTests {
         #expect(events.first?.params?["type"] as? String == "Button")
         #expect(events.first?.params?["section"] as? String == "Travel Abroad Notifications")
         #expect(sut.isShowingList == false)
+        #expect(sut.countryListViewModel == nil)
         #expect(dismissActionCalled)
     }
 
     @Test
-    func countryListSheetDidDismiss_afterCloseButton_tracksCloseOnce() {
+    func countryListSheetDidDismiss_afterCloseButton_tracksCloseOnce() throws {
         let mockAnalyticsService = MockAnalyticsService()
         let sut = makeSut(analyticsService: mockAnalyticsService)
         sut.onFollowCountryTap(text: "Follow a country")
-        sut.countryListViewModel.sheetDidAppear()
+        let countryListViewModel = try #require(sut.countryListViewModel)
+        countryListViewModel.sheetDidAppear()
 
-        sut.countryListViewModel.closeButtonTapped()
+        countryListViewModel.closeButtonTapped()
         sut.countryListSheetDidDismiss()
 
         #expect(closeEvents(mockAnalyticsService).count == 1)
     }
 
     @Test
-    func countryListSheetDidDismiss_afterFollow_doesNotTrackClose() {
+    func countryListSheetDidDismiss_afterFollow_doesNotTrackClose() throws {
         let mockAnalyticsService = MockAnalyticsService()
         let sut = makeSut(analyticsService: mockAnalyticsService)
         sut.onFollowCountryTap(text: "Follow a country")
-        sut.countryListViewModel.sheetDidAppear()
+        let countryListViewModel = try #require(sut.countryListViewModel)
+        countryListViewModel.sheetDidAppear()
 
-        sut.countryListViewModel.dismiss(true)
+        countryListViewModel.dismiss(true)
         sut.countryListSheetDidDismiss()
 
         #expect(closeEvents(mockAnalyticsService).isEmpty)

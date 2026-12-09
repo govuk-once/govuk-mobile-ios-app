@@ -17,6 +17,10 @@ final class TravelAlertsWidgetViewModel: ObservableObject {
 
     // Drives .sheet(isPresented:) in the widget view
     @Published var isShowingList = false
+    /// A new view model for each opening of "Follow a country", so nothing (search
+    /// text, a pending no-results search) carries over from the last visit.
+    /// Kept until the sheet's onDismiss so a swipe down can still be tracked.
+    @Published private(set) var countryListViewModel: CountryListViewModel?
     @Published private(set) var viewState: ViewState = .loading
     @Published var isShowingError = false
     @Published private(set) var errorViewModel: AppErrorViewModel?
@@ -50,8 +54,8 @@ final class TravelAlertsWidgetViewModel: ObservableObject {
         self.editAction = editAction
     }
 
-    lazy var countryListViewModel: CountryListViewModel = {
-        return CountryListViewModel(
+    private func makeCountryListViewModel() -> CountryListViewModel {
+        CountryListViewModel(
             travelService: travelService,
             analyticsService: analyticsService,
             notificationService: notificationService,
@@ -74,7 +78,7 @@ final class TravelAlertsWidgetViewModel: ObservableObject {
                 self?.isShowingError = true
             }
         )
-    }()
+    }
 
     @MainActor
     func viewDidAppear() async {
@@ -169,6 +173,7 @@ final class TravelAlertsWidgetViewModel: ObservableObject {
             params: ["section": TravelAlertWidgetAnalyticsKeys.section]
         )
         analyticsService.track(event: event)
+        countryListViewModel = makeCountryListViewModel()
         isShowingList = true
     }
 
@@ -188,7 +193,8 @@ final class TravelAlertsWidgetViewModel: ObservableObject {
     }
 
     func countryListSheetDidDismiss() {
-        countryListViewModel.sheetDidDismiss()
+        countryListViewModel?.sheetDidDismiss()
+        countryListViewModel = nil
         didDismissList()
     }
 

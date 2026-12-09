@@ -32,7 +32,7 @@ struct EditCountriesViewModelTests {
     }
 
     @Test
-    func countryListViewModel_openFooterLink_tracksStaticHelpAndFeedbackURL() {
+    func countryListViewModel_openFooterLink_tracksStaticHelpAndFeedbackURL() throws {
         let mockAnalyticsService = MockAnalyticsService()
         var footerActionCalled = false
         let sut = EditCountriesViewModel(
@@ -44,9 +44,11 @@ struct EditCountriesViewModelTests {
             navigateBackAction: { /* No-op */ }
         )
 
-        sut.countryListViewModel.openFooterLink(text: "Tell us the country you're looking for")
+        sut.openCountryList()
+        try #require(sut.countryListViewModel)
+            .openFooterLink(text: "Tell us the country you're looking for")
 
-        let event = mockAnalyticsService._trackedEvents.first(where: { $0.name == "Navigation" })
+        let event = mockAnalyticsService._trackedEvents.last(where: { $0.name == "Navigation" })
         #expect(event?.params?["url"] as? String == "https://www.gov.uk/contact/govuk-app")
         #expect(footerActionCalled)
     }
@@ -397,7 +399,7 @@ struct EditCountriesViewModelTests {
         sut.openCountryList()
         #expect(sut.isShowingList == true)
 
-        // The lazy countryListViewModel's dismissAction should call didDismissList
+        // The countryListViewModel's dismissAction should call didDismissList
         sut.didDismissList(forceRefresh: true)
         #expect(sut.isShowingList == false)
     }
@@ -899,7 +901,7 @@ struct EditCountriesViewModelTests {
     }
 
     @Test
-    func countryListViewModel_passesErrorCallback() {
+    func countryListViewModel_passesErrorCallback() throws {
         let mockTravelService = MockTravelService()
         let sut = EditCountriesViewModel(
             travelService: mockTravelService,
@@ -910,7 +912,8 @@ struct EditCountriesViewModelTests {
             navigateBackAction: {  /*Empty For Tests*/ }
         )
 
-        let countryListVM = sut.countryListViewModel
+        sut.openCountryList()
+        let countryListVM = try #require(sut.countryListViewModel)
 
         // Calling errorCallback should set isShowingFollowError
         countryListVM.errorCallback?()
@@ -1100,7 +1103,7 @@ struct EditCountriesViewModelTests {
     }
 
     @Test
-    func countryListSheetDidDismiss_whenSwipedAway_tracksCloseAndHidesSheet() {
+    func countryListSheetDidDismiss_whenSwipedAway_tracksCloseAndHidesSheet() throws {
         let mockAnalyticsService = MockAnalyticsService()
         let sut = EditCountriesViewModel(
             travelService: MockTravelService(),
@@ -1111,7 +1114,7 @@ struct EditCountriesViewModelTests {
             navigateBackAction: {  /*Empty For Tests*/ }
         )
         sut.openCountryList()
-        sut.countryListViewModel.sheetDidAppear()
+        try #require(sut.countryListViewModel).sheetDidAppear()
 
         sut.countryListSheetDidDismiss()
 
@@ -1120,10 +1123,11 @@ struct EditCountriesViewModelTests {
         }
         #expect(closeEvents.count == 1)
         #expect(sut.isShowingList == false)
+        #expect(sut.countryListViewModel == nil)
     }
 
     @Test
-    func countryListSheetDidDismiss_afterFollow_doesNotTrackClose() async {
+    func countryListSheetDidDismiss_afterFollow_doesNotTrackClose() async throws {
         let mockAnalyticsService = MockAnalyticsService()
         let sut = EditCountriesViewModel(
             travelService: MockTravelService(),
@@ -1134,15 +1138,39 @@ struct EditCountriesViewModelTests {
             navigateBackAction: {  /*Empty For Tests*/ }
         )
         sut.openCountryList()
-        sut.countryListViewModel.sheetDidAppear()
+        let countryListViewModel = try #require(sut.countryListViewModel)
+        countryListViewModel.sheetDidAppear()
 
-        sut.countryListViewModel.dismiss(true)
+        countryListViewModel.dismiss(true)
         sut.countryListSheetDidDismiss()
 
         let closeEvents = mockAnalyticsService._trackedEvents.filter {
             $0.params?["text"] as? String == "Close"
         }
         #expect(closeEvents.isEmpty)
+    }
+
+    @Test
+    func openCountryList_eachOpening_getsNewCountryListViewModel() async throws {
+        let sut = EditCountriesViewModel(
+            travelService: MockTravelService(),
+            analyticsService: MockAnalyticsService(),
+            notificationService: MockNotificationService(),
+            urlOpener: MockURLOpener(),
+            openCountryListFooterAction: {  /*Empty For Tests*/ },
+            navigateBackAction: {  /*Empty For Tests*/ }
+        )
+        #expect(sut.countryListViewModel == nil)
+
+        sut.openCountryList()
+        let first = try #require(sut.countryListViewModel)
+        first.searchText = "Narnia"
+        sut.countryListSheetDidDismiss()
+        sut.openCountryList()
+        let second = try #require(sut.countryListViewModel)
+
+        #expect(first !== second)
+        #expect(second.searchText == "")
     }
 
     @Test
