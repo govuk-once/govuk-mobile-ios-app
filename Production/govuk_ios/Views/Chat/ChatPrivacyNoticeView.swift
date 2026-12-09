@@ -13,7 +13,6 @@ struct ChatPrivacyNoticeView: View {
             .tint(Color(UIColor.govUK.text.link))
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal)
             .accessibilityHint(String.common.localized("openWebLinkHint"))
             .environment(\.openURL, OpenURLAction { _ in
                 openPrivacyNotice()

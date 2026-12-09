@@ -106,7 +106,7 @@ struct ChatCellView: View {
             .foregroundStyle(Color(UIColor.govUK.text.primary))
             .accessibilityLabel(.Chat.introMessageAccessibility)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding()
+            .padding(.vertical)
     }
 
     private var answerView: some View {
