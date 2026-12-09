@@ -81,10 +81,8 @@ final class BenefitsContainerViewModel: ObservableObject {
         guard let dueDate = Self.isoDateFormatter.date(from: dueDateString) else {
             return translatedDueDate
         }
-
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? .current
-
         let startOfToday = calendar.startOfDay(for: currentTimeAndDate())
         let startOfDue = calendar.startOfDay(for: dueDate)
         let days = calendar.dateComponents([.day], from: startOfToday, to: startOfDue).day ?? 0

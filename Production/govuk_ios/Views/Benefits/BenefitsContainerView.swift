@@ -8,8 +8,7 @@ struct BenefitsContainerView<OtherBenefits: View>: View {
 
     init(
         viewModel: BenefitsContainerViewModel,
-        @ViewBuilder otherContent: @escaping () -> OtherBenefits
-    ) {
+        @ViewBuilder otherContent: @escaping () -> OtherBenefits) {
         _viewModel = StateObject(wrappedValue: viewModel)
         self.otherContent = otherContent
     }
@@ -53,9 +52,7 @@ struct BenefitsContainerView<OtherBenefits: View>: View {
                         }
                     )
                 }
-
-                UniversalCreditSignInCardView {
-                }
+                UniversalCreditSignInCardView { }
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
@@ -65,7 +62,9 @@ struct BenefitsContainerView<OtherBenefits: View>: View {
         }
     }
 
-    private func handleAction(_ action: BenefitCardAction, for benefit: BenefitsSummaryCard) {
+    private func handleAction(
+        _ action: BenefitCardAction,
+        for benefit: BenefitsSummaryCard) {
         switch action {
         case .paymentInformationNotAvailable:
             break
@@ -89,14 +88,11 @@ private struct UniversalCreditSignInCardView: View {
                         .foregroundColor(Color(UIColor.govUK.text.link))
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
-
                     Spacer()
-
                     Image(systemName: "arrow.up.right")
                         .font(Font.govUK.bodySemibold)
                         .foregroundColor(Color(UIColor.govUK.text.link))
                 }
-
                 Text("We can't show this payment information in the app yet.")
                     .font(Font.govUK.subheadline)
                     .foregroundColor(Color(UIColor.govUK.text.secondary))
