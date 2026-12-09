@@ -19,7 +19,7 @@ protocol ChatServiceInterface {
     // MARK: - Configuration
     var currentConversationId: String? { get }
     var isEnabled: Bool { get }
-    var privacyPolicy: URL { get }
+    var privacyNotice: URL { get }
     var termsAndConditions: URL { get }
     var about: URL { get }
     var feedback: URL { get }
@@ -155,8 +155,8 @@ extension ChatService {
         configService.isFeatureEnabled(key: .chat)
     }
 
-    var privacyPolicy: URL {
-        configService.chatUrls?.privacyNotice ?? Constants.API.defaultChatPrivacyPolicyUrl
+    var privacyNotice: URL {
+        configService.chatUrls?.privacyNotice ?? Constants.API.defaultChatPrivacyNoticeUrl
     }
 
     var termsAndConditions: URL {

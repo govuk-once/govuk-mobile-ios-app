@@ -378,7 +378,7 @@ final class ChatServiceTests {
         
         #expect(sut.about == mockConfigService.chatUrls?.about)
         #expect(sut.termsAndConditions == mockConfigService.chatUrls?.termsAndConditions)
-        #expect(sut.privacyPolicy == mockConfigService.chatUrls?.privacyNotice)
+        #expect(sut.privacyNotice == mockConfigService.chatUrls?.privacyNotice)
         #expect(sut.feedback == mockConfigService.chatUrls?.feedback)
     }
 }

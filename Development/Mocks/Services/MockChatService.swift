@@ -80,9 +80,9 @@ final class MockChatService: ChatServiceInterface {
         _stubbedConversationId
     }
 
-    var _stubbedPrivacyPolicy: URL = URL(string: "https://example.com/privacy")!
-    var privacyPolicy: URL {
-        _stubbedPrivacyPolicy
+    var _stubbedPrivacyNotice: URL = URL(string: "https://example.com/privacy")!
+    var privacyNotice: URL {
+        _stubbedPrivacyNotice
     }
 
     var _stubbedTermsAndConditions: URL = URL(string: "https://example.com/termsAndConditions")!
