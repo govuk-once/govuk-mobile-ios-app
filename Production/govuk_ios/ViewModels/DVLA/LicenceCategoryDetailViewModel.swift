@@ -20,6 +20,10 @@ class LicenceCategoryDetailViewModel: ObservableObject {
         displayMetadata.group.title
     }
 
+    var isCategoryExpired: Bool {
+        entitlement.categoryStatus == .expired
+    }
+
     var categoryIcon: ImageResource? {
         displayMetadata.image
     }
@@ -37,9 +41,13 @@ class LicenceCategoryDetailViewModel: ObservableObject {
     }
 
     var categoryDescriptionTitle: String {
-        entitlement.categoryType == .provisional
-        ? String(localized: .DVLA.provisionalCategoryDescriptionTitle)
-        : String(localized: .DVLA.fullCategoryDescriptionTitle)
+        if isCategoryExpired {
+            return String(localized: .DVLA.expiredCategoryDescriptionTitle)
+        } else if entitlement.categoryType == .provisional {
+            return String(localized: .DVLA.provisionalCategoryDescriptionTitle)
+        } else {
+            return String(localized: .DVLA.fullCategoryDescriptionTitle)
+        }
     }
 
     var categoryDescription: String {

@@ -188,6 +188,16 @@ struct EntitlementMapperTests {
         ])
     }
 
+    @Test
+    func map_withExpiredFullAndProvisionalOfSameCategoryCode_includesBothInExpiredGroup() {
+        let firstB = Entitlement.arrange(categoryCode: "B", categoryType: .full, categoryStatus: .expired)
+        let secondB = Entitlement.arrange(categoryCode: "B", categoryType: .provisional, categoryStatus: .expired)
+        let result = sut.map(entitlements: [firstB, secondB])
+        #expect(result.expired == [
+            EntitlementGroup(group: .cars, entitlements: [firstB, secondB])
+        ])
+    }
+
     // MARK: - Case Insensitivity
 
     @Test

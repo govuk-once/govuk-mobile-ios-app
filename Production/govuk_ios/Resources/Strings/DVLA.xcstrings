@@ -662,6 +662,17 @@
         }
       }
     },
+    "expiredCategoryDescriptionTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About this category"
+          }
+        }
+      }
+    },
     "expiredOn" : {
       "extractionState" : "manual",
       "localizations" : {

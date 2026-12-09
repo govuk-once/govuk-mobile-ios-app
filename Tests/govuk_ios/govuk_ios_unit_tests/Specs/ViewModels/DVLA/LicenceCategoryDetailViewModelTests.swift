@@ -47,15 +47,38 @@ struct LicenceCategoryDetailViewModelTests {
         #expect(firstRestrictionRow.description == "mock restriction 1")
     }
 
+
+    @Test
+    func categoryDescriptionTitle_whenCategoryTypeIsFull_returnsExpectedValue() {
+        let mockEntitlement = Entitlement.arrange(categoryType: .full, categoryStatus: .valid)
+        let sut = LicenceCategoryDetailViewModel(
+            entitlement: mockEntitlement,
+            analyticsService: MockAnalyticsService(),
+            dismissAction: {}
+        )
+        #expect(sut.categoryDescriptionTitle == String(localized: .DVLA.fullCategoryDescriptionTitle))
+    }
+
     @Test
     func categoryDescriptionTitle_whenCategoryTypeIsProvisional_returnsExpectedValue() {
-        let mockEntitlement = Entitlement.arrange(categoryType: .provisional)
+        let mockEntitlement = Entitlement.arrange(categoryType: .provisional, categoryStatus: .valid)
         let sut = LicenceCategoryDetailViewModel(
             entitlement: mockEntitlement,
             analyticsService: MockAnalyticsService(),
             dismissAction: {}
         )
         #expect(sut.categoryDescriptionTitle == String(localized: .DVLA.provisionalCategoryDescriptionTitle))
+    }
+
+    @Test
+    func categoryDescriptionTitle_whenCategoryStatusIsExpired_returnsExpectedValue() {
+        let mockEntitlement = Entitlement.arrange(categoryType: .full, categoryStatus: .expired)
+        let sut = LicenceCategoryDetailViewModel(
+            entitlement: mockEntitlement,
+            analyticsService: MockAnalyticsService(),
+            dismissAction: {}
+        )
+        #expect(sut.categoryDescriptionTitle == String(localized: .DVLA.expiredCategoryDescriptionTitle))
     }
 
     @Test

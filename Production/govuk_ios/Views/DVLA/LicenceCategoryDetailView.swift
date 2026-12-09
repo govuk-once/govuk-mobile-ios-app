@@ -14,8 +14,11 @@ struct LicenceCategoryDetailView: View {
                 Text(viewModel.categoryGroupTitle)
                     .font(.govUK.title1Bold)
                     .accessibilityAddTraits(.isHeader)
+                if viewModel.isCategoryExpired {
+                    expiredView
+                }
                 Text(.DVLA.categoryTitle)
-                    .padding(.top, 36)
+                    .padding(.top, 48)
                 HStack {
                     if let icon = viewModel.categoryIcon {
                         Spacer()
@@ -72,6 +75,18 @@ struct LicenceCategoryDetailView: View {
         .onAppear {
             viewModel.trackScreen(screen: self)
         }
+    }
+
+    private var expiredView: some View {
+        HStack(spacing: 6) {
+            Circle()
+                .frame(width: 12, height: 12)
+                .foregroundStyle(Color(uiColor: .accentPurple))
+            Text(.DVLA.expired)
+                .font(.govUK.bodySemibold)
+                .foregroundStyle(Color(uiColor: .govUK.text.primary))
+        }
+        .padding(.top, 20)
     }
 
     @ViewBuilder

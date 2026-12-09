@@ -60,8 +60,8 @@ struct EntitlementMapper: EntitlementMapping {
 
         return catalogTemplate.compactMap { template in
             // Preserve the catalog's exact code ordering within each group
-            let matchingEntitlements = template.codes.compactMap { code in
-                entitlementsByCode[code.uppercased()]?.first
+            let matchingEntitlements = template.codes.flatMap { code in
+                entitlementsByCode[code.uppercased()] ?? []
             }
 
             guard !matchingEntitlements.isEmpty else { return nil }
