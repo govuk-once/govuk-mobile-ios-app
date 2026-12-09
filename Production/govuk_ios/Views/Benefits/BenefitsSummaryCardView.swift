@@ -1,9 +1,14 @@
 import SwiftUI
 
+enum BenefitCardAction {
+    case paymentInformationNotAvailable
+    case benefitNotShowing
+    case chat
+}
+
 struct BenefitsSummaryCardView: View {
     let benefit: BenefitsSummaryCard
-    let onToggleVisibility: () -> Void
-    let onMoreActions: () -> Void
+    let onMoreActions: (BenefitCardAction) -> Void
     let onPaymentHistory: () -> Void
 
     var body: some View {
@@ -41,33 +46,35 @@ struct BenefitsSummaryCardView: View {
                     .foregroundColor(Color(UIColor.govUK.text.secondary))
             }
             Spacer()
-            Button(action: onMoreActions) {
+            Menu {
+                Button("Payment information not available") {
+                    onMoreActions(.paymentInformationNotAvailable)
+                }
+
+                Button("My benefit is not showing") {
+                    onMoreActions(.benefitNotShowing)
+                }
+
+                Button("Chat") {
+                    onMoreActions(.chat)
+                }
+            } label: {
                 Image(systemName: "ellipsis.circle.fill")
                     .foregroundColor(Color(UIColor.govUK.text.link))
                     .font(Font.govUK.title1)
                     .fontWeight(.bold)
             }
-            .buttonStyle(.plain)
             .accessibilityLabel("More options for \(benefit.title)")
         }
     }
 
     private var paymentSection: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 8) {
-                Text(benefit.isAmountHidden ? "£**.**" : benefit.amount)
-                    .foregroundColor(Color(UIColor.govUK.text.primary))
-                    .font(Font.govUK.bodySemibold)
-                    .accessibilityLabel(benefit.isAmountHidden ? "Amount hidden" : benefit.amount)
+            Text(benefit.amount)
+                .foregroundColor(Color(UIColor.govUK.text.primary))
+                .font(Font.govUK.bodySemibold)
+                .accessibilityLabel(benefit.amount)
 
-                Button(action: onToggleVisibility) {
-                    Image(systemName: benefit.isAmountHidden ? "eye.slash" : "eye")
-                        .foregroundColor(Color(UIColor.govUK.text.primary))
-                        .fontWeight(.semibold)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(benefit.isAmountHidden ? "Show \(benefit.title) amount" : "Hide \(benefit.title) amount")
-            }
             Text(benefit.nextPaymentText)
                 .font(Font.govUK.body)
                 .foregroundColor(Color(UIColor.govUK.text.primary))

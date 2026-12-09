@@ -1,5 +1,5 @@
-import Foundation
 import Combine
+import Foundation
 
 @MainActor
 final class BenefitsContainerViewModel: ObservableObject {
@@ -8,13 +8,24 @@ final class BenefitsContainerViewModel: ObservableObject {
     private var paymentHistory: [BenefitsPaymentsQueryResponse.Payment] = []
     private let paymentsService: BenefitsPaymentsServiceInterface
     private let paymentHistoryAction: (BenefitPaymentHistory) -> Void
+    private let currentTimeAndDate: () -> Date
+    private static let isoDateFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd"
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(secondsFromGMT: 0)
+        return formatter
+    }()
 
-    init(paymentsService: BenefitsPaymentsServiceInterface,
-         paymentHistoryAction: @escaping (BenefitPaymentHistory) -> Void) {
+    init(
+        paymentsService: BenefitsPaymentsServiceInterface,
+        paymentHistoryAction: @escaping (BenefitPaymentHistory) -> Void,
+        now: @escaping () -> Date = Date.init
+    ) {
         self.paymentsService = paymentsService
         self.paymentHistoryAction = paymentHistoryAction
+        self.currentTimeAndDate = now
     }
-
     var filteredBenefits: [BenefitsSummaryCard] {
         benefits.filter { $0.category == selectedTab }
     }
@@ -55,18 +66,52 @@ final class BenefitsContainerViewModel: ObservableObject {
             shortName: benefit.benefitShortName,
             frequency: BenefitGuidance.frequency(forBenefitName: benefit.benefitName),
             amount: payment.amount.poundsAndPenceString,
-            nextPaymentText: payment.translatedDueDate,
+            nextPaymentText: formatNextPayment(
+                dueDateString: payment.dueDate,
+                translatedDueDate: payment.translatedDueDate
+            ),
             category: .yourBenefits
         )
     }
+
+    private func formatNextPayment(
+        dueDateString: String,
+        translatedDueDate: String
+    ) -> String {
+        guard let dueDate = Self.isoDateFormatter.date(from: dueDateString) else {
+            return translatedDueDate
+        }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? .current
+        let startOfToday = calendar.startOfDay(for: currentTimeAndDate())
+        let startOfDue = calendar.startOfDay(for: dueDate)
+        let days = calendar.dateComponents([.day], from: startOfToday, to: startOfDue).day ?? 0
+
+        let relativeText: String
+        switch days {
+        case ...(-2):
+            relativeText = "\(-days) days ago"
+        case -1:
+            relativeText = "1 day ago"
+        case 0:
+            relativeText = "today"
+        case 1:
+            relativeText = "in 1 day"
+        default:
+            relativeText = "in \(days) days"
+        }
+        return "\(translatedDueDate) (\(relativeText))"
+    }
 }
 
-enum BenefitsTab: String, CaseIterable, Identifiable, Hashable {
+enum BenefitsTab: String,
+                  CaseIterable,
+                  Identifiable,
+                  Hashable {
     case yourBenefits
     case otherBenefits
 
     var id: String { rawValue }
-
     var title: String {
         switch self {
         case .yourBenefits:

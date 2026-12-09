@@ -20,7 +20,8 @@ struct BenefitsLinkingAccountViewModelTests {
         let sut = BenefitsLinkingAccountViewModel(
             linkAction: {
                 didCallLinkAction = true
-            }, dismissAction: {}
+            },
+            dismissAction: {}
         )
 
         sut.primaryButtonViewModel.action()
@@ -34,7 +35,8 @@ struct BenefitsLinkingAccountViewModelTests {
         var sut: BenefitsLinkingAccountViewModel? = BenefitsLinkingAccountViewModel(
             linkAction: {
                 didCallLinkAction = true
-            }, dismissAction: {}
+            },
+            dismissAction: {}
         )
         weak let weakSut = sut
         let action = sut?.primaryButtonViewModel.action
@@ -46,3 +48,4 @@ struct BenefitsLinkingAccountViewModelTests {
         #expect(!didCallLinkAction)
     }
 }
+
