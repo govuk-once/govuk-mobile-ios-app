@@ -342,6 +342,17 @@
         }
       }
     },
+    "welcomePrivacy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We use some of your conversation data to help us improve and keep GOV.UK chat safe. Find out more in the privacy notice."
+          }
+        }
+      }
+    },
     "welcomeSubtitleText" : {
       "extractionState" : "manual",
       "localizations" : {
