@@ -8,10 +8,8 @@ struct RegistrationNumberFormContent: View {
     var body: some View {
         VStack(spacing: 0) {
             StateLabel(content: labelContent)
-                .font(.system(size: 18, weight: .regular))
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.top, 16)
-                .padding(.bottom, 12)
+                .padding(.horizontal, labelContent.isError ? 0 : 4)
                 .accessibilitySortPriority(0)
 
             RegistrationNumberField(
@@ -21,16 +19,17 @@ struct RegistrationNumberFormContent: View {
             )
             .focused($isFieldFocused)
             .accessibilitySortPriority(1)
-            .padding(.bottom, 12)
-            .padding(.trailing, 8)
+            .padding(.top, 18)
+            .padding(.bottom, 8)
 
             actionButtons
-                .padding(.bottom, 16)
                 .accessibilitySortPriority(-1)
         }
+        .padding(.horizontal, 16)
+        .padding(.top, 17)      // match Figmas deeper top inset above label
+        .padding(.bottom, 16)  // more compact bottom inset below buttons
         .animation(.spring(response: 0.3, dampingFraction: 0.8),
                    value: viewModel.isValidPlate)
-        .padding(.horizontal, 16)
         .task {
             // VoiceOver is handled by .accessibilitySortPriority(1).
             // Only auto-open the keyboard for standard users after transition animation...
@@ -43,13 +42,31 @@ struct RegistrationNumberFormContent: View {
 extension RegistrationNumberFormContent {
     @ViewBuilder
     private var actionButtons: some View {
-        HStack(spacing: 8) {
-            Button("Cancel", action: viewModel.cancel)
-                .buttonStyle(RegistrationCancelButtonStyle())
-            if viewModel.isValidPlate {
-                submitButton
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) {
+                cancelButton
+                if viewModel.isValidPlate {
+                    submitButton
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
             }
+            .fixedSize(horizontal: false, vertical: true)
+
+            // Fallback: Vertical when larger dynamic type sizes are used...
+            VStack(spacing: 8) {
+                if viewModel.isValidPlate {
+                    submitButton
+                        .frame(maxWidth: .infinity)
+                }
+                cancelButton
+            }
+            .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    private var cancelButton: some View {
+        Button("Cancel", action: viewModel.cancel)
+            .buttonStyle(RegistrationCancelButtonStyle())
     }
 
     private var submitButton: some View {
@@ -57,7 +74,6 @@ extension RegistrationNumberFormContent {
             viewModel: viewModel.submitButtonViewModel,
             buttonConfiguration: viewModel.submitButtonConfiguration
         )
-        .frame(minHeight: 44)
         .fixedSize(horizontal: false, vertical: true)
         .transition(.opacity.combined(with:
                 .move(edge: .trailing))

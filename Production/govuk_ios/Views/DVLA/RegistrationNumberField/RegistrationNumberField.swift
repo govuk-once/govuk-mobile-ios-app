@@ -17,6 +17,8 @@ struct RegistrationNumberField: View {
             TextField("", text: $text)
                 .multilineTextAlignment(.center)
                 .font(.govUK.vehicleRegistrationInputFieldText)
+                .tint(.primary)
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)
                 .registrationNumberKeyboard()
                 .accessibilityValue(spelledOutText)
                 .accessibilityLabel(accessibilityLabel)
@@ -32,8 +34,10 @@ struct RegistrationNumberField: View {
 
             if !text.isEmpty {
                 clearButton
+                    .padding(.trailing, 4)
             }
         }
+        .frame(minHeight: 44)
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: text.isEmpty)
     }
 
@@ -43,13 +47,15 @@ struct RegistrationNumberField: View {
             announceTextCleared()
         } label: {
             Image(systemName: "xmark.circle.fill")
-                .font(.system(size: 22))
+                .font(.system(size: 17, weight: .regular))
                 .foregroundColor(.primary)
+                .offset(y: -3)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
         }
         .accessibilityLabel(.DVLA.clearTextAccessibilityLabel)
         .transition(.opacity.combined(with: .scale))
     }
-
     private func announceTextCleared() {
         let message = NSAttributedString(
             string: String(localized: .DVLA.textClearedAnnouncement),
