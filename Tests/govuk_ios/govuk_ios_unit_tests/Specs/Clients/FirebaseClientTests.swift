@@ -180,4 +180,70 @@ struct FirebaseClientTests {
         #expect(mockAnalytics._setUserPropertyReveivedValue == nil)
     }
 
+    // MARK: - Firebase limits
+
+    @Test
+    func firebaseLimits_nameAtLimit_hasNoProblems() {
+        let name = String(repeating: "a", count: 40)
+
+        let problems = FirebaseLimits.nameProblems(
+            eventName: name,
+            parameters: [String(repeating: "k", count: 40): "value"]
+        )
+
+        #expect(problems.isEmpty)
+    }
+
+    @Test
+    func firebaseLimits_eventNameOverLimit_isAProblem() {
+        let problems = FirebaseLimits.nameProblems(
+            eventName: "notifications_rationale_settings_continue",
+            parameters: [:]
+        )
+
+        #expect(problems.count == 1)
+        #expect(problems.first?.contains("notifications_rationale_settings_continue") == true)
+    }
+
+    @Test
+    func firebaseLimits_parameterNameOverLimit_isAProblem() {
+        let longKey = String(repeating: "k", count: 41)
+
+        let problems = FirebaseLimits.nameProblems(
+            eventName: "Navigation",
+            parameters: [longKey: "value", "text": "Edit"]
+        )
+
+        #expect(problems.count == 1)
+        #expect(problems.first?.contains(longKey) == true)
+    }
+
+    @Test
+    func firebaseLimits_stringValueOverLimit_isAValueProblem() {
+        let problems = FirebaseLimits.valueProblems(parameters: [
+            "text": String(repeating: "a", count: 101),
+            "url": String(repeating: "b", count: 100),
+            "results": 12345
+        ])
+
+        #expect(problems.count == 1)
+        #expect(problems.first?.contains("\"text\"") == true)
+    }
+
+    @Test
+    func trackEvent_withLongValue_stillLogsEvent() {
+        let mockAnalytics = MockFirebaseAnalytics.self
+        let sut = FirebaseClient(
+            firebaseApp: MockFirebaseApp.self,
+            firebaseAnalytics: mockAnalytics,
+            firebaseIDsService: MockFirebaseIDsService()
+        )
+        mockAnalytics.clearValues()
+        let longText = String(repeating: "a", count: 150)
+
+        sut.track(event: AppEvent(name: "Search", params: ["text": longText]))
+
+        #expect(mockAnalytics._logEventReceivedEventName == "Search")
+        #expect(mockAnalytics._logEventReceivedEventParameters?["text"] as? String == longText)
+    }
 }

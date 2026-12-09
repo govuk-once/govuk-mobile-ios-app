@@ -71,6 +71,10 @@ class NotificationsRationaleViewModel: ObservableObject {
     private var dismissAfterErrorAction: (() -> Void)?
     private var isPendingPermissionCheck: Bool = false
     private var hasAgreedPendingPermission: Bool = false
+    // Set only when Continue opened the Settings app. The app also re-checks
+    // permission after any trip out of the app, but without this it can't tell
+    // a Settings visit from the user pressing Home.
+    private var didOpenSettings: Bool = false
     private var hasTrackedView = false
     private let origin: NotificationsRationaleOrigin
 
@@ -220,18 +224,21 @@ class NotificationsRationaleViewModel: ObservableObject {
 
     func onSettingsAlertContinueAction() {
         analyticsService.track(
-            event: AppEvent.notificationRationaleSettingsContinue(
+            event: AppEvent.notificationRationaleSettings(
+                action: .openSettings,
                 origin: origin.rawValue
             )
         )
         if urlOpener.openNotificationSettings() {
             isPendingPermissionCheck = true
+            didOpenSettings = true
         }
     }
 
     func onSettingsAlertCancelAction() {
         analyticsService.track(
-            event: AppEvent.notificationRationaleSettingsCancel(
+            event: AppEvent.notificationRationaleSettings(
+                action: .cancel,
                 origin: origin.rawValue
             )
         )
@@ -282,11 +289,16 @@ class NotificationsRationaleViewModel: ObservableObject {
                     self.displayNotificationSettingsAlert = false
                     self.subscribeToCountry(notificationsEnabled: true)
                 case .denied, .notDetermined:
-                    self.trackPermissionResult(type: .settings, granted: false)
+                    // Notifications still off: only report it if the user went to
+                    // Settings, not if they left the app another way (e.g. Home)
+                    if self.didOpenSettings {
+                        self.trackPermissionResult(type: .settings, granted: false)
+                    }
                     self.isPendingPermissionCheck = false
                     self.hasAgreedPendingPermission = false
                     self.displayNotificationSettingsAlert = false
                 }
+                self.didOpenSettings = false
             }
         }
     }
