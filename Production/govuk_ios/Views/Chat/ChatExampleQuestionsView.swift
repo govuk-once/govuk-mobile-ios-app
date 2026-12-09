@@ -5,12 +5,22 @@ struct ChatExampleQuestionsView: View {
     let askQuestion: (AskQuestionRequest) -> Void
 
     var body: some View {
-        VStack(alignment: .trailing, spacing: 12) {
+        VStack(alignment: .leading, spacing: 12) {
             Text(.Chat.exampleQuestionsTitle)
                 .font(.govUK.body)
                 .foregroundStyle(Color(UIColor.govUK.text.secondary))
-                .padding(.trailing, 16)
+                .padding(.horizontal, 16)
                 .accessibilityHidden(true)
+            exampleQuestionButtons
+                .padding(.leading, 44)
+        }
+        .onAppear {
+            viewModel.trackEcommerce()
+        }
+    }
+
+    private var exampleQuestionButtons: some View {
+        VStack(spacing: 12) {
             ForEach(
                 Array(viewModel.exampleQuestions.enumerated()), id: \.offset
             ) { index, question in
@@ -36,10 +46,6 @@ struct ChatExampleQuestionsView: View {
                         .accessibilityLabel(question.accessibilityLabel)
                 }
             }
-        }
-        .padding(.leading, 44)
-        .onAppear {
-            viewModel.trackEcommerce()
         }
     }
 }
