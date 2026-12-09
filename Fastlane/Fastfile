@@ -62,7 +62,7 @@ platform :ios do
   end
 
   private_lane :build do |options|
-    artifact_name = "GovUKApp-#{get_version_number(xcodeproj: configuration.app_project)}-#{get_build_number}"
+    artifact_name = "GovUKApp-#{get_version_number(xcodeproj: configuration.app_project, target: configuration.app_scheme)}-#{get_build_number}"
 
     gym(
       project: configuration.app_project,
