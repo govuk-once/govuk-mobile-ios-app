@@ -12,7 +12,7 @@ struct ChatExampleQuestionsView: View {
                 .padding(.horizontal, 16)
                 .accessibilityHidden(true)
             exampleQuestionButtons
-                .padding(.leading, 44)
+                .padding(.trailing, 44)
         }
         .onAppear {
             viewModel.trackEcommerce()
