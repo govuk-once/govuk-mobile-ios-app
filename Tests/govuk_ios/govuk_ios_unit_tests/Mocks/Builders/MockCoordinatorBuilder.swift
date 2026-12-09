@@ -117,7 +117,7 @@ class MockCoordinatorBuilder: CoordinatorBuilder {
     }
 
     var _stubbedChatCoordinator: TabItemCoordinator?
-    override func chat(cancelOnboardingAction: @escaping () -> Void) -> TabItemCoordinator {
+    override var chat: any TabItemCoordinator {
         return _stubbedChatCoordinator ??
         MockBaseCoordinator(
             navigationController: .init()
@@ -311,25 +311,6 @@ class MockCoordinatorBuilder: CoordinatorBuilder {
     var _stubbedRecentActivityCoordinator: MockBaseCoordinator?
     override func recentActivity(navigationController: UINavigationController) -> BaseCoordinator {
         return _stubbedRecentActivityCoordinator ?? MockBaseCoordinator()
-    }
-
-    var _receivedChatInfoOnboardingCompletion: ((Bool) -> Void)?
-    var _stubbedChatInfoOnboardingCoordinator: MockBaseCoordinator?
-    override func chatInfoOnboarding(cancelOnboardingAction: @escaping () -> Void,
-                                     setChatViewControllerAction: @escaping (Bool) -> Void) -> BaseCoordinator {
-        _receivedChatInfoOnboardingCompletion = setChatViewControllerAction
-        return _stubbedChatInfoOnboardingCoordinator ?? MockBaseCoordinator()
-    }
-
-    var _receivedChatConsentCancelAction: (() -> Void)?
-    var _receivedChatConsentOnboardingCompletion: (() -> Void)?
-    var _stubbedChatConsentOnboardingCoordinator: MockBaseCoordinator?
-    override func chatConsentOnboarding(navigationController: UINavigationController,
-                                        cancelOnboardingAction: @escaping () -> Void,
-                                        completionAction: @escaping () -> Void) -> BaseCoordinator {
-        _receivedChatConsentCancelAction = cancelOnboardingAction
-        _receivedChatConsentOnboardingCompletion = completionAction
-        return _stubbedChatConsentOnboardingCoordinator ?? MockBaseCoordinator()
     }
 
     var _stubbedPrivacyCoordinator: MockBaseCoordinator?

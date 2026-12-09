@@ -1,10 +1,9 @@
 import Foundation
 
 final class MockChatService: ChatServiceInterface {
-    var chatOnboardingSeen = false
-
-    func clear() {
-        chatOnboardingSeen = false
+    var _markChatBannerSeenCalled = false
+    func markChatBannerSeen() {
+        _markChatBannerSeenCalled = true
     }
 
     var _stubbedIsEnabled = true

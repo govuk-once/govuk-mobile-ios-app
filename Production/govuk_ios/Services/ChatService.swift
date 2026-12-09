@@ -14,7 +14,7 @@ protocol ChatServiceInterface {
                       isPositive: Bool,
                       completion: @escaping (ChatFeedbackResult) -> Void)
     func clearHistory()
-    func clear()
+    func markChatBannerSeen()
 
     // MARK: - Configuration
     var currentConversationId: String? { get }
@@ -23,7 +23,6 @@ protocol ChatServiceInterface {
     var termsAndConditions: URL { get }
     var about: URL { get }
     var feedback: URL { get }
-    var chatOnboardingSeen: Bool { get set }
 }
 
 // MARK: - Service
@@ -45,6 +44,8 @@ final class ChatService: ChatServiceInterface {
         self.chatRepository = chatRepository
         self.configService = configService
         self.userDefaultsService = userDefaultsService
+        // Chat onboarding has been removed: delete the flag it left on devices.
+        userDefaultsService.removeObject(forKey: .legacyChatOnboardingSeen)
     }
 
     func askQuestion(_ question: String,
@@ -133,8 +134,9 @@ final class ChatService: ChatServiceInterface {
         setConversationId(nil)
     }
 
-    func clear() {
-        chatOnboardingSeen = false
+    func markChatBannerSeen() {
+        guard let chatBanner = configService.chatBanner else { return }
+        userDefaultsService.markSeen(banner: chatBanner)
     }
 
     private func setConversationId(_ conversationId: String?) {
@@ -151,21 +153,6 @@ extension ChatService {
 
     var isEnabled: Bool {
         configService.isFeatureEnabled(key: .chat)
-    }
-
-    var chatOnboardingSeen: Bool {
-        get {
-            userDefaultsService.bool(forKey: .chatOnboardingSeen)
-        } set {
-            if newValue {
-                userDefaultsService.set(bool: newValue, forKey: .chatOnboardingSeen)
-                if let chatBanner = configService.chatBanner {
-                    userDefaultsService.markSeen(banner: chatBanner)
-                }
-            } else {
-                userDefaultsService.removeObject(forKey: .chatOnboardingSeen)
-            }
-        }
     }
 
     var privacyPolicy: URL {
