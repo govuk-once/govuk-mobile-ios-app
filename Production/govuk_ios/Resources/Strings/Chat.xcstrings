@@ -1,17 +1,6 @@
 {
   "sourceLanguage" : "en-GB",
   "strings" : {
-    ".introMessageRetention" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Messages will be saved for 90 days."
-          }
-        }
-      }
-    },
     "aboutMenuAccessibilityTitle" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -326,7 +315,7 @@
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hi, I’m GOV.UK Chat 👋. I use AI to help you find what you need on GOV.UK."
+            "value" : "Hi, I’m GOV.UK Chat. I use AI to help you find what you need on GOV.UK."
           }
         }
       }
