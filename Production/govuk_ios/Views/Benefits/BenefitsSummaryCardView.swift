@@ -1,8 +1,14 @@
 import SwiftUI
 
+enum BenefitCardAction {
+    case paymentInformationNotAvailable
+    case benefitNotShowing
+    case chat
+}
+
 struct BenefitsSummaryCardView: View {
     let benefit: BenefitsSummaryCard
-    let onMoreActions: () -> Void
+    let onMoreActions: (BenefitCardAction) -> Void
     let onPaymentHistory: () -> Void
 
     var body: some View {
@@ -40,13 +46,24 @@ struct BenefitsSummaryCardView: View {
                     .foregroundColor(Color(UIColor.govUK.text.secondary))
             }
             Spacer()
-            Button(action: onMoreActions) {
+            Menu {
+                Button("Payment information not available") {
+                    onMoreActions(.paymentInformationNotAvailable)
+                }
+
+                Button("My benefit is not showing") {
+                    onMoreActions(.benefitNotShowing)
+                }
+
+                Button("Chat") {
+                    onMoreActions(.chat)
+                }
+            } label: {
                 Image(systemName: "ellipsis.circle.fill")
                     .foregroundColor(Color(UIColor.govUK.text.link))
                     .font(Font.govUK.title1)
                     .fontWeight(.bold)
             }
-            .buttonStyle(.plain)
             .accessibilityLabel("More options for \(benefit.title)")
         }
     }
