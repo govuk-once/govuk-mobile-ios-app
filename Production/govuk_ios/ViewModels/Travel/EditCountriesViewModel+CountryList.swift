@@ -11,12 +11,14 @@ extension EditCountriesViewModel {
                 section: EditCountriesAnalyticsKeys.section
             )
         )
+        countryListViewModel = makeCountryListViewModel()
         isShowingList = true
     }
 
     @MainActor
     func countryListSheetDidDismiss() {
-        countryListViewModel.sheetDidDismiss()
+        countryListViewModel?.sheetDidDismiss()
+        countryListViewModel = nil
         didDismissList(forceRefresh: false)
     }
 }

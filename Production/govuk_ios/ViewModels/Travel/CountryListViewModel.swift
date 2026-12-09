@@ -191,16 +191,22 @@ extension CountryListViewModel {
     }
 
     func onSearchSubmitted() {
-        guard !searchText.isEmpty else { return }
-        trackSearchInput(text: searchText)
+        let query = trimmedSearchText
+        guard !query.isEmpty else { return }
+        trackSearchInput(text: query)
     }
 
     func onCountryTap(_ country: Country) {
         trackToggleFunction(countryName: country.name)
-        if !searchText.isEmpty {
-            trackSearchInput(text: searchText)
+        let query = trimmedSearchText
+        if !query.isEmpty {
+            trackSearchInput(text: query)
         }
         selectedCountry = country
+    }
+
+    private var trimmedSearchText: String {
+        searchText.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     @MainActor
@@ -317,6 +323,7 @@ extension CountryListViewModel {
 extension CountryListViewModel {
     func closeButtonTapped() {
         trackClose()
+        stopTrackingSearchesWithNoResults()
         selectedCountry = nil
         dismiss(false)
     }
@@ -332,6 +339,15 @@ extension CountryListViewModel {
             trackClose()
         }
         isDismissalHandled = false
+        stopTrackingSearchesWithNoResults()
+    }
+
+    /// The user has left the screen, so a search still waiting for its pause
+    /// mustn't be sent after the close. Each opening of the sheet gets a new
+    /// view model, so this doesn't affect the next visit.
+    private func stopTrackingSearchesWithNoResults() {
+        noResultsSearchCancellable?.cancel()
+        noResultsSearchCancellable = nil
     }
 }
 
