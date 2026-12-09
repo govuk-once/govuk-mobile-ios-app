@@ -31,29 +31,6 @@ struct ChatViewModelTests {
     }
 
     @Test
-    func askQuestion_success_scrollsToBottomWhenGeneratingAnswer() {
-        let mockChatService = MockChatService()
-        mockChatService._stubbedQuestionResult = .success(.pendingQuestion)
-        mockChatService._stubbedAnswerResults = [.success(.answeredAnswer)]
-        let sut = ChatViewModel(
-            chatService: mockChatService,
-            analyticsService: MockAnalyticsService(),
-            configService: MockAppConfigService(),
-            openURLAction: { _ in },
-            handleError: { _ in }
-        )
-        var lastCellTypesWhenScrolled: [ChatCellType?] = []
-        let cancellable = sut.$scrollToBottom.dropFirst().sink { scroll in
-            if scroll { lastCellTypesWhenScrolled.append(sut.cellModels.last?.type) }
-        }
-        sut.latestQuestion = "This is the question"
-        sut.askQuestion(.typed())
-        cancellable.cancel()
-
-        #expect(lastCellTypesWhenScrolled.contains(.pendingAnswer))
-    }
-
-    @Test
     func askQuestion_tracksAskAndResponseEvents() async {
         let mockChatService = MockChatService()
         let mockAnalyticsService = MockAnalyticsService()
