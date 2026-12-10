@@ -7,8 +7,8 @@ import Testing
 @MainActor
 struct Conatants_APITests {
     @Test
-    func defaultChatPrivacyPolicyUrl_returnsExpectedResult() {
-        #expect(Constants.API.defaultChatPrivacyPolicyUrl.absoluteString == "https://www.gov.uk/government/publications/govuk-chat-privacy-notice")
+    func defaultChatPrivacyNoticeUrl_returnsExpectedResult() {
+        #expect(Constants.API.defaultChatPrivacyNoticeUrl.absoluteString == "https://www.gov.uk/government/publications/govuk-chat-privacy-notice")
     }
 
     @Test

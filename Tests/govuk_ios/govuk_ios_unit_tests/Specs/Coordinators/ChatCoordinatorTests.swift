@@ -15,7 +15,6 @@ struct ChatCoordinatorTests {
     @Test
     func start_setsChatViewController() throws {
         let mockChatService = MockChatService()
-        mockChatService.chatOnboardingSeen = true
         let mockCoordinatorBuilder = MockCoordinatorBuilder(container: .init())
         let mockViewControllerBuilder = MockViewControllerBuilder()
         let expectedViewController = UIViewController()
@@ -29,8 +28,7 @@ struct ChatCoordinatorTests {
             analyticsService: MockAnalyticsService(),
             chatService: mockChatService,
             authenticationService: MockAuthenticationService(),
-            configService: MockAppConfigService(),
-            cancelOnboardingAction: { }
+            configService: MockAppConfigService()
         )
 
         sut.start()
@@ -39,33 +37,8 @@ struct ChatCoordinatorTests {
     }
 
     @Test
-    func start_onboardingNotSeen_setsChatViewController() throws {
-        let mockChatService = MockChatService()
-        let mockCoordinatorBuilder = MockCoordinatorBuilder(container: .init())
-        let mockViewControllerBuilder = MockViewControllerBuilder()
-        let expectedViewController = UIViewController()
-        mockViewControllerBuilder._stubbedChatController = expectedViewController
-        let navigationController = UINavigationController()
-        let sut = ChatCoordinator(
-            navigationController: navigationController,
-            coordinatorBuilder: mockCoordinatorBuilder,
-            viewControllerBuilder: mockViewControllerBuilder,
-            deepLinkStore: DeeplinkDataStore(routes: [], root: UIViewController()),
-            analyticsService: MockAnalyticsService(),
-            chatService: mockChatService,
-            authenticationService: MockAuthenticationService(),
-            configService: MockAppConfigService(),
-            cancelOnboardingAction: { }
-        )
-
-        sut.start()
-        #expect(navigationController.viewControllers.isEmpty)
-    }
-
-    @Test
     func openChatURL_showsSafariWebView() throws {
         let mockChatService = MockChatService()
-        mockChatService.chatOnboardingSeen = true
         let mockCoordinatorBuilder = MockCoordinatorBuilder(container: .init())
         let mockSafariCoordinator = MockBaseCoordinator()
         mockCoordinatorBuilder._stubbedSafariCoordinator = mockSafariCoordinator
@@ -83,8 +56,7 @@ struct ChatCoordinatorTests {
             analyticsService: MockAnalyticsService(),
             chatService: mockChatService,
             authenticationService: MockAuthenticationService(),
-            configService: MockAppConfigService(),
-            cancelOnboardingAction: { }
+            configService: MockAppConfigService()
         )
 
         sut.start(url: nil)
@@ -95,7 +67,6 @@ struct ChatCoordinatorTests {
     @Test
     func networkUnavailable_showsInfoView() throws {
         let mockChatService = MockChatService()
-        mockChatService.chatOnboardingSeen = true
         let mockCoordinatorBuilder = MockCoordinatorBuilder(container: .init())
         let mockViewControllerBuilder = MockViewControllerBuilder()
         let expectedViewController = UIViewController()
@@ -109,8 +80,7 @@ struct ChatCoordinatorTests {
             analyticsService: MockAnalyticsService(),
             chatService: mockChatService,
             authenticationService: MockAuthenticationService(),
-            configService: MockAppConfigService(),
-            cancelOnboardingAction: { }
+            configService: MockAppConfigService()
         )
 
         sut.start(url: nil)
@@ -122,7 +92,6 @@ struct ChatCoordinatorTests {
     @Test
     func handleNetworkUnavailableError_showsChatView() throws {
         let mockChatService = MockChatService()
-        mockChatService.chatOnboardingSeen = true
         let mockCoordinatorBuilder = MockCoordinatorBuilder(container: .init())
         let mockViewControllerBuilder = MockViewControllerBuilder()
         let expectedChatViewController = UIViewController()
@@ -138,8 +107,7 @@ struct ChatCoordinatorTests {
             analyticsService: MockAnalyticsService(),
             chatService: mockChatService,
             authenticationService: MockAuthenticationService(),
-            configService: MockAppConfigService(),
-            cancelOnboardingAction: { }
+            configService: MockAppConfigService()
         )
 
         sut.start(url: nil)
@@ -154,7 +122,6 @@ struct ChatCoordinatorTests {
     @Test
     func handlePageNotFoundError_clearsHistory_and_showsChatView() throws {
         let mockChatService = MockChatService()
-        mockChatService.chatOnboardingSeen = true
         mockChatService._clearHistoryCalled = false
         let mockCoordinatorBuilder = MockCoordinatorBuilder(container: .init())
         let mockViewControllerBuilder = MockViewControllerBuilder()
@@ -171,8 +138,7 @@ struct ChatCoordinatorTests {
             analyticsService: MockAnalyticsService(),
             chatService: mockChatService,
             authenticationService: MockAuthenticationService(),
-            configService: MockAppConfigService(),
-            cancelOnboardingAction: { }
+            configService: MockAppConfigService()
         )
 
         sut.start(url: nil)
@@ -188,7 +154,6 @@ struct ChatCoordinatorTests {
     @Test
     func handleAuthenticationError_signsOutUser() throws {
         let mockChatService = MockChatService()
-        mockChatService.chatOnboardingSeen = true
         let mockCoordinatorBuilder = MockCoordinatorBuilder(container: .init())
         let mockViewControllerBuilder = MockViewControllerBuilder()
         let mockPeriAuthCoordinator = MockBaseCoordinator()
@@ -205,8 +170,7 @@ struct ChatCoordinatorTests {
             analyticsService: MockAnalyticsService(),
             chatService: mockChatService,
             authenticationService: mockAuthenticationService,
-            configService: MockAppConfigService(),
-            cancelOnboardingAction: { }
+            configService: MockAppConfigService()
         )
 
         mockChatService._stubbedRetryAction = {
@@ -223,7 +187,6 @@ struct ChatCoordinatorTests {
     @Test
     func didSelectTab_isShowingError_setsChatViewController() {
         let mockChatService = MockChatService()
-        mockChatService.chatOnboardingSeen = true
         let mockCoordinatorBuilder = MockCoordinatorBuilder(container: .init())
         let mockViewControllerBuilder = MockViewControllerBuilder()
         let expectedViewController = UIViewController()
@@ -237,8 +200,7 @@ struct ChatCoordinatorTests {
             analyticsService: MockAnalyticsService(),
             chatService: mockChatService,
             authenticationService: MockAuthenticationService(),
-            configService: MockAppConfigService(),
-            cancelOnboardingAction: { }
+            configService: MockAppConfigService()
         )
         sut.isShowingError = true
 
@@ -246,45 +208,54 @@ struct ChatCoordinatorTests {
         let firstViewController = navigationController.viewControllers.first
         #expect(firstViewController == expectedViewController)
         #expect(!sut.isShowingError)
+        #expect(mockChatService._markChatBannerSeenCalled)
     }
 
     @Test
-    @MainActor
-    func didSelectTab_onboardingNotSeen_showsOnboarding() async throws {
+    func didSelectTab_marksChatBannerSeen() {
         let mockChatService = MockChatService()
-        mockChatService.chatOnboardingSeen = false
-        let mockCoordinatorBuilder = MockCoordinatorBuilder(container: .init())
-        let mockViewControllerBuilder = MockViewControllerBuilder()
-        let expectedViewController = UIViewController()
-        mockViewControllerBuilder._stubbedChatInfoOnboardingController = expectedViewController
-        let navigationController = MockNavigationController()
         let sut = ChatCoordinator(
-            navigationController: navigationController,
-            coordinatorBuilder: mockCoordinatorBuilder,
-            viewControllerBuilder: mockViewControllerBuilder,
+            navigationController: UINavigationController(),
+            coordinatorBuilder: MockCoordinatorBuilder(container: .init()),
+            viewControllerBuilder: MockViewControllerBuilder(),
             deepLinkStore: DeeplinkDataStore(routes: [], root: UIViewController()),
             analyticsService: MockAnalyticsService(),
             chatService: mockChatService,
             authenticationService: MockAuthenticationService(),
-            configService: MockAppConfigService(),
-            cancelOnboardingAction: { }
+            configService: MockAppConfigService()
         )
 
         sut.didSelectTab(1, previousTabIndex: 0)
-        try await Task.sleep(for: .seconds(1))
-        #expect(navigationController._presentedViewController != nil)
+
+        #expect(mockChatService._markChatBannerSeenCalled)
         #expect(!sut.isShowingError)
+    }
+
+    @Test
+    func chatOpened_marksChatBannerSeen() {
+        let mockChatService = MockChatService()
+        let sut = ChatCoordinator(
+            navigationController: UINavigationController(),
+            coordinatorBuilder: MockCoordinatorBuilder(container: .init()),
+            viewControllerBuilder: MockViewControllerBuilder(),
+            deepLinkStore: DeeplinkDataStore(routes: [], root: UIViewController()),
+            analyticsService: MockAnalyticsService(),
+            chatService: mockChatService,
+            authenticationService: MockAuthenticationService(),
+            configService: MockAppConfigService()
+        )
+
+        sut.chatOpened()
+
+        #expect(mockChatService._markChatBannerSeenCalled)
     }
 
     @Test
     @MainActor
     func routeForURL() async {
         let mockChatService = MockChatService()
-        mockChatService.chatOnboardingSeen = false
         let mockCoordinatorBuilder = MockCoordinatorBuilder(container: .init())
         let mockViewControllerBuilder = MockViewControllerBuilder()
-        let expectedViewController = UIViewController()
-        mockViewControllerBuilder._stubbedChatInfoOnboardingController = expectedViewController
         let navigationController = UINavigationController()
 
         let sut = ChatCoordinator(
@@ -298,8 +269,7 @@ struct ChatCoordinatorTests {
             analyticsService: MockAnalyticsService(),
             chatService: mockChatService,
             authenticationService: MockAuthenticationService(),
-            configService: MockAppConfigService(),
-            cancelOnboardingAction: { }
+            configService: MockAppConfigService()
         )
 
         let route = sut.route(for: URL(string: "govuk://gov.uk/chat")!)
