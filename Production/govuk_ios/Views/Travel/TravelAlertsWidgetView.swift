@@ -51,10 +51,12 @@ struct TravelAlertsWidgetView: View {
             onDismiss: {
                 viewModel.countryListSheetDidDismiss()
             }, content: {
-                NavigationView {
-                    CountryListView(
-                        viewModel: viewModel.countryListViewModel
-                    )
+                if let countryListViewModel = viewModel.countryListViewModel {
+                    NavigationView {
+                        CountryListView(
+                            viewModel: countryListViewModel
+                        )
+                    }
                 }
             }
         )

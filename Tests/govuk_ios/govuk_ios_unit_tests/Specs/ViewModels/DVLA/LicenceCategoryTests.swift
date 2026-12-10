@@ -208,7 +208,7 @@ struct LicenceCategoryTests {
             (LicenceCategory.k, "k"),
             (LicenceCategory.l, "l"),
             (LicenceCategory.m, "M"),
-            (LicenceCategory.n, "N")
+            (LicenceCategory.n, "n")
         ]
     )
     func displayName_returnsExpectedName(

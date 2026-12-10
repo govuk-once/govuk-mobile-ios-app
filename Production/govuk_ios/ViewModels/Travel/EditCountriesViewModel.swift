@@ -33,6 +33,10 @@ class EditCountriesViewModel: ObservableObject {
     @Published private(set) var footerSection = [GroupedListSection]()
     @Published private(set) var errorViewModel: AppErrorViewModel?
     @Published var isShowingList = false
+    /// A new view model for each opening of "Follow a country", so nothing (search
+    /// text, a pending no-results search) carries over from the last visit.
+    /// Kept until the sheet's onDismiss so a swipe down can still be tracked.
+    @Published var countryListViewModel: CountryListViewModel?
     @Published var isShowingCountryDetails = false
     @Published var selectedCountry: SelectedCountry?
     @Published var selectedCountryNotificationEnabled = false
@@ -81,8 +85,7 @@ class EditCountriesViewModel: ObservableObject {
         self.navigateBackAction = navigateBackAction
     }
 
-    @MainActor
-    lazy var countryListViewModel: CountryListViewModel = {
+    func makeCountryListViewModel() -> CountryListViewModel {
         let actions = CountryListViewModel.Actions(
             dismissAction: { [weak self] forceRefresh in
                 Task {
@@ -108,7 +111,7 @@ class EditCountriesViewModel: ObservableObject {
                 self?.isShowingFollowError = true
             }
         )
-    }()
+    }
 
     @MainActor
     func viewDidAppear() async {

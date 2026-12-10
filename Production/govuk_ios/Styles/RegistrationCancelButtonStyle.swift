@@ -2,16 +2,18 @@ import SwiftUI
 import GovKitUI
 
 struct RegistrationCancelButtonStyle: ButtonStyle {
+    let cornerRadius: CGFloat = 16
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .opacity(configuration.isPressed ? 0.7 : 1.0)
-            .frame(maxWidth: .infinity, idealHeight: 44)
-            .padding(16)
+            .font(.govUK.body)
+            .lineLimit(1)
+            .padding(.vertical, 8)
+            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity, minHeight: 44, maxHeight: .infinity)
             .background(Color(uiColor: UIColor.govUK.fills.cancelButtonBackground))
-            .foregroundColor(
-                Color(uiColor: UIColor.govUK.text.primary)
-            )
-            .cornerRadius(15)
+            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            .opacity(configuration.isPressed ? 0.7 : 1.0)
             .scaleEffect(configuration.isPressed ? 0.98 : 1.0)
     }
 }

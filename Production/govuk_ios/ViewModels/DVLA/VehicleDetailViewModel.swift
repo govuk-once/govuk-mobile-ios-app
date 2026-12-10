@@ -71,9 +71,6 @@ final class VehicleDetailViewModel: ObservableObject {
         _ vehicle: CustomerVehicleDetails.Vehicle
     ) -> ViewVehicleDetails {
         let keeperAddress = vehicle.keeperFullAddress
-        let regNumberAccessibilityLabelPrefix = String(
-            localized: .DVLA.registrationNumberAccessibilityLabelPrefix
-        )
         let taxValidityVehicle = TaxValidityVehicle(
             taxStatus: vehicle.taxStatus,
             sornStart: vehicle.sornStart,
@@ -101,8 +98,7 @@ final class VehicleDetailViewModel: ObservableObject {
                 sornStart: vehicle.sornStart,
                 taxStatus: vehicle.taxStatus
             ),
-            addressAccessibilityLabel: keeperAddress ?? "",
-            regNumberAccessibilityLabelPrefix: regNumberAccessibilityLabelPrefix
+            addressAccessibilityLabel: keeperAddress ?? ""
         )
     }
 
@@ -216,5 +212,4 @@ struct ViewVehicleDetails {
     let specificationSection: GroupedListSection
     let menuItems: [DvlaMenuItemViewModel]
     let addressAccessibilityLabel: String
-    let regNumberAccessibilityLabelPrefix: String
 }

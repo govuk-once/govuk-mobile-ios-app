@@ -64,8 +64,14 @@ class TabCoordinator: BaseCoordinator,
         let isDeeplinkFound: Bool
         if let route = route {
             selectTabIndex(for: route.parent.root)
-            route.action()
-            isDeeplinkFound = true
+            do {
+                try route.action()
+                isDeeplinkFound = true
+            } catch {
+                // Could be a malformed/missing parameter, so let's log and show the alert
+                presentDeeplinkNotFoundAlert()
+                isDeeplinkFound = false
+            }
         } else {
             presentDeeplinkNotFoundAlert()
             isDeeplinkFound = false

@@ -91,8 +91,9 @@ struct ViewControllerBuilderDVLATests {
             )
         )
 
-        let rootView = (result as? AccessibleHostingController<LicenceCategoriesView>)?.rootView
+        let rootView = (result as? HostingViewController<LicenceCategoriesView>)?.rootView
         #expect(rootView != nil)
+        #expect(result.hidesBottomBarWhenPushed == true)
     }
 
     @Test
@@ -113,7 +114,7 @@ struct ViewControllerBuilderDVLATests {
             )
         )
 
-        let rootView = (result as? AccessibleHostingController<LicenceCategoriesView>)?.rootView
+        let rootView = (result as? HostingViewController<LicenceCategoriesView>)?.rootView
         #expect(rootView != nil)
     }
 
