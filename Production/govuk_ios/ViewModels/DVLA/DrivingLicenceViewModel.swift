@@ -66,6 +66,12 @@ class DrivingLicenceViewModel: ObservableObject {
     }
 
     private func handleSuccessfulFetch(of drivingLicence: DrivingLicence) {
+        if isLicenceUnavailable(for: drivingLicence) {
+            viewState = .notice(licenceNotAvailableNoticeViewModel)
+            hasLoadedLicence = true
+            return
+        }
+
         switch drivingLicence.licenceStatus {
         case .valid, .expired:
             viewState = .loaded(makeLoadedState(for: drivingLicence))
@@ -93,6 +99,15 @@ class DrivingLicenceViewModel: ObservableObject {
             viewState = .notice(licenceNotAvailableNoticeViewModel)
         case .networkUnavailable, .serviceUnavailable, .unrecognisedAPIError, .decodingError:
             viewState = .error(drivingLicenceErrorViewModel)
+        }
+    }
+
+    private func isLicenceUnavailable(for drivingLicence: DrivingLicence) -> Bool {
+        switch drivingLicence.statusQualifier {
+        case "Photo invitation sent", "For reassessment":
+            return true
+        default:
+            return false
         }
     }
 
