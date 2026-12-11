@@ -107,10 +107,10 @@ class DrivingLicenceViewModel: ObservableObject {
     }
 
     /// Checks `statusQualifier` for values that require the "Not available" notice
-    /// (`"Photo invitation sent"` or `"For reassessment"`).
+    /// (`"Photo licence invitation sent"` or `"For reassessment"`).
     private func hasUnavailableStatusQualifier(for drivingLicence: DrivingLicence) -> Bool {
         switch drivingLicence.statusQualifier {
-        case "Photo invitation sent", "For reassessment":
+        case "Photo licence invitation sent", "For reassessment":
             return true
         default:
             return false
