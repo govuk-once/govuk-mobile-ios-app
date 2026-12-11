@@ -12,17 +12,14 @@ struct PersonalDetailsCardView: View {
                .foregroundColor(Color(UIColor.govUK.text.primary))
                .frame(maxWidth: .infinity, alignment: .leading)
                .accessibilityAddTraits(.isHeader)
-
            VStack(alignment: .leading, spacing: 0) {
                Text(fullName)
                    .font(Font.govUK.body)
                    .foregroundColor(Color(UIColor.govUK.text.primary))
                    .frame(maxWidth: .infinity, alignment: .leading)
-
                Divider()
                    .background(Color(UIColor.govUK.strokes.listDivider))
                    .padding(.vertical, 14)
-
                Button(action: onViewPersonalDetails) {
                    HStack {
                        Text("View your personal details")
