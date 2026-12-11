@@ -14,7 +14,11 @@ protocol TabItemCoordinatorInterface {
 
 class TabCoordinator: BaseCoordinator,
                       UITabBarControllerDelegate {
-    private lazy var homeCoordinator = coordinatorBuilder.home
+    private lazy var homeCoordinator = coordinatorBuilder.home(
+        settingsNotificationCentreAction: { [weak self] in
+            self?.navigateToNotificationCentreInSettings()
+        }
+    )
     private lazy var settingsCoordinator = coordinatorBuilder.settings
     private lazy var chatCoordinator = coordinatorBuilder.chat(
         cancelOnboardingAction: { [weak self] in
@@ -112,6 +116,14 @@ class TabCoordinator: BaseCoordinator,
         tabController.selectedIndex = index
         previousTabIndex = currentTabIndex
         currentTabIndex = tabController.selectedIndex
+    }
+
+    func navigateToNotificationCentreInSettings() {
+        guard let settingsCoordinator = settingsCoordinator as? SettingsCoordinator else {
+            return
+        }
+        selectTabIndex(for: settingsCoordinator.root)
+        settingsCoordinator.navigateToNotificationCentre()
     }
 
     func tabBarController(_ tabBarController: UITabBarController,

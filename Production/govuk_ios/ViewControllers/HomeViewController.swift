@@ -75,6 +75,7 @@ class HomeViewController: BaseViewController {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         viewModel.updateWidgets()
+        viewModel.refreshIfStale()
         navigationController?.setNavigationBarHidden(true, animated: animated)
     }
 

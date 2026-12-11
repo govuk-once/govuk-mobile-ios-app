@@ -63,16 +63,18 @@ struct HomeViewModelTests {
             activityService: MockActivityService(context: coreData.viewContext),
             localAuthorityService: MockLocalAuthorityService(),
             chatService: MockChatService(),
+            notificationCentreService: MockNotificationCentreService(),
             localAuthorityAction: { },
             editLocalAuthorityAction: { },
             notificationsAction: {},
+            notificationCentreAction: {},
             recentActivityAction: { } ,
             openURLAction: {_ in } ,
-            openAction: {_ in },
+            openAction: {_ in }
         )
 
         let widgets = subject.widgets
-      
+
         #expect((widgets as Any) is [HomepageWidget])
         #expect(widgets.count == 7)
     }
@@ -102,9 +104,11 @@ struct HomeViewModelTests {
             activityService: MockActivityService(context: coreData.viewContext),
             localAuthorityService: MockLocalAuthorityService(),
             chatService: MockChatService(),
+            notificationCentreService: MockNotificationCentreService(),
             localAuthorityAction: { },
             editLocalAuthorityAction: { },
             notificationsAction: {},
+            notificationCentreAction: {},
             recentActivityAction: { } ,
             openURLAction: {_ in } ,
             openAction: {_ in }
@@ -159,9 +163,11 @@ struct HomeViewModelTests {
             activityService: MockActivityService(context: coreData.viewContext),
             localAuthorityService: MockLocalAuthorityService(),
             chatService: MockChatService(),
+            notificationCentreService: MockNotificationCentreService(),
             localAuthorityAction: { },
             editLocalAuthorityAction: { },
             notificationsAction: {},
+            notificationCentreAction: {},
             recentActivityAction: { },
             openURLAction: {_ in },
             openAction: {_ in }
@@ -201,12 +207,14 @@ struct HomeViewModelTests {
             activityService: MockActivityService(context: coreData.viewContext),
             localAuthorityService: MockLocalAuthorityService(),
             chatService: MockChatService(),
+            notificationCentreService: MockNotificationCentreService(),
             localAuthorityAction: { },
             editLocalAuthorityAction: { },
             notificationsAction: {},
+            notificationCentreAction: {},
             recentActivityAction: { },
             openURLAction: {_ in },
-            openAction: {_ in },
+            openAction: {_ in }
         )
         subject.editTopics()
 
@@ -240,12 +248,14 @@ struct HomeViewModelTests {
             activityService: MockActivityService(context: coreData.viewContext),
             localAuthorityService: MockLocalAuthorityService(),
             chatService: MockChatService(),
+            notificationCentreService: MockNotificationCentreService(),
             localAuthorityAction: { },
             editLocalAuthorityAction: { },
             notificationsAction: {},
+            notificationCentreAction: {},
             recentActivityAction: { } ,
             openURLAction: {_ in } ,
-            openAction: {_ in },
+            openAction: {_ in }
         )
 
         let widgets = subject.widgets
@@ -283,12 +293,14 @@ struct HomeViewModelTests {
             activityService: MockActivityService(context: coreData.viewContext),
             localAuthorityService: MockLocalAuthorityService(),
             chatService: MockChatService(),
+            notificationCentreService: MockNotificationCentreService(),
             localAuthorityAction: { },
             editLocalAuthorityAction: { },
             notificationsAction: {},
+            notificationCentreAction: {},
             recentActivityAction: { } ,
             openURLAction: {_ in } ,
-            openAction: {_ in },
+            openAction: {_ in }
         )
 
         let widgets = subject.widgets

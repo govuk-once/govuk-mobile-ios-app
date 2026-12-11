@@ -6,6 +6,7 @@ typealias LaunchCoordinatorCompletion = (sending AppLaunchResponse) -> Void
 class LaunchCoordinator: BaseCoordinator {
     private let viewControllerBuilder: ViewControllerBuilder
     private let appLaunchService: AppLaunchServiceInterface
+    private let notificationCentreService: NotificationCentreServiceInterface
     private let completion: LaunchCoordinatorCompletion
     private var launchResponse: AppLaunchResponse?
     private let analyticsService: AnalyticsServiceInterface
@@ -16,16 +17,19 @@ class LaunchCoordinator: BaseCoordinator {
          viewControllerBuilder: ViewControllerBuilder,
          appLaunchService: AppLaunchServiceInterface,
          anayticsService: AnalyticsServiceInterface,
+         notificationCentreService: NotificationCentreServiceInterface,
          completion: @escaping LaunchCoordinatorCompletion) {
         self.viewControllerBuilder = viewControllerBuilder
         self.appLaunchService = appLaunchService
         self.analyticsService = anayticsService
+        self.notificationCentreService = notificationCentreService
         self.completion = completion
         super.init(navigationController: navigationController)
     }
 
     override func start(url: URL?) {
         fetchLaunchResponse()
+        fetchUnreadNotifications()
         setLaunchViewController()
 
         dispatchGroup.notify(
@@ -50,6 +54,13 @@ class LaunchCoordinator: BaseCoordinator {
                 self?.dispatchGroup.leave()
             }
         )
+    }
+
+    private func fetchUnreadNotifications() {
+        dispatchGroup.enter()
+        notificationCentreService.fetchNotifications(forceRefresh: true) { [weak self] _ in
+            self?.dispatchGroup.leave()
+        }
     }
 
     private func setLaunchViewController() {

@@ -19,6 +19,7 @@ protocol SettingsViewModelInterface: ObservableObject {
     var signoutAction: (() -> Void)? { get set }
     var openAction: ((SettingsViewModelURLParameters) -> Void)? { get set }
     var sarAction: (() -> Void)? { get set }
+    var unreadCountPublisher: AnyPublisher<Int, Never> { get }
 
     func updateNotificationPermissionState()
     func handleNotificationAlertAction()
@@ -39,6 +40,18 @@ class SettingsViewModel: SettingsViewModelInterface {
         case loading, error, success(unreadCount: Int)
     }
 
+    @Published private var messagesState: MessagesState = .loading
+    private var messagesStateCancellable: AnyCancellable?
+    private lazy var cachedUnreadCountPublisher = $messagesState
+        .compactMap { state -> Int? in
+            guard case .success(let count) = state else { return nil }
+            return count
+        }
+        .removeDuplicates()
+        .share()
+
+    private var cancellables = Set<AnyCancellable>()
+
     private let analyticsService: AnalyticsServiceInterface
     private let urlOpener: URLOpener
     private let versionProvider: AppVersionProvider
@@ -52,12 +65,9 @@ class SettingsViewModel: SettingsViewModelInterface {
     private let notificationCenter: NotificationCenter
 
     let title: String = String(localized: .Settings.pageTitle)
-    var listContent: [GroupedListSection] {
-        getGroupedList()
-    }
+    @Published var listContent: [GroupedListSection] = []
     @Published var scrollToTop: Bool = false
     @Published var displayNotificationSettingsAlert: Bool = false
-    @Published private var messagesState: MessagesState = .loading
     @Published private(set) var userEmail: String?
     @Published private(set) var notificationsPermissionState: NotificationPermissionState
     = .notDetermined
@@ -97,6 +107,23 @@ class SettingsViewModel: SettingsViewModelInterface {
         self.notificationCentreService = notificationCentreService
         updateNotificationPermissionState()
         observeAppMoveToForeground()
+
+        messagesStateCancellable = $messagesState.sink { [weak self] _ in
+            Task { @MainActor in
+                guard let self else { return }
+                self.listContent = self.getGroupedList()
+            }
+        }
+        self.listContent = self.getGroupedList()
+
+        notificationCentreService.notificationsUpdated
+            .sink { [weak self] notifications in
+                let unreadCount = notifications.count(where: { $0.isUnread })
+                Task { @MainActor [weak self] in
+                    self?.messagesState = .success(unreadCount: unreadCount)
+                }
+            }
+            .store(in: &cancellables)
     }
 
     private func observeAppMoveToForeground() {
@@ -156,6 +183,10 @@ class SettingsViewModel: SettingsViewModelInterface {
         Task { @MainActor in
             userEmail = await authenticationService.userEmail
         }
+    }
+
+    var unreadCountPublisher: AnyPublisher<Int, Never> {
+        cachedUnreadCountPublisher.eraseToAnyPublisher()
     }
 
     func loadMessages() {

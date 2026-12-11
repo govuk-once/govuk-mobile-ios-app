@@ -3,6 +3,7 @@ import UIKit
 import GovKit
 import GovKitUI
 import SwiftUI
+import Combine
 
 class HomeViewModel: ObservableObject {
     let analyticsService: AnalyticsServiceInterface
@@ -13,6 +14,7 @@ class HomeViewModel: ObservableObject {
     let localAuthorityAction: () -> Void
     let editLocalAuthorityAction: () -> Void
     let notificationsAction: () -> Void
+    let notificationCentreAction: () -> Void
     let recentActivityAction: () -> Void
     let openURLAction: (URL) -> Void
     let openAction: (SearchItem) -> Void
@@ -21,9 +23,13 @@ class HomeViewModel: ObservableObject {
     let activityService: ActivityServiceInterface
     let localAuthorityService: LocalAuthorityServiceInterface
     let chatService: ChatServiceInterface
+    private let notificationCentreService: NotificationCentreServiceInterface
 
     @Published var homeContentScrollToTop: Bool = false
     @Published var widgets: [HomepageWidget] = []
+    @Published private var unreadMessageCount: Int = 0
+
+    private var cancellables = Set<AnyCancellable>()
 
     private var bannersECommerceItems = [HomeCommerceItem]()
     private lazy var bannerBuilder: BannerBuilder = BannerBuilder(
@@ -48,9 +54,11 @@ class HomeViewModel: ObservableObject {
          activityService: ActivityServiceInterface,
          localAuthorityService: LocalAuthorityServiceInterface,
          chatService: ChatServiceInterface,
+         notificationCentreService: NotificationCentreServiceInterface,
          localAuthorityAction: @escaping () -> Void,
          editLocalAuthorityAction: @escaping () -> Void,
          notificationsAction: @escaping () -> Void,
+         notificationCentreAction: @escaping () -> Void,
          recentActivityAction: @escaping () -> Void,
          openURLAction: @escaping (URL) -> Void,
          openAction: @escaping (SearchItem) -> Void) {
@@ -62,6 +70,7 @@ class HomeViewModel: ObservableObject {
         self.localAuthorityAction = localAuthorityAction
         self.editLocalAuthorityAction = editLocalAuthorityAction
         self.notificationsAction = notificationsAction
+        self.notificationCentreAction = notificationCentreAction
         self.recentActivityAction = recentActivityAction
         self.openURLAction = openURLAction
         self.openAction = openAction
@@ -70,8 +79,29 @@ class HomeViewModel: ObservableObject {
         self.activityService = activityService
         self.localAuthorityService = localAuthorityService
         self.chatService = chatService
+        self.notificationCentreService = notificationCentreService
 
+        setupUnreadCount()
         updateWidgets()
+    }
+
+    private func setupUnreadCount() {
+        unreadMessageCount = notificationCentreService.cachedNotifications()
+            .count(where: { $0.isUnread })
+
+        notificationCentreService.notificationsUpdated
+            .sink { [weak self] notifications in
+                let unreadCount = notifications.count(where: { $0.isUnread })
+                Task { @MainActor [weak self] in
+                    self?.unreadMessageCount = unreadCount
+                    self?.updateWidgets()
+                }
+            }
+            .store(in: &cancellables)
+    }
+
+    func refreshIfStale() {
+        notificationCentreService.fetchNotifications { _ in }
     }
 
     func updateWidgets() {
@@ -86,12 +116,26 @@ class HomeViewModel: ObservableObject {
 
     private func serviceWidgets() -> [HomepageWidget] {
         [
+            notificationBannerWidget,
             topicsWidget,
             addLocalAuthorityWidget,
             storedLocalAuthorityWidget,
             recentActivityWidget,
             quarterlySurveyWidget
         ].compactMap { $0 }
+    }
+
+    private var notificationBannerWidget: HomepageWidget? {
+        guard configService.isFeatureEnabled(key: .messages) else { return nil }
+        guard unreadMessageCount > 0 else { return nil }
+
+        let viewModel = UnreadMessagesBannerWidgetViewModel(
+            messageCount: unreadMessageCount,
+            action: notificationCentreAction
+        )
+        return HomepageWidget(
+            content: UnreadMessagesBannerWidgetView(viewModel: viewModel)
+        )
     }
 
     private var topicsWidget: HomepageWidget? {

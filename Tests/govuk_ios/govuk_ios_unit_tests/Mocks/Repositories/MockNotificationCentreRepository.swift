@@ -27,4 +27,9 @@ class MockNotificationCentreRepository: NotificationCentreRepositoryInterface {
     func deleteNotification(with id: String) {
         _didDeleteNotificationId = id
     }
+
+    var _isCacheExpiredResponse: Bool = false
+    func isCacheExpired() -> Bool {
+        _isCacheExpiredResponse
+    }
 }

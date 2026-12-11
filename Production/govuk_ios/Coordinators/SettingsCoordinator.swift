@@ -77,6 +77,10 @@ class SettingsCoordinator: TabItemCoordinator {
         }
     }
 
+    func navigateToNotificationCentre() {
+        startNotificationCentre()
+    }
+
     private func setViewModelActions() {
         settingsViewModel.notificationsAction = { [weak self] in
             self?.startNotificationsSettings()

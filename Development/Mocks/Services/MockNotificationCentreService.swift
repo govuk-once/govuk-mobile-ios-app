@@ -1,11 +1,19 @@
 import Foundation
+import Combine
 
 class MockNotificationCentreService: NotificationCentreServiceInterface {
+    private let notificationsUpdatedSubject = PassthroughSubject<[govuk_ios.Notification], Never>()
+    var notificationsUpdated: AnyPublisher<[govuk_ios.Notification], Never> {
+        notificationsUpdatedSubject.eraseToAnyPublisher()
+    }
     var _stubbedFetchNotificationsResult: govuk_ios.NotificationResult!
     var _fetchNotificationsCalled: Bool?
+    var _fetchNotificationsForceRefresh: Bool?
     var _onFetchNotificationsCalled: (() -> Void)?
-    func fetchNotifications(callback: @escaping (govuk_ios.NotificationResult) -> Void) {
+    func fetchNotifications(forceRefresh: Bool,
+                            callback: @escaping (govuk_ios.NotificationResult) -> Void) {
         _fetchNotificationsCalled = true
+        _fetchNotificationsForceRefresh = forceRefresh
         callback(_stubbedFetchNotificationsResult)
         _onFetchNotificationsCalled?()
     }
@@ -38,5 +46,10 @@ class MockNotificationCentreService: NotificationCentreServiceInterface {
     func delete(with id: String) {
         _deleteCalledWithId = id
         _onDeleteCalled?()
+    }
+
+    var _stubbedCachedNotifications: [govuk_ios.Notification] = []
+    func cachedNotifications() -> [govuk_ios.Notification] {
+        _stubbedCachedNotifications
     }
 }

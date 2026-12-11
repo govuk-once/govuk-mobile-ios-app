@@ -89,6 +89,28 @@
         }
       }
     },
+    "messagesWidgetTitleMulti" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have %1$(messageCount)lld messages"
+          }
+        }
+      }
+    },
+    "messagesWidgetTitleSingle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have 1 message"
+          }
+        }
+      }
+    },
     "notificationButtonAccessibilityLabel" : {
       "extractionState" : "manual",
       "localizations" : {

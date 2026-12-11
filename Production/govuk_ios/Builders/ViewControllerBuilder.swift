@@ -36,10 +36,12 @@ class ViewControllerBuilder: ErrorViewControllerBuilding {
         let topicsWidgetViewModel: TopicsWidgetViewModel
         let localAuthorityService: LocalAuthorityServiceInterface
         let chatService: ChatServiceInterface
+        let notificationCentreService: NotificationCentreServiceInterface
     }
 
     struct HomeActions {
         let notificationsAction: () -> Void
+        let notificationCentreAction: () -> Void
         let recentActivityAction: () -> Void
         let localAuthorityAction: () -> Void
         let editLocalAuthorityAction: () -> Void
@@ -60,9 +62,11 @@ class ViewControllerBuilder: ErrorViewControllerBuilding {
             activityService: dependencies.activityService,
             localAuthorityService: dependencies.localAuthorityService,
             chatService: dependencies.chatService,
+            notificationCentreService: dependencies.notificationCentreService,
             localAuthorityAction: actions.localAuthorityAction,
             editLocalAuthorityAction: actions.editLocalAuthorityAction,
             notificationsAction: actions.notificationsAction,
+            notificationCentreAction: actions.notificationCentreAction,
             recentActivityAction: actions.recentActivityAction,
             openURLAction: actions.openURLAction,
             openAction: actions.openSearchAction

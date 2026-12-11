@@ -18,7 +18,9 @@ class HomeCoordinator: TabItemCoordinator {
     private let localAuthorityService: LocalAuthorityServiceInterface
     private let userDefaultsService: UserDefaultsServiceInterface
     private let chatService: ChatServiceInterface
+    private let notificationCentreService: NotificationCentreServiceInterface
     private let versionProvider: AppVersionProvider
+    private let settingsNotificationCentreAction: (() -> Void)?
 
     var isEnabled: Bool {
         true
@@ -39,7 +41,9 @@ class HomeCoordinator: TabItemCoordinator {
          localAuthorityService: LocalAuthorityServiceInterface,
          userDefaultsService: UserDefaultsServiceInterface,
          chatService: ChatServiceInterface,
-         versionProvider: AppVersionProvider
+         notificationCentreService: NotificationCentreServiceInterface,
+         versionProvider: AppVersionProvider,
+         settingsNotificationCentreAction: (() -> Void)? = nil
     ) {
         self.coordinatorBuilder = coordinatorBuilder
         self.viewControllerBuilder = viewControllerBuilder
@@ -55,7 +59,9 @@ class HomeCoordinator: TabItemCoordinator {
         self.localAuthorityService = localAuthorityService
         self.userDefaultsService = userDefaultsService
         self.chatService = chatService
+        self.notificationCentreService = notificationCentreService
         self.versionProvider = versionProvider
+        self.settingsNotificationCentreAction = settingsNotificationCentreAction
         super.init(navigationController: navigationController)
     }
 
@@ -69,11 +75,13 @@ class HomeCoordinator: TabItemCoordinator {
             activityService: activityService,
             topicsWidgetViewModel: topicWidgetViewModel,
             localAuthorityService: localAuthorityService,
-            chatService: chatService
+            chatService: chatService,
+            notificationCentreService: notificationCentreService
         )
 
         let actions = ViewControllerBuilder.HomeActions(
             notificationsAction: notificationsAction,
+            notificationCentreAction: startNotificationCentreCoordinator,
             recentActivityAction: startRecentActivityCoordinator,
             localAuthorityAction: presentLocalAuthorityCoordinator,
             editLocalAuthorityAction: presentEditLocalAuthorityCoordinator,
@@ -169,6 +177,13 @@ class HomeCoordinator: TabItemCoordinator {
                 text: String(localized: .Home.notificationWidgetTitle)
             )
             self.notificationService.requestPermissions { _ in self.start(url: nil) }
+        }
+    }
+
+    private var startNotificationCentreCoordinator: () -> Void {
+        return { [weak self] in
+            self?.trackWidgetNavigation(text: String(localized: .Settings.messagesTitle))
+            self?.settingsNotificationCentreAction?()
         }
     }
 
