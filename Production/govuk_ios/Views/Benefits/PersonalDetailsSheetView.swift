@@ -57,19 +57,14 @@ struct PersonalDetailsSheetView: View {
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 0) {
                 Divider()
-                    .background(Color(UIColor.govUK.strokes.listDivider))
-//                SwiftUIButton(
-//                    .primary, viewModel: <#GOVUKButton.ButtonViewModel#>,
-//                    title: "Tell us about a change",
-//                    action: onTellUsAboutChange
-//                )
-//                .padding(.horizontal, 16)
-//                .padding(.top, 12)
-//                .padding(.bottom, 16)
+                    .background(
+                        Color(UIColor.govUK.strokes.listDivider)
+                    )
             }
             .background(Color(UIColor.govUK.fills.surfaceModal))
         }
         .background(Color(UIColor.govUK.fills.surfaceModal))
+        .ignoresSafeArea(edges: .bottom)
         .presentationDragIndicator(.visible)
     }
 
