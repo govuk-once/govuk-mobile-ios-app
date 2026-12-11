@@ -1,9 +1,7 @@
-# Title
-
 Description
 
 ## JIRA ticket(s)
-  - [GOVUKAPP-000]()
+  - GOVUKAPP-000
 
 ## Figma
   - [Figma board]()
