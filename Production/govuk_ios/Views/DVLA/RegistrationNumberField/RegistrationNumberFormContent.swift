@@ -20,7 +20,7 @@ struct RegistrationNumberFormContent: View {
             .focused($isFieldFocused)
             .accessibilitySortPriority(1)
             .padding(.top, 18)
-            .padding(.bottom, 8)
+            .padding(.bottom, 20)
 
             actionButtons
                 .accessibilitySortPriority(-1)
