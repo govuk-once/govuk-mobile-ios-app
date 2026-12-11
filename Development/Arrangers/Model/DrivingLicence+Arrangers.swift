@@ -14,6 +14,7 @@ extension DrivingLicence {
         driverFullAddress: String? = "75 ST JOHN'S STREET\nGATESHEAD\nNE8 2ED",
         tokenValidToDate: Date? = .arrange("01/01/1970"),
         licenceStatus: DrivingLicenceStatus = .valid,
+        statusQualifier: String? = nil,
         entitlements: [Entitlement] = [.arrange]
     ) -> DrivingLicence {
         .init(
@@ -25,6 +26,7 @@ extension DrivingLicence {
             driverFullAddress: driverFullAddress,
             tokenValidToDate: tokenValidToDate,
             licenceStatus: licenceStatus,
+            statusQualifier: statusQualifier,
             entitlements: entitlements
         )
     }

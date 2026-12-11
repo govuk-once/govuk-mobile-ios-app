@@ -13,6 +13,7 @@ struct DrivingLicence: Codable {
     let driverFullAddress: String?
     let tokenValidToDate: Date?
     let licenceStatus: DrivingLicenceStatus
+    let statusQualifier: String?
     let entitlements: [Entitlement]
 
     enum CodingKeys: String, CodingKey {
@@ -24,6 +25,7 @@ struct DrivingLicence: Codable {
         case driverFullAddress = "driverFullAddress"
         case tokenValidToDate = "tokenValidToDate"
         case licenceStatus = "licenceStatus"
+        case statusQualifier = "statusQualifier"
         case entitlements = "entitlements"
     }
 }
