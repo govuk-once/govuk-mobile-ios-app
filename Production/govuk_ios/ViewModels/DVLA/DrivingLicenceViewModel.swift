@@ -65,8 +65,12 @@ class DrivingLicenceViewModel: ObservableObject {
         }
     }
 
+    /// Updates `viewState` for a fetched licence.
+    ///
+    /// 1. Checks `statusQualifier` for unavailable states (`"Photo invitation sent"` or `"For reassessment"`).
+    /// 2. Evaluates `licenceStatus` to load the licence or display the matching notice state.
     private func handleSuccessfulFetch(of drivingLicence: DrivingLicence) {
-        if isLicenceUnavailable(for: drivingLicence) {
+        if hasUnavailableStatusQualifier(for: drivingLicence) {
             viewState = .notice(licenceNotAvailableNoticeViewModel)
             hasLoadedLicence = true
             return
@@ -102,7 +106,9 @@ class DrivingLicenceViewModel: ObservableObject {
         }
     }
 
-    private func isLicenceUnavailable(for drivingLicence: DrivingLicence) -> Bool {
+    /// Checks `statusQualifier` for values that require the "Not available" notice
+    /// (`"Photo invitation sent"` or `"For reassessment"`).
+    private func hasUnavailableStatusQualifier(for drivingLicence: DrivingLicence) -> Bool {
         switch drivingLicence.statusQualifier {
         case "Photo invitation sent", "For reassessment":
             return true
