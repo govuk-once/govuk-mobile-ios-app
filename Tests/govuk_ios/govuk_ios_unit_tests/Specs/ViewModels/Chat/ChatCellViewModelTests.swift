@@ -1,5 +1,6 @@
 import Foundation
 import UIKit
+import SwiftUI
 import Testing
 import GovKit
 
@@ -164,5 +165,27 @@ struct ChatCellViewModelTests {
             mockAnalyticsService
                 ._trackedEvents.first?.params?["action"] as? String == "Copy"
         )
+    }
+
+    @Test
+    func backgroundColor_intro_isClear() {
+        let sut = ChatCellViewModel(
+            message: "test",
+            id: UUID().uuidString,
+            type: .intro
+        )
+
+        #expect(sut.backgroundColor == Color(UIColor.clear))
+    }
+
+    @Test
+    func backgroundColor_answer_isAnswerSurface() {
+        let sut = ChatCellViewModel(
+            message: "test",
+            id: UUID().uuidString,
+            type: .answer
+        )
+
+        #expect(sut.backgroundColor == Color(UIColor.govUK.fills.surfaceChatAnswer))
     }
 }

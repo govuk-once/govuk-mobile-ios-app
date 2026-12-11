@@ -36,12 +36,4 @@ struct ChatColors_strokesTests {
         #expect(result.lightMode == .grey300)
         #expect(result.darkMode == .blueTint25)
     }
-
-    @Test
-    func chatOnboardingListDivider_returnsExpectedResult() {
-        let result = UIColor.govUK.strokes.chatOnboardingListDivider
-
-        #expect(result.lightMode == .blueTint80)
-        #expect(result.darkMode == .blueShade50)
-    }
 }

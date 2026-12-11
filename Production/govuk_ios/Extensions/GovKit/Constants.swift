@@ -9,7 +9,7 @@ extension Constants.API {
 
     public static let manageAccountURL: URL = URL(string: "https://home.account.gov.uk/")!
 
-    public static let defaultChatPrivacyPolicyUrl: URL = {
+    public static let defaultChatPrivacyNoticeUrl: URL = {
         var components = govukBaseComponents
         components.path = """
             /government/publications/govuk-chat-privacy-notice

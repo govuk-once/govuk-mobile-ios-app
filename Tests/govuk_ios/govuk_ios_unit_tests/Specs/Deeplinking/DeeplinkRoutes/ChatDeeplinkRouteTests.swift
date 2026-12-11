@@ -16,7 +16,7 @@ struct ChatDeeplinkRouteTests {
     }
 
     @Test
-    func action_isInvokable() {
+    func action_opensChat() {
         let mockCoordinatorBuilder = MockCoordinatorBuilder(container: .init())
         let mockChatCoordinator = MockChatCoordinator(
             navigationController: UINavigationController(),
@@ -26,13 +26,12 @@ struct ChatDeeplinkRouteTests {
             analyticsService: MockAnalyticsService(),
             chatService: MockChatService(),
             authenticationService: MockAuthenticationService(),
-            configService: MockAppConfigService(),
-            cancelOnboardingAction: { }
+            configService: MockAppConfigService()
         )
         
         let subject = ChatDeeplinkRoute(coordinatorBuilder: mockCoordinatorBuilder)
 
         subject.action(parent: mockChatCoordinator, params: [:])
-        #expect(mockChatCoordinator._stubbedDidShowOnboarding)
+        #expect(mockChatCoordinator._chatOpenedCalled)
     }
 }

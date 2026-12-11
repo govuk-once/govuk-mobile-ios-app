@@ -313,28 +313,13 @@ final class ChatServiceTests {
     }
 
     @Test
-    func chatOnboarded_setTrue_returnsTrue() {
-        let sut = ChatService(
-            serviceClient: mockChatServiceClient,
-            chatRepository: mockChatRepository,
-            configService: mockConfigService,
-            userDefaultsService: mockUserDefaultsService
-        )
-
-        #expect(!sut.chatOnboardingSeen)
-        sut.chatOnboardingSeen = true
-        #expect(sut.chatOnboardingSeen)
-    }
-
-    @Test
-    func chatOnboarded_setTrue_marksBannerSeen() {
+    func markChatBannerSeen_withBanner_marksBannerSeen() {
         let banner = ChatBanner(
             id: "Test_id",
             title: "Chat",
             body: "Chat",
             link: mockConfigService.chatBannerLink
         )
-
         mockConfigService._stubbedChatBanner = banner
 
         let sut = ChatService(
@@ -345,12 +330,14 @@ final class ChatServiceTests {
         )
 
         #expect(!mockUserDefaultsService.hasSeen(banner: banner))
-        sut.chatOnboardingSeen = true
+        sut.markChatBannerSeen()
         #expect(mockUserDefaultsService.hasSeen(banner: banner))
     }
 
     @Test
-    func chatOnboarded_setFalse_returnsFalse() {
+    func markChatBannerSeen_withoutBanner_doesNothing() {
+        mockConfigService._stubbedChatBanner = nil
+
         let sut = ChatService(
             serviceClient: mockChatServiceClient,
             chatRepository: mockChatRepository,
@@ -358,24 +345,22 @@ final class ChatServiceTests {
             userDefaultsService: mockUserDefaultsService
         )
 
-        sut.chatOnboardingSeen = true
-        #expect(sut.chatOnboardingSeen)
-        sut.chatOnboardingSeen = false
-        #expect(!sut.chatOnboardingSeen)
+        sut.markChatBannerSeen()
+        #expect(mockUserDefaultsService.store.isEmpty)
     }
 
     @Test
-    func clear_resetsChatValues() {
-        let sut = ChatService(
+    func init_removesLegacyChatOnboardingFlag() {
+        mockUserDefaultsService._stub(value: true, key: "govuk_chat_onboarding_seen")
+
+        _ = ChatService(
             serviceClient: mockChatServiceClient,
             chatRepository: mockChatRepository,
             configService: mockConfigService,
             userDefaultsService: mockUserDefaultsService
         )
 
-        sut.chatOnboardingSeen = true
-        sut.clear()
-        #expect(!sut.chatOnboardingSeen)
+        #expect(mockUserDefaultsService.value(forKey: .legacyChatOnboardingSeen) == nil)
     }
 
     @Test
@@ -396,7 +381,7 @@ final class ChatServiceTests {
         
         #expect(sut.about == mockConfigService.chatUrls?.about)
         #expect(sut.termsAndConditions == mockConfigService.chatUrls?.termsAndConditions)
-        #expect(sut.privacyPolicy == mockConfigService.chatUrls?.privacyNotice)
+        #expect(sut.privacyNotice == mockConfigService.chatUrls?.privacyNotice)
         #expect(sut.feedback == mockConfigService.chatUrls?.feedback)
     }
 }
