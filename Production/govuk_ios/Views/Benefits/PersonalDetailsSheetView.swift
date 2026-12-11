@@ -5,16 +5,12 @@ import GovKitUI
 struct PersonalDetailsSheetView: View {
     let details: BenefitsPersonalDetails
     let onDismiss: () -> Void
-    let onTellUsAboutChange: () -> Void
 
     init(
         details: BenefitsPersonalDetails,
-        onDismiss: @escaping () -> Void,
-        onTellUsAboutChange: @escaping () -> Void = {}
-    ) {
+        onDismiss: @escaping () -> Void) {
         self.details = details
         self.onDismiss = onDismiss
-        self.onTellUsAboutChange = onTellUsAboutChange
     }
 
     var body: some View {

@@ -61,7 +61,6 @@ struct BenefitsContainerView<OtherBenefits: View>: View {
                         }
                     )
                 }
-
                 UniversalCreditSignInCardView { }
                 PersonalDetailsCardView(
                     fullName: viewModel.fullName,
