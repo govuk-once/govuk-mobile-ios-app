@@ -133,6 +133,7 @@ class ChatViewModel: ObservableObject {
     private func pollForAnswer(_ question: PendingQuestion) {
         requestInFlight = true
         addCellModels([.gettingAnswer])
+        scrollToBottom = true
         announceGeneratingAnswer()
         chatService.pollForAnswer(question) { [weak self] result in
             guard let self else { return }
