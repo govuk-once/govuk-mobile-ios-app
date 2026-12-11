@@ -12,6 +12,9 @@ extension DeeplinkDataStore {
                 WebDeeplinkRoute(coordinatorBuilder: coordinatorBuilder),
                 SearchDeeplinkRoute(coordinatorBuilder: coordinatorBuilder),
                 EditTopicsDeeplinkRoute(coordinatorBuilder: coordinatorBuilder),
+                // Must come after EditTopicsDeeplinkRoute: the first matching route wins,
+                // and "/topics/:ref" also matches "/topics/edit".
+                TopicDeeplinkRoute(coordinatorBuilder: coordinatorBuilder),
                 RecentActivityDeeplinkRoute(coordinatorBuilder: coordinatorBuilder),
                 DVLAServiceDeeplinkRoute(
                     coordinatorBuilder: coordinatorBuilder,

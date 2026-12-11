@@ -134,6 +134,24 @@ class HomeCoordinator: TabItemCoordinator {
         root.pushViewController(viewController, animated: true)
     }
 
+    /// Opens the page for a top-level topic, on top of Home.
+    /// Returns false, leaving the current screen as it is, if topics are switched off
+    /// or `ref` isn't one of the stored top-level topics.
+    @discardableResult
+    func showTopic(ref: String) -> Bool {
+        guard configService.isFeatureEnabled(key: .topics),
+              let topic = topicsService.fetchAll().first(where: { $0.ref == ref })
+        else { return false }
+
+        root.popToRootViewController(animated: false)
+        let coordinator = coordinatorBuilder.topicDetail(
+            topic,
+            navigationController: root
+        )
+        start(coordinator)
+        return true
+    }
+
     private func presentWebView(url: URL) {
         let coordinator = coordinatorBuilder.safari(
             navigationController: root,
