@@ -9,7 +9,9 @@ import SwiftUI
             body: String(localized: .DVLA.licenceNotAvailableBody),
             action: .init(
                 buttonTitle: String(localized: .DVLA.licenceNotAvailableButtonTitle),
-                handler: {}
+                handler: {
+                    /* no-op */
+                }
             )
         )
     )
