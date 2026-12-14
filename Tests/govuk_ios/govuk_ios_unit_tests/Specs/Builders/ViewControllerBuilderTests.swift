@@ -42,11 +42,13 @@ struct ViewControllerBuilderTests {
             activityService: MockActivityService(context: coreData.viewContext),
             topicsWidgetViewModel: viewModel,
             localAuthorityService: MockLocalAuthorityService(),
-            chatService: MockChatService()
+            chatService: MockChatService(),
+            notificationCentreService: MockNotificationCentreService()
         )
 
         let actions = ViewControllerBuilder.HomeActions(
             notificationsAction: {},
+            notificationCentreAction: {},
             recentActivityAction: {},
             localAuthorityAction: {},
             editLocalAuthorityAction: {},

@@ -6,7 +6,7 @@ class MockNotificationCentreService: NotificationCentreServiceInterface {
     var notificationsUpdated: AnyPublisher<[govuk_ios.Notification], Never> {
         notificationsUpdatedSubject.eraseToAnyPublisher()
     }
-    var _stubbedFetchNotificationsResult: govuk_ios.NotificationResult!
+    var _stubbedFetchNotificationsResult: govuk_ios.NotificationResult = .success([])
     var _fetchNotificationsCalled: Bool?
     var _fetchNotificationsForceRefresh: Bool?
     var _onFetchNotificationsCalled: (() -> Void)?
@@ -18,14 +18,16 @@ class MockNotificationCentreService: NotificationCentreServiceInterface {
         _onFetchNotificationsCalled?()
     }
 
-    var _stubbedFetchNotificationResult: govuk_ios.SingleNotificationResult!
+    var _stubbedFetchNotificationResult: govuk_ios.SingleNotificationResult?
     var _fetchNotificationCalledWithId: String?
     var _onFetchNotificationCalled: (() -> Void)?
     func fetchNotification(
         with id: String,
         callback: @escaping (govuk_ios.SingleNotificationResult) -> Void) {
         _fetchNotificationCalledWithId = id
-        callback(_stubbedFetchNotificationResult)
+        if let result = _stubbedFetchNotificationResult {
+            callback(result)
+        }
         _onFetchNotificationCalled?()
     }
 

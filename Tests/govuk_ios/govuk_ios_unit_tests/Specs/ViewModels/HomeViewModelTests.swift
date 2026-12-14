@@ -52,6 +52,9 @@ struct HomeViewModelTests {
         let mockChatService = MockChatService()
         mockChatService._stubbedIsEnabled = true
 
+        let mockNotificationCentreService = MockNotificationCentreService()
+        mockNotificationCentreService._stubbedCachedNotifications = []
+
         let subject = HomeViewModel(
             analyticsService: MockAnalyticsService(),
             configService: mockConfigService,
@@ -63,7 +66,7 @@ struct HomeViewModelTests {
             activityService: MockActivityService(context: coreData.viewContext),
             localAuthorityService: MockLocalAuthorityService(),
             chatService: MockChatService(),
-            notificationCentreService: MockNotificationCentreService(),
+            notificationCentreService: mockNotificationCentreService,
             localAuthorityAction: { },
             editLocalAuthorityAction: { },
             notificationsAction: {},
@@ -219,6 +222,177 @@ struct HomeViewModelTests {
         subject.editTopics()
 
         #expect(topicsViewModel.isEditingTopics == true)
+    }
+
+    @MainActor
+    @Test
+    func unreadMessageBannerWidget_notShown_whenFeatureDisabled() async {
+        let coreData = await CoreDataRepository.arrangeAndLoad
+        let configService = MockAppConfigService()
+        configService.features = []
+
+        let mockNotificationCentreService = MockNotificationCentreService()
+        mockNotificationCentreService._stubbedCachedNotifications = [
+            Notification(
+                id: "1",
+                title: "Test",
+                body: "Test notification",
+                date: Date(),
+                status: "UNREAD",
+                messageTitle: nil,
+                messageBody: nil,
+                metadata: .init(sender: .init(displayName: "Test Sender"))
+            )
+        ]
+
+        let subject = HomeViewModel(
+            analyticsService: MockAnalyticsService(),
+            configService: configService,
+            notificationService: MockNotificationService(),
+            userDefaultsService: MockUserDefaultsService(),
+            topicsWidgetViewModel: TopicsWidgetViewModel(
+                topicsService: MockTopicsService(),
+                analyticsService: MockAnalyticsService(),
+                userDefaultsService: MockUserDefaultsService(),
+                topicAction: { _ in },
+                dismissEditAction: { }
+            ),
+            urlOpener: MockURLOpener(),
+            searchService: MockSearchService(),
+            activityService: MockActivityService(context: coreData.viewContext),
+            localAuthorityService: MockLocalAuthorityService(),
+            chatService: MockChatService(),
+            notificationCentreService: mockNotificationCentreService,
+            localAuthorityAction: { },
+            editLocalAuthorityAction: { },
+            notificationsAction: {},
+            notificationCentreAction: {},
+            recentActivityAction: { },
+            openURLAction: {_ in },
+            openAction: {_ in }
+        )
+
+        let bannerWidget = subject.widgets.first { widget in
+            widget.content is UnreadMessagesBannerWidgetView
+        }
+        #expect(bannerWidget == nil)
+    }
+
+    @MainActor
+    @Test
+    func unreadMessageBannerWidget_notShown_whenNoUnreadMessages() async {
+        let coreData = await CoreDataRepository.arrangeAndLoad
+        let configService = MockAppConfigService()
+
+        let mockNotificationCentreService = MockNotificationCentreService()
+        mockNotificationCentreService._stubbedCachedNotifications = []
+
+        let subject = HomeViewModel(
+            analyticsService: MockAnalyticsService(),
+            configService: configService,
+            notificationService: MockNotificationService(),
+            userDefaultsService: MockUserDefaultsService(),
+            topicsWidgetViewModel: TopicsWidgetViewModel(
+                topicsService: MockTopicsService(),
+                analyticsService: MockAnalyticsService(),
+                userDefaultsService: MockUserDefaultsService(),
+                topicAction: { _ in },
+                dismissEditAction: { }
+            ),
+            urlOpener: MockURLOpener(),
+            searchService: MockSearchService(),
+            activityService: MockActivityService(context: coreData.viewContext),
+            localAuthorityService: MockLocalAuthorityService(),
+            chatService: MockChatService(),
+            notificationCentreService: mockNotificationCentreService,
+            localAuthorityAction: { },
+            editLocalAuthorityAction: { },
+            notificationsAction: {},
+            notificationCentreAction: {},
+            recentActivityAction: { },
+            openURLAction: {_ in },
+            openAction: {_ in }
+        )
+
+        let bannerWidget = subject.widgets.first { widget in
+            widget.content is UnreadMessagesBannerWidgetView
+        }
+        #expect(bannerWidget == nil)
+    }
+
+    @MainActor
+    @Test
+    func unreadMessageBannerWidget_shown_whenFeatureEnabledWithUnreadMessages() async {
+        let coreData = await CoreDataRepository.arrangeAndLoad
+        let configService = MockAppConfigService()
+
+        let unreadNotifications = [
+            Notification(
+                id: "1",
+                title: "Message 1",
+                body: "Body 1",
+                date: Date(),
+                status: "UNREAD",
+                messageTitle: nil,
+                messageBody: nil,
+                metadata: .init(sender: .init(displayName: "Sender 1"))
+            ),
+            Notification(
+                id: "2",
+                title: "Message 2",
+                body: "Body 2",
+                date: Date(),
+                status: "UNREAD",
+                messageTitle: nil,
+                messageBody: nil,
+                metadata: .init(sender: .init(displayName: "Sender 2"))
+            ),
+            Notification(
+                id: "3",
+                title: "Message 3",
+                body: "Body 3",
+                date: Date(),
+                status: "READ",
+                messageTitle: nil,
+                messageBody: nil,
+                metadata: .init(sender: .init(displayName: "Sender 3"))
+            )
+        ]
+
+        let mockNotificationCentreService = MockNotificationCentreService()
+        mockNotificationCentreService._stubbedCachedNotifications = unreadNotifications
+
+        let subject = HomeViewModel(
+            analyticsService: MockAnalyticsService(),
+            configService: configService,
+            notificationService: MockNotificationService(),
+            userDefaultsService: MockUserDefaultsService(),
+            topicsWidgetViewModel: TopicsWidgetViewModel(
+                topicsService: MockTopicsService(),
+                analyticsService: MockAnalyticsService(),
+                userDefaultsService: MockUserDefaultsService(),
+                topicAction: { _ in },
+                dismissEditAction: { }
+            ),
+            urlOpener: MockURLOpener(),
+            searchService: MockSearchService(),
+            activityService: MockActivityService(context: coreData.viewContext),
+            localAuthorityService: MockLocalAuthorityService(),
+            chatService: MockChatService(),
+            notificationCentreService: mockNotificationCentreService,
+            localAuthorityAction: { },
+            editLocalAuthorityAction: { },
+            notificationsAction: {},
+            notificationCentreAction: {},
+            recentActivityAction: { },
+            openURLAction: {_ in },
+            openAction: {_ in }
+        )
+
+        let bannerWidget = subject.widgets.first { widget in
+            widget.content is UnreadMessagesBannerWidgetView
+        }
+        #expect(bannerWidget != nil)
     }
 
     @MainActor

@@ -36,6 +36,7 @@ struct HomeCoordinatorTests {
                     localAuthorityService: MockLocalAuthorityService(),
                     userDefaultsService: MockUserDefaultsService(),
                     chatService: MockChatService(),
+                    notificationCentreService: MockNotificationCentreService(),
                     versionProvider: MockAppVersionProvider()
                 )
         subject.start()
@@ -133,6 +134,7 @@ struct HomeCoordinatorTests {
             localAuthorityService: MockLocalAuthorityService(),
             userDefaultsService: MockUserDefaultsService(),
             chatService: MockChatService(),
+            notificationCentreService: MockNotificationCentreService(),
             versionProvider: MockAppVersionProvider()
         )
         subject.start()
@@ -171,6 +173,7 @@ struct HomeCoordinatorTests {
             localAuthorityService: MockLocalAuthorityService(),
             userDefaultsService: MockUserDefaultsService(),
             chatService: MockChatService(),
+            notificationCentreService: MockNotificationCentreService(),
             versionProvider: MockAppVersionProvider()
         )
         subject.start()
@@ -208,6 +211,7 @@ struct HomeCoordinatorTests {
             localAuthorityService: MockLocalAuthorityService(),
             userDefaultsService: MockUserDefaultsService(),
             chatService: MockChatService(),
+            notificationCentreService: MockNotificationCentreService(),
             versionProvider: MockAppVersionProvider()
         )
         subject.start()
@@ -264,6 +268,7 @@ struct HomeCoordinatorTests {
             localAuthorityService: MockLocalAuthorityService(),
             userDefaultsService: MockUserDefaultsService(),
             chatService: MockChatService(),
+            notificationCentreService: MockNotificationCentreService(),
             versionProvider: MockAppVersionProvider()
         )
 
@@ -300,6 +305,7 @@ struct HomeCoordinatorTests {
             localAuthorityService: MockLocalAuthorityService(),
             userDefaultsService: MockUserDefaultsService(),
             chatService: MockChatService(),
+            notificationCentreService: MockNotificationCentreService(),
             versionProvider: MockAppVersionProvider()
         )
 
@@ -346,6 +352,7 @@ struct HomeCoordinatorTests {
             localAuthorityService: MockLocalAuthorityService(),
             userDefaultsService: MockUserDefaultsService(),
             chatService: MockChatService(),
+            notificationCentreService: MockNotificationCentreService(),
             versionProvider: MockAppVersionProvider()
         )
 
@@ -390,6 +397,7 @@ struct HomeCoordinatorTests {
             localAuthorityService: MockLocalAuthorityService(),
             userDefaultsService: MockUserDefaultsService(),
             chatService: MockChatService(),
+            notificationCentreService: MockNotificationCentreService(),
             versionProvider: MockAppVersionProvider()
         )
 
@@ -435,6 +443,7 @@ struct HomeCoordinatorTests {
             localAuthorityService: MockLocalAuthorityService(),
             userDefaultsService: MockUserDefaultsService(),
             chatService: MockChatService(),
+            notificationCentreService: MockNotificationCentreService(),
             versionProvider: MockAppVersionProvider()
         )
 

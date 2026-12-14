@@ -13,6 +13,7 @@ struct LaunchCoordinatorTests {
         let mockViewControllerBuilder = ViewControllerBuilder.mock
         let mockAppLaunchService = MockAppLaunchService()
         let mockAnalytics = MockAnalyticsService()
+        let mockNotificationCentreService = MockNotificationCentreService()
         let expectedTopics = TopicResponseItem.arrangeMultiple
         let expectedResponse = AppLaunchResponse(
             configResult: .success(.arrange),
@@ -28,6 +29,7 @@ struct LaunchCoordinatorTests {
                 viewControllerBuilder: mockViewControllerBuilder,
                 appLaunchService: mockAppLaunchService,
                 anayticsService: mockAnalytics,
+                notificationCentreService: mockNotificationCentreService,
                 completion: continuation.resume
             )
 
