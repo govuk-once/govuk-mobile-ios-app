@@ -141,6 +141,7 @@ struct DrivingLicenceTests {
             driverFullAddress: nil,
             tokenValidToDate: nil,
             licenceStatus: .valid,
+            statusQualifier: nil,
             entitlements: [entitlement]
         )
 

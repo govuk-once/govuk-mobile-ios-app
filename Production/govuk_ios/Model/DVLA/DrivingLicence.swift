@@ -13,6 +13,7 @@ struct DrivingLicence: Codable {
     let driverFullAddress: String?
     let tokenValidToDate: Date?
     let licenceStatus: DrivingLicenceStatus
+    let statusQualifier: LicenceStatusQualifier?
     let entitlements: [Entitlement]
 
     enum CodingKeys: String, CodingKey {
@@ -24,6 +25,7 @@ struct DrivingLicence: Codable {
         case driverFullAddress = "driverFullAddress"
         case tokenValidToDate = "tokenValidToDate"
         case licenceStatus = "licenceStatus"
+        case statusQualifier = "statusQualifier"
         case entitlements = "entitlements"
     }
 }
@@ -87,5 +89,22 @@ enum DrivingLicenceStatus: String, Codable {
         let container = try decoder.singleValueContainer()
         let rawValue = try container.decode(String.self)
         self = DrivingLicenceStatus(rawValue: rawValue) ?? .unknown
+    }
+}
+
+enum LicenceStatusQualifier: String, Codable, Equatable {
+    case forReassessmentOnly = "For re-assessment only"
+    case photoLicenceInvitationSent = "Photo licence invitation sent"
+    case shortPeriodDisqualification = "Short period disqualification"
+    case untilTestPassed = "Until test passed"
+    case untilExtendedTestPassed = "Until extended test passed"
+    case pendingSentence = "Pending sentence"
+    case forLife = "For life"
+    case unknown
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        let rawValue = try container.decode(String.self)
+        self = LicenceStatusQualifier(rawValue: rawValue) ?? .unknown
     }
 }

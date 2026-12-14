@@ -65,7 +65,17 @@ class DrivingLicenceViewModel: ObservableObject {
         }
     }
 
+    /// Updates `viewState` for a fetched licence.
+    ///
+    /// 1. Checks `statusQualifier` for unavailable states (`"Photo invitation sent"` or `"For reassessment"`).
+    /// 2. Evaluates `licenceStatus` to load the licence or display the matching notice state.
     private func handleSuccessfulFetch(of drivingLicence: DrivingLicence) {
+        if hasUnavailableStatusQualifier(for: drivingLicence) {
+            viewState = .notice(licenceNotAvailableNoticeViewModel)
+            hasLoadedLicence = true
+            return
+        }
+
         switch drivingLicence.licenceStatus {
         case .valid, .expired:
             viewState = .loaded(makeLoadedState(for: drivingLicence))
@@ -93,6 +103,26 @@ class DrivingLicenceViewModel: ObservableObject {
             viewState = .notice(licenceNotAvailableNoticeViewModel)
         case .networkUnavailable, .serviceUnavailable, .unrecognisedAPIError, .decodingError:
             viewState = .error(drivingLicenceErrorViewModel)
+        }
+    }
+
+    /// Checks `statusQualifier` for values that require the "Not available" notice
+    /// (`.photoLicenceInvitationSent` or `.forReassessmentOnly`).
+    private func hasUnavailableStatusQualifier(for drivingLicence: DrivingLicence) -> Bool {
+        guard let statusQualifier = drivingLicence.statusQualifier else {
+            return false
+        }
+
+        switch statusQualifier {
+        case .photoLicenceInvitationSent, .forReassessmentOnly:
+            return true
+        case .shortPeriodDisqualification,
+                .untilTestPassed,
+                .untilExtendedTestPassed,
+                .pendingSentence,
+                .forLife,
+                .unknown:
+            return false
         }
     }
 
