@@ -11,7 +11,7 @@ class LicenceCategoriesListViewSnapshotTests: SnapshotTestCase {
     // MARK: - Full list (both sections + links)
 
     func test_fullList_light_rendersCorrectly() {
-        let hostingViewController = HostingViewController(rootView: LicenceCategoriesView(viewModel: fullListViewModel))
+        let hostingViewController = HostingViewController(rootView: LicenceCategoriesView(viewModel: .mixedCategories))
         VerifySnapshotInNavigationController(
             viewController: hostingViewController,
             mode: .light,
@@ -20,7 +20,7 @@ class LicenceCategoriesListViewSnapshotTests: SnapshotTestCase {
     }
 
     func test_fullList_dark_rendersCorrectly() {
-        let hostingViewController = HostingViewController(rootView: LicenceCategoriesView(viewModel: fullListViewModel))
+        let hostingViewController = HostingViewController(rootView: LicenceCategoriesView(viewModel: .mixedCategories))
         VerifySnapshotInNavigationController(
             viewController: hostingViewController,
             mode: .dark,
@@ -39,11 +39,7 @@ class LicenceCategoriesListViewSnapshotTests: SnapshotTestCase {
                 ])
             ],
             provisionallyEntitledToDrive: [],
-            actions: CategoriesActions(
-                didSelectAction: { _ in },
-                openURLAction: { _ in },
-                dismissAction: {}
-            ),
+            actions: .empty,
             links: [
                 CategoryLink(text: "Check penalty points", url: URL(string: "https://www.gov.uk/penalty-points-endorsements")!)
             ],
@@ -66,11 +62,7 @@ class LicenceCategoriesListViewSnapshotTests: SnapshotTestCase {
             ],
             provisionallyEntitledToDrive: [],
             showsRowHighlight: false,
-            actions: CategoriesActions(
-                didSelectAction: nil,
-                openURLAction: nil,
-                dismissAction: {}
-            ),
+            actions: .empty,
             links: [],
             analyticsService: MockAnalyticsService()
         )
@@ -82,10 +74,32 @@ class LicenceCategoriesListViewSnapshotTests: SnapshotTestCase {
         )
     }
 
-    // MARK: - Helpers
+    func test_expiredCategories_light_rendersCorrectly() {
+        let viewModel = LicenceCategoriesViewModel.someExpiredCategories
+        let view = LicenceCategoriesView(viewModel: viewModel)
+        let viewController = HostingViewController(rootView: view)
+        VerifySnapshotInNavigationController(
+            viewController: viewController,
+            mode: .light
+        )
+    }
 
-    private var fullListViewModel: LicenceCategoriesViewModel {
-        LicenceCategoriesViewModel(
+    func test_expiredCategories_dark_rendersCorrectly() {
+        let viewModel = LicenceCategoriesViewModel.someExpiredCategories
+        let view = LicenceCategoriesView(viewModel: viewModel)
+        let viewController = HostingViewController(rootView: view)
+        VerifySnapshotInNavigationController(
+            viewController: viewController,
+            mode: .dark
+        )
+    }
+}
+
+// MARK: - Helpers
+
+extension LicenceCategoriesViewModel {
+    static var mixedCategories: LicenceCategoriesViewModel {
+        .init(
             entitledToDrive: [
                 EntitlementGroup(group: .cars, entitlements: [
                     .arrange(categoryCode: "B"),
@@ -100,11 +114,7 @@ class LicenceCategoriesListViewSnapshotTests: SnapshotTestCase {
                     .arrange(categoryCode: "A", categoryType: .provisional)
                 ])
             ],
-            actions: CategoriesActions(
-                didSelectAction: { _ in },
-                openURLAction: { _ in },
-                dismissAction: {}
-            ),
+            actions: .empty,
             links: [
                 CategoryLink(
                     text: "Check penalty points",
@@ -116,6 +126,44 @@ class LicenceCategoriesListViewSnapshotTests: SnapshotTestCase {
                 )
             ],
             analyticsService: MockAnalyticsService()
+        )
+    }
+
+    static var someExpiredCategories: LicenceCategoriesViewModel {
+        .init(
+            entitledToDrive: [
+                EntitlementGroup(group: .cars, entitlements: [
+                    .arrange(categoryCode: "B"),
+                    .arrange(categoryCode: "BE", categoryStatus: .expired)
+                ]),
+            ],
+            provisionallyEntitledToDrive: [
+                EntitlementGroup(group: .motorcycles, entitlements: [
+                    .arrange(categoryCode: "A", categoryType: .provisional, categoryStatus: .expired)
+                ])
+            ],
+            actions: .empty,
+            links: [
+                CategoryLink(
+                    text: "Check penalty points",
+                    url: URL(string: "https://www.gov.uk/penalty-points-endorsements")!
+                ),
+                CategoryLink(
+                    text: "Driving theory test",
+                    url: URL(string: "https://www.gov.uk/theory-test")!
+                )
+            ],
+            analyticsService: MockAnalyticsService()
+        )
+    }
+}
+
+extension CategoriesActions {
+    static var empty: CategoriesActions {
+        .init(
+            didSelectAction: { _ in },
+            openURLAction: { _ in },
+            dismissAction: {}
         )
     }
 }

@@ -13,11 +13,11 @@ struct EntitlementRowView: View {
         Group {
             if let onSelect {
                 Button(action: onSelect) {
-                    EntitlementRowContentView(metadata: metadata)
+                    EntitlementRowContentView(entitlement: entitlement)
                 }
                 .buttonStyle(RowHighlightButtonStyle(showsHighlight: showsHighlight))
             } else {
-                EntitlementRowContentView(metadata: metadata)
+                EntitlementRowContentView(entitlement: entitlement)
             }
         }
         .accessibilityElement(children: .combine)

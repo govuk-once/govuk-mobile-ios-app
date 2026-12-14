@@ -102,6 +102,29 @@ struct EntitlementMapperTests {
         ])
     }
 
+    @Test(arguments: [
+        CategoryStatus.revoked,
+        .revokedUntilTestPass,
+        .revokedForMedicalReasons,
+        .surrendered,
+        .disqualified,
+        .disqualifiedUntilTestPass,
+        .disqualifiedUntilExtendedTestPass,
+        .suspended,
+        .lapsed,
+        .refused,
+        .refusedForMedicalReasons
+    ])
+    func map_withNonValidAndNonExpiredStatus_excludesFromAllGroups(status: CategoryStatus) {
+        let full = Entitlement.arrange(categoryCode: "B", categoryType: .full, categoryStatus: status)
+        let provisional = Entitlement.arrange(categoryCode: "A", categoryType: .provisional, categoryStatus: status)
+
+        let result = sut.map(entitlements: [full, provisional])
+
+        #expect(result.entitledToDrive.isEmpty)
+        #expect(result.provisionallyEntitledToDrive.isEmpty)
+    }
+
     // MARK: - Case Insensitivity
 
     @Test
