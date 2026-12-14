@@ -165,6 +165,39 @@ struct DrivingLicenceViewModelTests {
         #expect(trackedEvent.params?["type"] as? String == "Button")
     }
 
+    @Test(arguments: [
+            "Photo licence invitation sent",
+            "For reassessment"
+        ])
+        func viewDidAppear_fetchLicenceSuccess_unavailableStatusQualifier_createsNotAvailableNoticeViewModel(
+            statusQualifier: String
+        ) async throws {
+            let mockDriverDetailsURLString = "https://dvla.gov.uk/driver-details"
+            mockDvlaService._stubbedFetchDrivingLicenceResult = .success(
+                .arrange(licenceStatus: .valid, statusQualifier: statusQualifier)
+            )
+            mockConfigService._dvlaUrls = .arrange(driverDetails: mockDriverDetailsURLString)
+            let sut = makeSUT()
+
+            await sut.viewDidAppear()
+
+            var licenceNoticeViewModel: DrivingLicenceNoticeViewModel?
+            if case .notice(let notice) = sut.viewState {
+                licenceNoticeViewModel = notice
+            }
+            let unwrappedNotice = try #require(licenceNoticeViewModel)
+            #expect(unwrappedNotice.title == String(localized: .DVLA.licenceNotAvailableTitle))
+            #expect(unwrappedNotice.body == String(localized: .DVLA.licenceNotAvailableBody))
+
+            unwrappedNotice.action?.handler()
+            let trackedEvent = try #require(mockAnalyticsService._trackedEvents.first)
+            #expect(trackedEvent.name == "Navigation")
+            #expect(trackedEvent.params?["text"] as? String == String(localized: .DVLA.licenceNotAvailableButtonTitle))
+            #expect(trackedEvent.params?["url"] as? String == mockDriverDetailsURLString)
+            #expect(trackedEvent.params?["section"] as? String == "Driving")
+            #expect(trackedEvent.params?["type"] as? String == "Button")
+        }
+
     @Test
     func viewDidAppear_fetchLicenceFailure_licenceNotFound_createsNoticeViewModel() async {
         mockDvlaService._stubbedFetchDrivingLicenceResult = .failure(.notFound())
