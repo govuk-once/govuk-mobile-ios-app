@@ -166,11 +166,11 @@ struct DrivingLicenceViewModelTests {
     }
 
     @Test(arguments: [
-            "Photo licence invitation sent",
-            "For reassessment"
+        LicenceStatusQualifier.photoLicenceInvitationSent,
+        LicenceStatusQualifier.forReassessmentOnly
         ])
         func viewDidAppear_fetchLicenceSuccess_unavailableStatusQualifier_createsNotAvailableNoticeViewModel(
-            statusQualifier: String
+            statusQualifier: LicenceStatusQualifier
         ) async throws {
             let mockDriverDetailsURLString = "https://dvla.gov.uk/driver-details"
             mockDvlaService._stubbedFetchDrivingLicenceResult = .success(

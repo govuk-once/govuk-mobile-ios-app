@@ -107,12 +107,21 @@ class DrivingLicenceViewModel: ObservableObject {
     }
 
     /// Checks `statusQualifier` for values that require the "Not available" notice
-    /// (`"Photo licence invitation sent"` or `"For reassessment"`).
+    /// (`.photoLicenceInvitationSent` or `.forReassessmentOnly`).
     private func hasUnavailableStatusQualifier(for drivingLicence: DrivingLicence) -> Bool {
-        switch drivingLicence.statusQualifier {
-        case "Photo licence invitation sent", "For reassessment":
+        guard let statusQualifier = drivingLicence.statusQualifier else {
+            return false
+        }
+
+        switch statusQualifier {
+        case .photoLicenceInvitationSent, .forReassessmentOnly:
             return true
-        default:
+        case .shortPeriodDisqualification,
+                .untilTestPassed,
+                .untilExtendedTestPassed,
+                .pendingSentence,
+                .forLife,
+                .unknown:
             return false
         }
     }
