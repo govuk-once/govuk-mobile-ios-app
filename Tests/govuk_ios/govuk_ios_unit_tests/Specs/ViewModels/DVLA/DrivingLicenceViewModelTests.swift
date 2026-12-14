@@ -198,6 +198,48 @@ struct DrivingLicenceViewModelTests {
             #expect(trackedEvent.params?["type"] as? String == "Button")
         }
 
+    // MARK: - Available / Non-Unavailable Status Qualifier Tests
+    @Test
+    func viewDidAppear_fetchLicenceSuccess_nilStatusQualifier_loadsLicence() async throws {
+        mockDvlaService._stubbedFetchDrivingLicenceResult = .success(
+            .arrange(licenceStatus: .valid, statusQualifier: nil)
+        )
+        let sut = makeSUT()
+
+        await sut.viewDidAppear()
+
+        var loadedState: DrivingLicenceViewModel.LoadedState?
+        if case .loaded(let state) = sut.viewState {
+            loadedState = state
+        }
+        #expect(loadedState != nil)
+    }
+
+    @Test(arguments: [
+        LicenceStatusQualifier.shortPeriodDisqualification,
+        .untilTestPassed,
+        .untilExtendedTestPassed,
+        .pendingSentence,
+        .forLife,
+        .unknown
+    ])
+    func viewDidAppear_fetchLicenceSuccess_nonUnavailableStatusQualifier_loadsLicence(
+        statusQualifier: LicenceStatusQualifier
+    ) async throws {
+        mockDvlaService._stubbedFetchDrivingLicenceResult = .success(
+            .arrange(licenceStatus: .valid, statusQualifier: statusQualifier)
+        )
+        let sut = makeSUT()
+
+        await sut.viewDidAppear()
+
+        var loadedState: DrivingLicenceViewModel.LoadedState?
+        if case .loaded(let state) = sut.viewState {
+            loadedState = state
+        }
+        #expect(loadedState != nil)
+    }
+
     @Test
     func viewDidAppear_fetchLicenceFailure_licenceNotFound_createsNoticeViewModel() async {
         mockDvlaService._stubbedFetchDrivingLicenceResult = .failure(.notFound())
