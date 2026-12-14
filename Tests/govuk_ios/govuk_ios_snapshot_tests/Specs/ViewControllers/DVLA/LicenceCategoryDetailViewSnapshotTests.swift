@@ -39,6 +39,40 @@ class LicenceCategoryDetailViewSnapshotTests: SnapshotTestCase {
         )
     }
 
+    func test_categoryIsExpired_light_rendersCorrectly() {
+        let expiredEntitlement = Entitlement.arrange(categoryStatus: .expired)
+        let viewModel = LicenceCategoryDetailViewModel(
+            entitlement: expiredEntitlement,
+            analyticsService: MockAnalyticsService(),
+            dismissAction: {}
+        )
+        let view = LicenceCategoryDetailView(viewModel: viewModel)
+        let hostingViewController = HostingViewController(
+            rootView: view
+        )
+        VerifySnapshotInNavigationController(
+            viewController: hostingViewController,
+            mode: .light
+        )
+    }
+
+    func test_categoryIsExpired_dark_rendersCorrectly() {
+        let expiredEntitlement = Entitlement.arrange(categoryStatus: .expired)
+        let viewModel = LicenceCategoryDetailViewModel(
+            entitlement: expiredEntitlement,
+            analyticsService: MockAnalyticsService(),
+            dismissAction: {}
+        )
+        let view = LicenceCategoryDetailView(viewModel: viewModel)
+        let hostingViewController = HostingViewController(
+            rootView: view
+        )
+        VerifySnapshotInNavigationController(
+            viewController: hostingViewController,
+            mode: .dark
+        )
+    }
+
     func test_noRestrictions_light_rendersCorrectly() {
         let entitlement = Entitlement.arrange(restrictions: [])
         let viewModel = LicenceCategoryDetailViewModel(

@@ -20,6 +20,10 @@ class LicenceCategoryDetailViewModel: ObservableObject {
         displayMetadata.group.title
     }
 
+    var isCategoryExpired: Bool {
+        entitlement.categoryStatus == .expired
+    }
+
     var categoryIcon: ImageResource? {
         displayMetadata.image
     }

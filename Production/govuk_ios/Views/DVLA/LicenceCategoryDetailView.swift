@@ -14,6 +14,9 @@ struct LicenceCategoryDetailView: View {
                 Text(viewModel.categoryGroupTitle)
                     .font(.govUK.title1Bold)
                     .accessibilityAddTraits(.isHeader)
+                if viewModel.isCategoryExpired {
+                    expiredView
+                }
                 Text(.DVLA.categoryTitle)
                     .padding(.top, 36)
                 HStack {
@@ -74,6 +77,18 @@ struct LicenceCategoryDetailView: View {
         }
     }
 
+    private var expiredView: some View {
+        HStack(spacing: 6) {
+            Circle()
+                .frame(width: 12, height: 12)
+                .foregroundStyle(Color(uiColor: .accentPurple))
+            Text(.DVLA.expired)
+                .font(.govUK.bodySemibold)
+                .foregroundStyle(Color(uiColor: .govUK.text.primary))
+        }
+        .padding(.top, 20)
+    }
+
     @ViewBuilder
     private var restrictionListView: some View {
         if !viewModel.restrictionRows.isEmpty {
@@ -128,6 +143,7 @@ Vehicles weighing over 3,500 kg (with a trailer up to 750 kg), with no more than
 8 passengers and driver
 """,
         categoryType: .full,
+        categoryStatus: .valid,
         fromDate: Date(),
         expiryDate: Date().addingTimeInterval(1800000),
         restrictions: [

@@ -49,6 +49,7 @@ struct Entitlement: Identifiable, Codable, Equatable {
     let categoryCode: String
     let categoryLegalLiteral: String
     let categoryType: CategoryType
+    let categoryStatus: CategoryStatus
     let fromDate: Date
     let expiryDate: Date
     let restrictions: [EntitlementRestriction]
@@ -57,6 +58,7 @@ struct Entitlement: Identifiable, Codable, Equatable {
         case categoryCode
         case categoryLegalLiteral
         case categoryType
+        case categoryStatus
         case fromDate
         case expiryDate
         case restrictions
@@ -67,6 +69,22 @@ extension Entitlement {
     var group: LicenceCategoryGroup? {
         LicenceCategory(code: categoryCode)?.group
     }
+}
+
+enum CategoryStatus: String, Codable {
+    case valid = "Valid"
+    case revoked = "Revoked"
+    case revokedUntilTestPass = "Revoked until Test Pass"
+    case revokedForMedicalReasons = "Revoked for medical reasons"
+    case expired = "Expired"
+    case surrendered = "Surrendered"
+    case disqualified = "Disqualified"
+    case disqualifiedUntilTestPass = "Disqualified until Test Pass"
+    case disqualifiedUntilExtendedTestPass = "Disqualified until Extended Test Pass"
+    case suspended = "Suspended"
+    case lapsed = "Lapsed"
+    case refused = "Refused"
+    case refusedForMedicalReasons = "Refused for medical reasons"
 }
 
 enum DrivingLicenceStatus: String, Codable {
