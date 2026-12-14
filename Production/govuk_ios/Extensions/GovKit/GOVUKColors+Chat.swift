@@ -30,13 +30,6 @@ extension GOVUKColors.Fills {
             dark: .blueShade80
         )
     }()
-
-    public static let surfaceChatOnboardingListBackground: UIColor = {
-        .init(
-            light: .blueTint90,
-            dark: .blueShade70
-        )
-    }()
 }
 
 extension GOVUKColors.Strokes {
@@ -65,13 +58,6 @@ extension GOVUKColors.Strokes {
             .init(
                 light: .grey300,
                 dark: .blueTint25
-            )
-        }()
-
-        public static let chatOnboardingListDivider: UIColor = {
-            .init(
-                light: .blueTint80,
-                dark: .blueShade50
             )
         }()
 }

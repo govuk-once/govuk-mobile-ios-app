@@ -143,9 +143,9 @@ extension ChatCellViewModel {
         switch type {
         case .question:
             Color(UIColor.govUK.fills.surfaceChatQuestion)
-        case .sending, .pendingAnswer:
+        case .sending, .pendingAnswer, .intro:
             Color(UIColor.clear)
-        case .answer, .intro:
+        case .answer:
             Color(UIColor.govUK.fills.surfaceChatAnswer)
         }
     }

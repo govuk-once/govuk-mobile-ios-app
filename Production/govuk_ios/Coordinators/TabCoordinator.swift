@@ -20,11 +20,7 @@ class TabCoordinator: BaseCoordinator,
         }
     )
     private lazy var settingsCoordinator = coordinatorBuilder.settings
-    private lazy var chatCoordinator = coordinatorBuilder.chat(
-        cancelOnboardingAction: { [weak self] in
-            self?.selectTabByIndex(index: self?.previousTabIndex ?? 0)
-        }
-    )
+    private lazy var chatCoordinator = coordinatorBuilder.chat
 
     private var previousTabIndex = 0
     private var currentTabIndex = 0
@@ -108,12 +104,6 @@ class TabCoordinator: BaseCoordinator,
     private func selectTabIndex(for navigationController: UINavigationController) {
         let index = tabController.viewControllers?.firstIndex(of: navigationController)
         tabController.selectedIndex = index ?? 0
-        previousTabIndex = currentTabIndex
-        currentTabIndex = tabController.selectedIndex
-    }
-
-    private func selectTabByIndex(index: Int) {
-        tabController.selectedIndex = index
         previousTabIndex = currentTabIndex
         currentTabIndex = tabController.selectedIndex
     }

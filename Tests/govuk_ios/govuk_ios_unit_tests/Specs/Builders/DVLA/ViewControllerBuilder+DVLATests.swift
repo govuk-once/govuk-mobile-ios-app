@@ -93,6 +93,7 @@ struct ViewControllerBuilderDVLATests {
 
         let rootView = (result as? HostingViewController<LicenceCategoriesView>)?.rootView
         #expect(rootView != nil)
+        #expect(result.hidesBottomBarWhenPushed == true)
     }
 
     @Test

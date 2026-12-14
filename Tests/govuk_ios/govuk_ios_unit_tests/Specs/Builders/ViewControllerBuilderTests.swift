@@ -343,51 +343,6 @@ struct ViewControllerBuilderTests {
     }
 
     @Test
-    func chatInfoOnboarding_returnsExpectedResult() {
-        let subject = ViewControllerBuilder()
-        let result = subject.chatInfoOnboarding(
-            analyticsService: MockAnalyticsService(),
-            completionAction: { },
-            cancelOnboardingAction: { }
-        )
-
-        let rootView =
-        (result as? HostingViewController<InfoView<ChatInfoOnboardingViewModel>>)?.rootView
-        #expect(rootView != nil)
-    }
-
-    @Test
-    func chatConsentOnboarding_returnsExpectedResult() {
-        let subject = ViewControllerBuilder()
-        let result = subject.chatConsentOnboarding(
-            analyticsService: MockAnalyticsService(),
-            chatService: MockChatService(),
-            cancelOnboardingAction: { },
-            completionAction: { }
-        )
-
-        let rootView =
-        (result as? HostingViewController<InfoView<ChatConsentOnboardingViewModel>>)?.rootView
-        #expect(rootView != nil)
-    }
-
-    @Test
-    func chatTermsOnboarding_returnsExpectedResult() {
-        let subject = ViewControllerBuilder()
-        let result = subject.chatTermsOnboarding(
-            analyticsService: MockAnalyticsService(),
-            chatService: MockChatService(),
-            cancelOnboardingAction: { },
-            completionAction: { },
-            openURLAction: { _ in }
-        )
-
-        let rootView =
-        (result as? HostingViewController<InfoView<ChatTermsOnboardingViewModel>>)?.rootView
-        #expect(rootView != nil)
-    }
-
-    @Test
     func serviceAccountLinking_returnsExpectedResult() {
         let subject = ViewControllerBuilder()
         let result = subject.serviceAccountLinking(

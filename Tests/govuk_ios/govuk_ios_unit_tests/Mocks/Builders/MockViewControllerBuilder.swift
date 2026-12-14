@@ -343,44 +343,6 @@ class MockViewControllerBuilder: ViewControllerBuilder {
         return _stubbedErrorController ?? UIViewController()
     }
 
-    var _receivedChatInfoOnboardingCompletionAction: (() -> Void)?
-    var _receivedChatInfoOnboardingCancelAction: (() -> Void)?
-    var _stubbedChatInfoOnboardingController: UIViewController?
-    override func chatInfoOnboarding(
-        analyticsService: AnalyticsServiceInterface,
-        completionAction: @escaping () -> Void,
-        cancelOnboardingAction: @escaping () -> Void
-    ) -> UIViewController {
-        _receivedChatInfoOnboardingCompletionAction = completionAction
-        _receivedChatInfoOnboardingCancelAction = cancelOnboardingAction
-        return _stubbedChatInfoOnboardingController ?? UIViewController()
-    }
-
-    var _stubbedChatConsentOnboardingController: UIViewController?
-    var _receivedStartTermsAction: (() -> Void)?
-    override func chatConsentOnboarding(
-        analyticsService: AnalyticsServiceInterface,
-        chatService: ChatServiceInterface,
-        cancelOnboardingAction: @escaping () -> Void,
-        completionAction: @escaping () -> Void
-    ) -> UIViewController {
-        _receivedStartTermsAction = completionAction
-        return _stubbedChatConsentOnboardingController ?? UIViewController()
-    }
-
-    var _stubbedChatTermsOnboardingController: UIViewController?
-    var _receivedTermsOpenUrlAction: ((URL) -> Void)?
-    override func chatTermsOnboarding(
-        analyticsService: AnalyticsServiceInterface,
-        chatService: ChatServiceInterface,
-        cancelOnboardingAction: @escaping () -> Void,
-        completionAction: @escaping () -> Void,
-        openURLAction: @escaping (URL) -> Void
-    ) -> UIViewController {
-        _receivedTermsOpenUrlAction = openURLAction
-        return _stubbedChatTermsOnboardingController ?? UIViewController()
-    }
-
     var _stubbedServiceAccountLinkingController: UIViewController?
     var _receivedServiceAccountLinkingCompleteAction: (() -> Void)?
     var _receivedServiceAccountLinkingDismissAction: (() -> Void)?

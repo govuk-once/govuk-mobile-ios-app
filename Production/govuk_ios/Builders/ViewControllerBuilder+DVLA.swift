@@ -164,7 +164,9 @@ extension ViewControllerBuilder: DVLAViewControllerBuilding {
                                             analyticsService: analyticsService)
 
         let view = LicenceCategoriesView(viewModel: viewModel)
-        return HostingViewController(rootView: view)
+        let viewController = HostingViewController(rootView: view)
+        viewController.hidesBottomBarWhenPushed = true
+        return viewController
     }
 
     // MARK: -
