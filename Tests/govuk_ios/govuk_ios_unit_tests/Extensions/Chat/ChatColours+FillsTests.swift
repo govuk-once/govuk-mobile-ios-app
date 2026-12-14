@@ -63,20 +63,6 @@ struct ChatColours_fillsTests {
         #expect(result.darkMode == .blueShade80)
     }
 
-    @Test
-    func surfaceChatOnboardingListBackground_light_returnsExpectedResult() {
-        let result = UIColor.govUK.fills.surfaceChatOnboardingListBackground
-
-        #expect(result.lightMode == .blueTint90)
-    }
-
-    @Test
-    func surfaceChatOnboardingListBackground_dark_returnsExpectedResult() {
-        let result = UIColor.govUK.fills.surfaceChatOnboardingListBackground
-
-        #expect(result.darkMode == .blueShade70)
-    }
-
 }
 
 

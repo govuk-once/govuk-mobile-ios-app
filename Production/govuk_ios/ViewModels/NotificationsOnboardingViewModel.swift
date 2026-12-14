@@ -21,16 +21,14 @@ class NotificationsOnboardingViewModel: ObservableObject {
         self.viewPrivacyAction = viewPrivacyAction
     }
 
-    let title: String = String.notifications.localized(
-        "onboardingTitle"
-    )
-    let body: String = String.notifications.localized("onboardingBody")
-    let privacyPolicyLinkTitle: String = String.notifications.localized(
-        "onboardingPrivacyButtonTitle"
+    let title: String = String(localized: .Notifications.onboardingTitle)
+    let body: String = String(localized: .Notifications.onboardingBody)
+    let privacyPolicyLinkTitle: String = String(
+        localized: .Notifications.onboardingPrivacyButtonTitle
     )
 
     var primaryButtonViewModel: GOVUKButton.ButtonViewModel {
-        let localTitle = String.notifications.localized("onboardingAcceptButtonTitle")
+        let localTitle = String(localized: .Notifications.onboardingAcceptButtonTitle)
         return .init(
             localisedTitle: localTitle,
             action: { [weak self] in
@@ -41,7 +39,7 @@ class NotificationsOnboardingViewModel: ObservableObject {
     }
 
     var secondaryButtonViewModel: GOVUKButton.ButtonViewModel {
-        let localTitle = String.notifications.localized("onboardingSkipButtonTitle")
+        let localTitle = String(localized: .Notifications.onboardingSkipButtonTitle)
         return .init(
             localisedTitle: localTitle,
             action: { [weak self] in

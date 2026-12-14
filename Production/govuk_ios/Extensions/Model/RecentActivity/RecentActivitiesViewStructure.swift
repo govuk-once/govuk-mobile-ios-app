@@ -9,11 +9,11 @@ import CoreData
      var sections: [RecentActivitySection] {
          let localSections = [
             RecentActivitySection(
-                title: String.recentActivity.localized("recentActivitiesTodaysListTitle"),
+                title: String(localized: .RecentActivity.recentActivitiesTodaysListTitle),
                 items: todaysActivites
             ),
             RecentActivitySection(
-                title: String.recentActivity.localized("recentActivityCurrentMonthItems"),
+                title: String(localized: .RecentActivity.recentActivityCurrentMonthItems),
                 items: currentMonthActivities
             )
          ] + orderedRecents()

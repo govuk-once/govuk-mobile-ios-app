@@ -15,8 +15,8 @@ struct ResolvedDeeplinkRoute {
     }
 
     @MainActor
-    func action() {
-        route.action(
+    func action() throws {
+        try route.action(
             parent: parent,
             params: parameters
         )

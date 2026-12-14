@@ -34,8 +34,6 @@ struct LicenceCategoriesCoordinatorTests {
 
         #expect(mockNavigationController._pushedViewController == expectedViewController)
         #expect(mockNavigationController.viewControllers.last == expectedViewController)
-        #expect(expectedViewController.navigationItem.largeTitleDisplayMode == .always)
-        #expect(mockNavigationController._prefersLargeTitles == true)
         #expect(mockViewControllerBuilder._receivedLicenceCategoryListEntitlements == expectedEntitlements)
         #expect(mockViewControllerBuilder._receivedLicenceCategoryListAnalyticsService as? MockAnalyticsService === mockAnalyticsService)
         #expect(mockViewControllerBuilder._receivedLicenceCategoryListConfigService as? MockAppConfigService === mockConfigService)

@@ -30,12 +30,11 @@ final class ServiceAccountLinkingViewModel: ObservableObject {
     }
 
     private var accountName: String {
-        accountType == .dvla ? String.dvla.localized("accountName") : ""
+        accountType == .dvla ? String(localized: .DVLA.accountName) : ""
     }
 
     var title: String {
-        let format = String.serviceAccount.localized("accountLinkingTitle")
-        return String.localizedStringWithFormat(format, accountName)
+        String(localized: .ServiceAccount.accountLinkingTitle(accountName))
     }
 
     func linkAccount() {
@@ -87,8 +86,7 @@ final class ServiceAccountLinkingViewModel: ObservableObject {
             .localized("accountLinkingErrorPrimaryButtonTitle")
         let secondaryButtonTitle = String.serviceAccount
             .localized("accountLinkingErrorSecondaryButtonTitle")
-        let subtitleFormat = String.serviceAccount.localized("accountLinkingErrorSubtitle")
-        let subtitle = String.localizedStringWithFormat(subtitleFormat, accountName)
+        let subtitle = String(localized: .ServiceAccount.accountLinkingErrorSubtitle(accountName))
 
         return ErrorViewModel(
             analyticsService: analyticsService,

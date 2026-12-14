@@ -24,6 +24,7 @@ struct LicenceCategoryDetailViewModelTests {
         #expect(sut.categoryCode == "B")
         #expect(sut.validFrom == "1 January 1995")
         #expect(sut.validTo == "2 February 2040")
+        #expect(sut.categoryDescriptionTitle == String(localized: .DVLA.fullCategoryDescriptionTitle))
         #expect(sut.categoryDescription == "mock category legal literal")
     }
 
@@ -44,6 +45,17 @@ struct LicenceCategoryDetailViewModelTests {
         let firstRestrictionRow = try #require(sut.restrictionRows.first)
         #expect(firstRestrictionRow.code == "01")
         #expect(firstRestrictionRow.description == "mock restriction 1")
+    }
+
+    @Test
+    func categoryDescriptionTitle_whenCategoryTypeIsProvisional_returnsExpectedValue() {
+        let mockEntitlement = Entitlement.arrange(categoryType: .provisional)
+        let sut = LicenceCategoryDetailViewModel(
+            entitlement: mockEntitlement,
+            analyticsService: MockAnalyticsService(),
+            dismissAction: {}
+        )
+        #expect(sut.categoryDescriptionTitle == String(localized: .DVLA.provisionalCategoryDescriptionTitle))
     }
 
     @Test

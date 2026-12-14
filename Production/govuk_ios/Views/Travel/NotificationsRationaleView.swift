@@ -60,7 +60,7 @@ struct NotificationsRationaleView: View {
                     .font(Font(UIFont.govUK.largeTitleBold))
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity, alignment: .center)
-                    .accessibilityLabel(Text(viewModel.title))
+                    .accessibilityLabel(viewModel.title)
                     .padding([.trailing, .leading], 16)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilitySortPriority(1)
@@ -69,7 +69,7 @@ struct NotificationsRationaleView: View {
                     .font(Font(UIFont.govUK.body))
                     .foregroundColor(Color(UIColor.govUK.text.primary))
                     .multilineTextAlignment(.center)
-                    .accessibilityLabel(Text(viewModel.body))
+                    .accessibilityLabel(viewModel.body)
                     .padding([.leading, .trailing], 16)
                     .accessibilitySortPriority(0)
 
@@ -82,7 +82,7 @@ struct NotificationsRationaleView: View {
                             .foregroundColor(Color(UIColor.govUK.text.linkSecondary))
                             .font(Font.govUK.body)
                             .multilineTextAlignment(.center)
-                            .accessibilityHint(Text(String.common.localized("openWebLinkHint")))
+                            .accessibilityHint(String.common.localized("openWebLinkHint"))
                             .accessibilityAddTraits(.isLink)
                             .padding(.vertical, 11)
 
@@ -104,7 +104,7 @@ struct NotificationsRationaleView: View {
     private var backButton: some ToolbarContent {
         ToolbarItem(placement: ToolbarItemPlacement.cancellationAction) {
             Button {
-                viewModel.dismissSheetAction()
+                viewModel.backButtonAction()
             } label: {
                 Image(systemName: "chevron.left")
                     .foregroundStyle(Color(uiColor: .govUK.text.primary))

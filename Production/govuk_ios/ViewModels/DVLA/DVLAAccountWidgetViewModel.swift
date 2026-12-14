@@ -120,10 +120,10 @@ class DVLAAccountWidgetViewModel: ObservableObject {
     }
 
     private var linkCardViewModel: ServiceAccountLinkCardViewModel {
-        let linkCardTitle = String.dvla.localized("dvlaAccountLinkCardTitle")
+        let linkCardTitle = String(localized: .DVLA.dvlaAccountLinkCardTitle)
         return ServiceAccountLinkCardViewModel(
             title: linkCardTitle,
-            subtitle: String.dvla.localized("dvlaAccountLinkCardSubtitle"),
+            subtitle: String(localized: .DVLA.dvlaAccountLinkCardSubtitle),
             action: { [weak self] in
                 self?.trackLinkAccountNavigationEvent(title: linkCardTitle)
                 self?.actions.linkAction()

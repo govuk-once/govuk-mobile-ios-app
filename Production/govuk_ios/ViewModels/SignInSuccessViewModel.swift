@@ -15,7 +15,7 @@ final class SignInSuccessViewModel: InfoViewModelInterface {
     var trackingTitle: String { "" }
 
     var title: String {
-        String.onboarding.localized("successfulSignInTitle")
+        String(localized: .Onboarding.successfulSignInTitle)
     }
 
     var primaryButtonTitle: String {

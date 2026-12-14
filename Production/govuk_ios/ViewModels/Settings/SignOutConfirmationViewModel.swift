@@ -3,8 +3,8 @@ import GovKit
 import GovKitUI
 
 final class SignOutConfirmationViewModel {
-    let title: String = String.signOut.localized("signOutTitle")
-    let subTitle: String = String.signOut.localized("signOutSubtitle")
+    let title: String = String(localized: .SignOut.signOutTitle)
+    let subTitle: String = String(localized: .SignOut.signOutSubtitle)
 
     private let analyticsService: AnalyticsServiceInterface
     private let authenticationService: AuthenticationServiceInterface
@@ -19,7 +19,7 @@ final class SignOutConfirmationViewModel {
     }
 
     var signOutButtonViewModel: GOVUKButton.ButtonViewModel {
-        let buttonTitle = String.signOut.localized("signOutButtonTitle")
+        let buttonTitle = String(localized: .SignOut.signOutButtonTitle)
         return GOVUKButton.ButtonViewModel(
             localisedTitle: buttonTitle,
             action: { [weak self] in

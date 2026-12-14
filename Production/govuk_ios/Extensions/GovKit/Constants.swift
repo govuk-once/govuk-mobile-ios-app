@@ -9,7 +9,7 @@ extension Constants.API {
 
     public static let manageAccountURL: URL = URL(string: "https://home.account.gov.uk/")!
 
-    public static let defaultChatPrivacyPolicyUrl: URL = {
+    public static let defaultChatPrivacyNoticeUrl: URL = {
         var components = govukBaseComponents
         components.path = """
             /government/publications/govuk-chat-privacy-notice
@@ -118,8 +118,16 @@ extension Constants.API {
         string: "https://driver-and-vehicles-account.service.gov.uk/driver_details?locale=en#Entitlements"
     )!
 
+    public static let defaultEndorsementsUrl: URL = URL(
+        string: "https://driver-and-vehicles-account.service.gov.uk/driver_details?locale=en#Endorsements"
+    )!
+
     public static let defaultDvlaContactUrl: URL = URL(
         string: "https://www.gov.uk/contact-the-dvla"
+    )!
+
+    public static let defaultLicenceHealthConditionURL: URL = URL(
+        string: "https://www.gov.uk/reapply-driving-licence-health-condition"
     )!
 
     public static let defaultDvlaCategoriesCompareOldAndNewUrl: URL = URL(

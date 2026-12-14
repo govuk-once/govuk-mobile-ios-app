@@ -139,8 +139,8 @@ struct DVLAAccountWidgetViewModelTests {
         if case .unlinked(let linkCard) = sut.viewState {
             linkCardViewModel = linkCard
         }
-        #expect(linkCardViewModel?.title == String.dvla.localized("dvlaAccountLinkCardTitle"))
-        #expect(linkCardViewModel?.subtitle == String.dvla.localized("dvlaAccountLinkCardSubtitle"))
+        #expect(linkCardViewModel?.title == String(localized: .DVLA.dvlaAccountLinkCardTitle))
+        #expect(linkCardViewModel?.subtitle == String(localized: .DVLA.dvlaAccountLinkCardSubtitle))
         linkCardViewModel?.action()
         #expect(linkActionCalled == true)
     }

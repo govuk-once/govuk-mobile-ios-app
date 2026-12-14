@@ -63,6 +63,9 @@ class NotificationService: NSObject,
             appId: environmentService.oneSignalAppId,
             launchOptions: launchOptions
         )
+        if hasGivenConsent {
+            oneSignalServiceClient.setConsentGiven(true)
+        }
     }
 
     var permissionState: NotificationPermissionState {

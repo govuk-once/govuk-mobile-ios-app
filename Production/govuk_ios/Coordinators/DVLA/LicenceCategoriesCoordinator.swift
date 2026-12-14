@@ -61,7 +61,6 @@ final class LicenceCategoriesCoordinator: BaseCoordinator {
             configService: configService,
             actions: actions
         )
-        viewController.navigationItem.largeTitleDisplayMode = .always
         push(viewController)
     }
 

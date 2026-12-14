@@ -16,11 +16,7 @@ class TabCoordinator: BaseCoordinator,
                       UITabBarControllerDelegate {
     private lazy var homeCoordinator = coordinatorBuilder.home
     private lazy var settingsCoordinator = coordinatorBuilder.settings
-    private lazy var chatCoordinator = coordinatorBuilder.chat(
-        cancelOnboardingAction: { [weak self] in
-            self?.selectTabByIndex(index: self?.previousTabIndex ?? 0)
-        }
-    )
+    private lazy var chatCoordinator = coordinatorBuilder.chat
 
     private var previousTabIndex = 0
     private var currentTabIndex = 0
@@ -64,8 +60,14 @@ class TabCoordinator: BaseCoordinator,
         let isDeeplinkFound: Bool
         if let route = route {
             selectTabIndex(for: route.parent.root)
-            route.action()
-            isDeeplinkFound = true
+            do {
+                try route.action()
+                isDeeplinkFound = true
+            } catch {
+                // Could be a malformed/missing parameter, so let's log and show the alert
+                presentDeeplinkNotFoundAlert()
+                isDeeplinkFound = false
+            }
         } else {
             presentDeeplinkNotFoundAlert()
             isDeeplinkFound = false
@@ -98,12 +100,6 @@ class TabCoordinator: BaseCoordinator,
     private func selectTabIndex(for navigationController: UINavigationController) {
         let index = tabController.viewControllers?.firstIndex(of: navigationController)
         tabController.selectedIndex = index ?? 0
-        previousTabIndex = currentTabIndex
-        currentTabIndex = tabController.selectedIndex
-    }
-
-    private func selectTabByIndex(index: Int) {
-        tabController.selectedIndex = index
         previousTabIndex = currentTabIndex
         currentTabIndex = tabController.selectedIndex
     }

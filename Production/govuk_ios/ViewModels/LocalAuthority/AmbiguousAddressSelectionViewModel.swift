@@ -13,8 +13,8 @@ class AmbiguousAddressSelectionViewModel: ObservableObject {
 
     let dismissAction: () -> Void
     let localAuthoritySelected: (Authority) -> Void
-    let title = String.localAuthority.localized("addressSelectionViewTitle")
-    let subtitle = String.localAuthority.localized("addressSelectionViewSubtitle")
+    let title = String(localized: .LocalAuthority.addressSelectionViewTitle)
+    let subtitle = String(localized: .LocalAuthority.addressSelectionViewSubtitle)
 
     init(analyticsService: AnalyticsServiceInterface,
          localAuthorityService: LocalAuthorityServiceInterface,
@@ -30,9 +30,7 @@ class AmbiguousAddressSelectionViewModel: ObservableObject {
     }
 
     var confirmButtonModel: GOVUKButton.ButtonViewModel {
-        let buttonTitle = String.localAuthority.localized(
-            "addressSelectionPrimaryButtonTitle"
-        )
+        let buttonTitle = String(localized: .LocalAuthority.addressSelectionPrimaryButtonTitle)
         return GOVUKButton.ButtonViewModel(
             localisedTitle: buttonTitle,
             action: { [weak self] in

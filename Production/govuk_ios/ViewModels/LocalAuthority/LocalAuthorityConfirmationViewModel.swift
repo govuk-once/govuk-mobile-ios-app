@@ -5,28 +5,28 @@ import GovKitUI
 
 class LocalAuthorityConfirmationViewModel {
     let analyticsService: AnalyticsServiceInterface
-    private let primaryButtonTitle = String.localAuthority.localized(
-        "localAuthorityConfirmationPrimaryButton"
+    private let primaryButtonTitle = String(
+        localized: .LocalAuthority.localAuthorityConfirmationPrimaryButton
     )
     let localAuthorityItem: Authority
     let dismiss: () -> Void
-    let unitarySuccessTitle: String = String.localAuthority.localized(
-        "localAuthorityConfirmationUnitaryTitle"
+    let unitarySuccessTitle: String = String(
+        localized: .LocalAuthority.localAuthorityConfirmationUnitaryTitle
     )
-    let unitarySuccessDescription: String = String.localAuthority.localized(
-        "localAuthorityConfirmationUnitaryDescription"
+    let unitarySuccessDescription: String = String(
+        localized: .LocalAuthority.localAuthorityConfirmationUnitaryDescription
     )
-    let twoTierSucessTitle: String = String.localAuthority.localized(
-        "localAuthorityConfirmationTwoTierTitle"
+    let twoTierSucessTitle: String = String(
+        localized: .LocalAuthority.localAuthorityConfirmationTwoTierTitle
     )
-    let twoTierSuccessDescriptionOne: String = String.localAuthority.localized(
-        "localAuthorityConfirmationTwoTierDescriptionOne"
+    let twoTierSuccessDescriptionOne: String = String(
+        localized: .LocalAuthority.localAuthorityConfirmationTwoTierDescriptionOne
     )
-    let twoTierSuccessDescriptionTwo: String = String.localAuthority.localized(
-        "localAuthorityConfirmationTwoTierDescriptionTwo"
+    let twoTierSuccessDescriptionTwo: String = String(
+        localized: .LocalAuthority.localAuthorityConfirmationTwoTierDescriptionTwo
     )
-    let twoTierSuccessDescriptionThree: String = String.localAuthority.localized(
-        "localAuthorityConfirmationTwoTierDescriptionThree"
+    let twoTierSuccessDescriptionThree: String = String(
+        localized: .LocalAuthority.localAuthorityConfirmationTwoTierDescriptionThree
     )
     init(analyticsService: AnalyticsServiceInterface,
          localAuthorityItem: Authority,

@@ -9,12 +9,10 @@ struct LicenceCategoriesListView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 32) {
                 // Top Header
-                VStack(alignment: .leading, spacing: 12) {
-                    Text(.DVLA.licenceCategoriesExplanation)
-                        .font(.body)
-                        .foregroundStyle(.primary)
-                }
-                .padding(.top, 8)
+                HeaderView(
+                    title: viewModel.title,
+                    subheading: String(localized: .DVLA.licenceCategoriesExplanation)
+                )
                 .padding(.horizontal, 16)
 
                 // "You can drive"
@@ -76,8 +74,8 @@ struct LicenceCategoriesView: View {
 }
 
 extension LicenceCategoriesView: TrackableScreen {
-    var trackingTitle: String? { "Categories" }
-    var trackingName: String { "Categories" }
+    var trackingTitle: String? { viewModel.title }
+    var trackingName: String { viewModel.title }
 }
 
 #if DEBUG

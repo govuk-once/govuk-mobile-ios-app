@@ -53,7 +53,9 @@ struct VehicleSummaryView: View {
                     cornerRadius: 7,
                     borderColor: .black
                 )
-                .accessibilityLabel(registrationNumberAccessibilityLabel)
+                .accessibilityLabel(
+                    .vehicleRegistrationAccessibilityLabel(viewModel.registrationNumber)
+                )
             Spacer()
             menuView
         }
@@ -83,7 +85,7 @@ struct VehicleSummaryView: View {
                 )
                 .foregroundColor(Color(UIColor.govUK.text.link))
         }
-        .accessibilityLabel(String.dvla.localized("moreOptionsButtonAccessibilityLabel"))
+        .accessibilityLabel(String(localized: .DVLA.moreOptionsButtonAccessibilityLabel))
     }
 
     private var detailsButton: some View {
@@ -91,7 +93,7 @@ struct VehicleSummaryView: View {
             viewModel.detailAction()
         } label: {
             HStack {
-                Text(String.dvla.localized("detailsButtonTitle"))
+                Text(String(localized: .DVLA.detailsButtonTitle))
                     .font(Font.govUK.body)
                     .foregroundStyle(Color(uiColor: .govUK.text.primary))
                     .multilineTextAlignment(.leading)
@@ -104,10 +106,5 @@ struct VehicleSummaryView: View {
             .padding(.vertical, 20)
             .padding(.horizontal, Self.standardPadding)
         }
-    }
-
-    private var registrationNumberAccessibilityLabel: Text {
-        Text(viewModel.regNumberAccessibilityLabelPrefix)
-        + Text(viewModel.registrationNumber.lowercased()).speechSpellsOutCharacters()
     }
 }

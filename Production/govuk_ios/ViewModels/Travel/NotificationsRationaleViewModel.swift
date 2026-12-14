@@ -71,6 +71,10 @@ class NotificationsRationaleViewModel: ObservableObject {
     private var dismissAfterErrorAction: (() -> Void)?
     private var isPendingPermissionCheck: Bool = false
     private var hasAgreedPendingPermission: Bool = false
+    // Set only when Continue opened the Settings app. The app also re-checks
+    // permission after any trip out of the app, but without this it can't tell
+    // a Settings visit from the user pressing Home.
+    private var didOpenSettings: Bool = false
     private var hasTrackedView = false
     private let origin: NotificationsRationaleOrigin
 
@@ -163,6 +167,7 @@ class NotificationsRationaleViewModel: ObservableObject {
     private func requestNotificationPermission() {
         notificationService.requestPermissions { [weak self] granted in
             Task { @MainActor in
+                self?.trackPermissionResult(type: .system, granted: granted)
                 if granted {
                     self?.subscribeToCountry(notificationsEnabled: true)
                 } else {
@@ -173,13 +178,7 @@ class NotificationsRationaleViewModel: ObservableObject {
     }
 
     func notNowAction() {
-        analyticsService.track(
-            event: AppEvent.buttonNavigation(
-                text: secondaryButtonTitle,
-                external: false,
-                section: NotificationRationaleAnalyticsKeys.section
-            )
-        )
+        analyticsService.track(event: Self.notNowEvent)
         declineNotifications()
     }
 
@@ -209,14 +208,15 @@ class NotificationsRationaleViewModel: ObservableObject {
     }
 
     func openPrivacyPolicy() {
+        let privacyPolicyURL = URL(string: Constants.API.privacyPolicyUrl.absoluteString)
         analyticsService.track(
             event: AppEvent.buttonNavigation(
                 text: privacyPolicyLinkTitle,
-                external: false,
+                external: true,
+                url: privacyPolicyURL?.absoluteString,
                 section: NotificationRationaleAnalyticsKeys.section
             )
         )
-        let privacyPolicyURL = URL(string: Constants.API.privacyPolicyUrl.absoluteString)
         if let url = privacyPolicyURL {
             openExternalURLAction(url)
         }
@@ -224,18 +224,21 @@ class NotificationsRationaleViewModel: ObservableObject {
 
     func onSettingsAlertContinueAction() {
         analyticsService.track(
-            event: AppEvent.notificationRationaleSettingsContinue(
+            event: AppEvent.notificationRationaleSettings(
+                action: .openSettings,
                 origin: origin.rawValue
             )
         )
         if urlOpener.openNotificationSettings() {
             isPendingPermissionCheck = true
+            didOpenSettings = true
         }
     }
 
     func onSettingsAlertCancelAction() {
         analyticsService.track(
-            event: AppEvent.notificationRationaleSettingsCancel(
+            event: AppEvent.notificationRationaleSettings(
+                action: .cancel,
                 origin: origin.rawValue
             )
         )
@@ -279,17 +282,56 @@ class NotificationsRationaleViewModel: ObservableObject {
             await MainActor.run {
                 switch permissionState {
                 case .authorized:
+                    self.trackPermissionResult(type: .settings, granted: true)
                     self.notificationService.acceptConsent()
                     self.isPendingPermissionCheck = false
                     self.hasAgreedPendingPermission = false
                     self.displayNotificationSettingsAlert = false
                     self.subscribeToCountry(notificationsEnabled: true)
                 case .denied, .notDetermined:
+                    // Notifications still off: only report it if the user went to
+                    // Settings, not if they left the app another way (e.g. Home)
+                    if self.didOpenSettings {
+                        self.trackPermissionResult(type: .settings, granted: false)
+                    }
                     self.isPendingPermissionCheck = false
                     self.hasAgreedPendingPermission = false
                     self.displayNotificationSettingsAlert = false
                 }
+                self.didOpenSettings = false
             }
         }
+    }
+}
+
+extension NotificationsRationaleViewModel {
+    /// "Not now" (TA-08). The Edit journey also sends it when the user goes back
+    /// or swipes the screen away, as both decline notifications.
+    static var notNowEvent: AppEvent {
+        AppEvent.buttonNavigation(
+            text: String(localized: .Travel.travelAlertPermissionSecondaryButton),
+            external: false,
+            section: NotificationRationaleAnalyticsKeys.section
+        )
+    }
+
+    func backButtonAction() {
+        switch origin {
+        case .EDIT:
+            notNowAction()
+        case .FOLLOW:
+            dismissSheetAction()
+        }
+    }
+
+    private func trackPermissionResult(type: NotificationPermissionResultType,
+                                       granted: Bool) {
+        analyticsService.track(
+            event: AppEvent.notificationPermissionResult(
+                type: type,
+                section: NotificationRationaleAnalyticsKeys.section,
+                granted: granted
+            )
+        )
     }
 }

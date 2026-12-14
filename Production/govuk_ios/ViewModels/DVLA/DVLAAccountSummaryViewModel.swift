@@ -11,9 +11,9 @@ class DVLAAccountSummaryViewModel: ObservableObject {
     let licenceViewModel: DrivingLicenceViewModel
     let vehicleCheckSectionViewModel: VehicleCheckSectionViewModel
     @Published var selectedScreen: DrivingSegment = .vehicles
-    let widgetTitle = String.dvla.localized("vehiclesTabTitle")
-    let vehiclesTabTitle = String.dvla.localized("vehiclesTabTitle")
-    let licenceTabTitle = String.dvla.localized("licenceTabTitle")
+    let widgetTitle = String(localized: .DVLA.vehiclesTabTitle)
+    let vehiclesTabTitle = String(localized: .DVLA.vehiclesTabTitle)
+    let licenceTabTitle = String(localized: .DVLA.licenceTabTitle)
 
     init(vehiclesViewModel: VehiclesViewModel,
          licenceViewModel: DrivingLicenceViewModel,

@@ -10,11 +10,11 @@ class AppUnavailableContainerViewModel: ObservableObject {
     private let retryAction: ((@escaping (Bool) -> Void) -> Void)?
     @Published var showProgressView: Bool = false
 
-    private(set) var title = String.appAvailability.localized("unavailableTitle")
-    private(set) var subheading = String.appAvailability.localized("unavailableSubheading")
-    private(set) var buttonTitle = String.appAvailability.localized("goToGovUkButtonTitle")
+    private(set) var title = String(localized: .AppAvailability.unavailableTitle)
+    private(set) var subheading = String(localized: .AppAvailability.unavailableSubheading)
+    private(set) var buttonTitle = String(localized: .AppAvailability.goToGovUkButtonTitle)
     private(set) var buttonAccessibilityTitle =
-    String.appAvailability.localized("goToGovUkAccessibilityButtonTitle")
+    String(localized: .AppAvailability.goToGovUkAccessibilityButtonTitle)
     private(set) var buttonAccessibilityHint = String.common.localized("openWebLinkHint")
 
     var buttonViewModel: GOVUKButton.ButtonViewModel {

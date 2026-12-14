@@ -15,7 +15,7 @@ class SearchHistoryCell: UITableViewCell {
         let localButton = UIButton(frame: CGRect(x: 0, y: 0, width: 44, height: 44))
         localButton.configuration = buttonConfig
         localButton.contentHorizontalAlignment = .trailing
-        localButton.accessibilityLabel = String.search.localized("removeSearchAccessibilityTitle")
+        localButton.accessibilityLabel = String(localized: .Search.removeSearchAccessibilityTitle)
         return localButton
     }()
 

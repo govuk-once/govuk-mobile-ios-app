@@ -82,10 +82,7 @@ class ChatViewModel: ObservableObject {
             showValidationAlert = true
             return
         }
-        trackAskQuestionSubmission(type: questionRequest.type.rawValue)
-        clearFeedback()
-        errorText = nil
-        warningText = nil
+        askQuestionSetup(questionRequest: questionRequest)
         let currentQuestionModel = ChatCellViewModel(
             message: localQuestion,
             id: UUID().uuidString,
@@ -97,7 +94,9 @@ class ChatViewModel: ObservableObject {
             .loadingQuestion])
         scrollToBottom = true
         requestInFlight = true
-        chatService.askQuestion(localQuestion) { [weak self] result in
+        chatService.askQuestion(localQuestion,
+                                isSuggestedPrompt: questionRequest.type == .suggestion ? true : nil
+        ) { [weak self] result in
             self?.removeCellModel(.loadingQuestion)
             switch result {
             case .success(let pendingQuestion):
@@ -124,10 +123,17 @@ class ChatViewModel: ObservableObject {
             }
         }
     }
+    private func askQuestionSetup(questionRequest: AskQuestionRequest) {
+        trackAskQuestionSubmission(type: questionRequest.type.rawValue)
+        clearFeedback()
+        errorText = nil
+        warningText = nil
+    }
 
     private func pollForAnswer(_ question: PendingQuestion) {
         requestInFlight = true
         addCellModels([.gettingAnswer])
+        scrollToBottom = true
         announceGeneratingAnswer()
         chatService.pollForAnswer(question) { [weak self] result in
             guard let self else { return }
@@ -219,8 +225,8 @@ class ChatViewModel: ObservableObject {
 
     private func setPersonalDataValidationAlertDetails() {
         validationAlertDetails = AlertDetails(
-            title: String.chat.localized("personalDataValidationTitle"),
-            message: String.chat.localized("personalDataValidationErrorText"),
+            title: String(localized: .Chat.personalDataValidationTitle),
+            message: String(localized: .Chat.personalDataValidationErrorText),
             primaryButtonTitle: String.common.localized("ok")
         )
     }
@@ -229,7 +235,7 @@ class ChatViewModel: ObservableObject {
         DispatchQueue.main.async {
             UIAccessibility.post(
                 notification: .announcement,
-                argument: String.chat.localized("answerReceivedAccessibilityTitle")
+                argument: String(localized: .Chat.answerReceivedAccessibilityTitle)
             )
         }
     }
@@ -335,7 +341,7 @@ extension ChatViewModel {
 extension ChatViewModel {
     private func appendIntroMessage(animate: Bool) {
         let introMessage = Intro(
-            message: String.chat.localized("introMessage")
+            message: String(localized: .Chat.introMessage)
         )
         let model = ChatCellViewModel(
             intro: introMessage,

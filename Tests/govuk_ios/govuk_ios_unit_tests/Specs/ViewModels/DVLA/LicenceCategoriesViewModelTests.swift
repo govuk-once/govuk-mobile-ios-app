@@ -22,6 +22,7 @@ struct LicenceCategoriesViewModelTests {
             analyticsService: MockAnalyticsService()
         )
 
+        #expect(sut.title == String(localized: .DVLA.licenceCategoriesTitle))
         #expect(sut.entitledToDrive.isEmpty)
         #expect(sut.provisionallyEntitledToDrive.isEmpty)
         #expect(sut.showsRowHighlight == false)
@@ -67,12 +68,12 @@ struct LicenceCategoriesViewModelTests {
             links: [],
             analyticsService: mockAnalyticsService
         )
-        let mockScreen = TestTrackableScreen(trackingName: "Licence Categories")
+        let view = LicenceCategoriesView(viewModel: sut)
 
-        sut.trackScreen(screen: mockScreen)
+        sut.trackScreen(screen: view)
 
         let trackedScreen = try #require(mockAnalyticsService._trackScreenReceivedScreens.first)
-        #expect(trackedScreen.trackingName == "Licence Categories")
+        #expect(trackedScreen.trackingName == String(localized: .DVLA.licenceCategoriesTitle))
     }
 
     @Test

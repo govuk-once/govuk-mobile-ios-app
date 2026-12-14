@@ -77,7 +77,7 @@ struct AmbiguousAuthoritySelectionViewModelTests {
         sut.confirmButtonModel.action()
         #expect(mockAnalyticsService._trackedEvents.count == 1)
         #expect(mockAnalyticsService._trackedEvents.first?.params?["text"] as? String ==
-                String.localAuthority.localized("ambiguousLocalAuthorityPrimaryButtonTitle"))
+                String(localized: .LocalAuthority.ambiguousLocalAuthorityPrimaryButtonTitle))
     }
 
     @Test
@@ -121,7 +121,7 @@ struct AmbiguousAuthoritySelectionViewModelTests {
         sut.selectAddressButtonModel.action()
         #expect(mockAnalyticsService._trackedEvents.count == 1)
         #expect(mockAnalyticsService._trackedEvents.first?.params?["text"] as? String ==
-                String.localAuthority.localized("ambiguousLocalAuthoritySecondaryButtonTitle"))
+                String(localized: .LocalAuthority.ambiguousLocalAuthoritySecondaryButtonTitle))
 
     }
 

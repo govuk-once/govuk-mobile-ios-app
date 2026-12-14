@@ -18,6 +18,7 @@ final class LicenceCategoriesViewModel: ObservableObject {
     @Published private(set) var entitledToDrive: [EntitlementGroup] = []
     @Published private(set) var provisionallyEntitledToDrive: [EntitlementGroup] = []
     @Published private(set) var links: [CategoryLink] = []
+    let title = String(localized: .DVLA.licenceCategoriesTitle)
 
     private let analyticsService: AnalyticsServiceInterface
 
