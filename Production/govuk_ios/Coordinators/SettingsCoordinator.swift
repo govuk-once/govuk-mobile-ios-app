@@ -78,7 +78,28 @@ class SettingsCoordinator: TabItemCoordinator {
     }
 
     func navigateToNotificationCentre() {
+        if let existingCoordinator = childCoordinators
+            .compactMap({ $0 as? NotificationCentreCoordinator })
+            .first {
+            existingCoordinator.popToList()
+            return
+        }
         startNotificationCentre()
+    }
+
+    func navigateToNotificationCentreDetail(id: String) {
+        if let existingCoordinator = childCoordinators
+            .compactMap({ $0 as? NotificationCentreCoordinator })
+            .first {
+            existingCoordinator.navigateToDetail(for: id)
+            return
+        }
+        let coordinator = coordinatorBuilder
+            .notificationCentre(navigationController: root)
+        start(coordinator)
+        guard let notificationCentreCoordinator = coordinator as? NotificationCentreCoordinator
+        else { return }
+        notificationCentreCoordinator.showDetail(for: id)
     }
 
     private func setViewModelActions() {

@@ -107,6 +107,7 @@ class SettingsViewModel: SettingsViewModelInterface {
         self.notificationCentreService = notificationCentreService
         updateNotificationPermissionState()
         observeAppMoveToForeground()
+        self.listContent = self.getGroupedList()
 
         messagesStateCancellable = $messagesState.sink { [weak self] _ in
             Task { @MainActor in
@@ -114,7 +115,6 @@ class SettingsViewModel: SettingsViewModelInterface {
                 self.listContent = self.getGroupedList()
             }
         }
-        self.listContent = self.getGroupedList()
 
         notificationCentreService.notificationsUpdated
             .sink { [weak self] notifications in
@@ -124,6 +124,10 @@ class SettingsViewModel: SettingsViewModelInterface {
                 }
             }
             .store(in: &cancellables)
+
+        if appConfigService.isFeatureEnabled(key: .messages) {
+            loadMessages()
+        }
     }
 
     private func observeAppMoveToForeground() {

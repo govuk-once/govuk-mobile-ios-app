@@ -15,6 +15,7 @@ class HomeViewModel: ObservableObject {
     let editLocalAuthorityAction: () -> Void
     let notificationsAction: () -> Void
     let notificationCentreAction: () -> Void
+    let notificationCentreDetailAction: ((String) -> Void)?
     let recentActivityAction: () -> Void
     let openURLAction: (URL) -> Void
     let openAction: (SearchItem) -> Void
@@ -59,6 +60,7 @@ class HomeViewModel: ObservableObject {
          editLocalAuthorityAction: @escaping () -> Void,
          notificationsAction: @escaping () -> Void,
          notificationCentreAction: @escaping () -> Void,
+         notificationCentreDetailAction: ((String) -> Void)? = nil,
          recentActivityAction: @escaping () -> Void,
          openURLAction: @escaping (URL) -> Void,
          openAction: @escaping (SearchItem) -> Void) {
@@ -71,6 +73,7 @@ class HomeViewModel: ObservableObject {
         self.editLocalAuthorityAction = editLocalAuthorityAction
         self.notificationsAction = notificationsAction
         self.notificationCentreAction = notificationCentreAction
+        self.notificationCentreDetailAction = notificationCentreDetailAction
         self.recentActivityAction = recentActivityAction
         self.openURLAction = openURLAction
         self.openAction = openAction
@@ -129,9 +132,21 @@ class HomeViewModel: ObservableObject {
         guard configService.isFeatureEnabled(key: .messages) else { return nil }
         guard unreadMessageCount > 0 else { return nil }
 
+        let singleMessageAction: (() -> Void)?
+        if unreadMessageCount == 1,
+           let id = notificationCentreService.cachedNotifications()
+               .first(where: { $0.isUnread })?.id {
+            singleMessageAction = { [weak self] in
+                self?.notificationCentreDetailAction?(id)
+            }
+        } else {
+            singleMessageAction = nil
+        }
+
         let viewModel = UnreadMessagesBannerWidgetViewModel(
             messageCount: unreadMessageCount,
-            action: notificationCentreAction
+            multipleMessagesAction: notificationCentreAction,
+            singleMessageAction: singleMessageAction
         )
         return HomepageWidget(
             content: UnreadMessagesBannerWidgetView(viewModel: viewModel)

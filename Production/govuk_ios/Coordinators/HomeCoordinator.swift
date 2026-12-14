@@ -21,6 +21,7 @@ class HomeCoordinator: TabItemCoordinator {
     private let notificationCentreService: NotificationCentreServiceInterface
     private let versionProvider: AppVersionProvider
     private let settingsNotificationCentreAction: (() -> Void)?
+    private let settingsNotificationCentreDetailAction: ((String) -> Void)?
 
     var isEnabled: Bool {
         true
@@ -43,7 +44,8 @@ class HomeCoordinator: TabItemCoordinator {
          chatService: ChatServiceInterface,
          notificationCentreService: NotificationCentreServiceInterface,
          versionProvider: AppVersionProvider,
-         settingsNotificationCentreAction: (() -> Void)? = nil
+         settingsNotificationCentreAction: (() -> Void)? = nil,
+         settingsNotificationCentreDetailAction: ((String) -> Void)? = nil
     ) {
         self.coordinatorBuilder = coordinatorBuilder
         self.viewControllerBuilder = viewControllerBuilder
@@ -62,6 +64,7 @@ class HomeCoordinator: TabItemCoordinator {
         self.notificationCentreService = notificationCentreService
         self.versionProvider = versionProvider
         self.settingsNotificationCentreAction = settingsNotificationCentreAction
+        self.settingsNotificationCentreDetailAction = settingsNotificationCentreDetailAction
         super.init(navigationController: navigationController)
     }
 
@@ -82,6 +85,7 @@ class HomeCoordinator: TabItemCoordinator {
         let actions = ViewControllerBuilder.HomeActions(
             notificationsAction: notificationsAction,
             notificationCentreAction: startNotificationCentreCoordinator,
+            notificationCentreDetailAction: startNotificationCentreDetailCoordinator,
             recentActivityAction: startRecentActivityCoordinator,
             localAuthorityAction: presentLocalAuthorityCoordinator,
             editLocalAuthorityAction: presentEditLocalAuthorityCoordinator,
@@ -184,6 +188,13 @@ class HomeCoordinator: TabItemCoordinator {
         return { [weak self] in
             self?.trackWidgetNavigation(text: String(localized: .Settings.messagesTitle))
             self?.settingsNotificationCentreAction?()
+        }
+    }
+
+    private var startNotificationCentreDetailCoordinator: (String) -> Void {
+        return { [weak self] id in
+            self?.trackWidgetNavigation(text: String(localized: .Settings.messagesTitle))
+            self?.settingsNotificationCentreDetailAction?(id)
         }
     }
 

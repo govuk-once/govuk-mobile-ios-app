@@ -78,7 +78,10 @@ class CoordinatorBuilder: ServiceAccountCoordinatorBuilding {
         )
     }
 
-    func home(settingsNotificationCentreAction: (() -> Void)? = nil) -> TabItemCoordinator {
+    func home(
+        settingsNotificationCentreAction: (() -> Void)? = nil,
+        settingsNotificationCentreDetailAction: ((String) -> Void)? = nil
+    ) -> TabItemCoordinator {
         let navigationController = UINavigationController.home
 
         return HomeCoordinator(
@@ -103,7 +106,8 @@ class CoordinatorBuilder: ServiceAccountCoordinatorBuilding {
             chatService: container.chatService.resolve(),
             notificationCentreService: container.notificationCentreService.resolve(),
             versionProvider: Bundle.main,
-            settingsNotificationCentreAction: settingsNotificationCentreAction
+            settingsNotificationCentreAction: settingsNotificationCentreAction,
+            settingsNotificationCentreDetailAction: settingsNotificationCentreDetailAction
         )
     }
 

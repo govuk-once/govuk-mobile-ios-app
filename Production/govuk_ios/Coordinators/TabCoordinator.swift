@@ -17,6 +17,9 @@ class TabCoordinator: BaseCoordinator,
     private lazy var homeCoordinator = coordinatorBuilder.home(
         settingsNotificationCentreAction: { [weak self] in
             self?.navigateToNotificationCentreInSettings()
+        },
+        settingsNotificationCentreDetailAction: { [weak self] id in
+            self?.navigateToNotificationCentreDetailInSettings(id: id)
         }
     )
     private lazy var settingsCoordinator = coordinatorBuilder.settings
@@ -114,6 +117,12 @@ class TabCoordinator: BaseCoordinator,
         }
         selectTabIndex(for: settingsCoordinator.root)
         settingsCoordinator.navigateToNotificationCentre()
+    }
+
+    func navigateToNotificationCentreDetailInSettings(id: String) {
+        guard let settingsCoordinator = settingsCoordinator as? SettingsCoordinator else { return }
+        selectTabIndex(for: settingsCoordinator.root)
+        settingsCoordinator.navigateToNotificationCentreDetail(id: id)
     }
 
     func tabBarController(_ tabBarController: UITabBarController,

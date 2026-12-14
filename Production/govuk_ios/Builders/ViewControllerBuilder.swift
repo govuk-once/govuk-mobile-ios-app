@@ -42,6 +42,7 @@ class ViewControllerBuilder: ErrorViewControllerBuilding {
     struct HomeActions {
         let notificationsAction: () -> Void
         let notificationCentreAction: () -> Void
+        let notificationCentreDetailAction: ((String) -> Void)?
         let recentActivityAction: () -> Void
         let localAuthorityAction: () -> Void
         let editLocalAuthorityAction: () -> Void
@@ -67,6 +68,7 @@ class ViewControllerBuilder: ErrorViewControllerBuilding {
             editLocalAuthorityAction: actions.editLocalAuthorityAction,
             notificationsAction: actions.notificationsAction,
             notificationCentreAction: actions.notificationCentreAction,
+            notificationCentreDetailAction: actions.notificationCentreDetailAction,
             recentActivityAction: actions.recentActivityAction,
             openURLAction: actions.openURLAction,
             openAction: actions.openSearchAction
