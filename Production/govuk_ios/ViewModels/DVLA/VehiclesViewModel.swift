@@ -16,9 +16,7 @@ class VehiclesViewModel: ObservableObject {
     private let configService: AppConfigServiceInterface
     private let detailAction: (Int) -> Void
     private let openURLAction: (URL) -> Void
-    let loadingAccessibilityLabel = String.dvla.localized(
-        "loadingVehiclesAccessibilityLabel"
-    )
+    let loadingAccessibilityLabel = String(localized: .DVLA.loadingVehiclesAccessibilityLabel)
 
     init(viewState: ViewState = .loading,
          analyticsService: AnalyticsServiceInterface,

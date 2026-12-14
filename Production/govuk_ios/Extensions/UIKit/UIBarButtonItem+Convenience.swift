@@ -5,7 +5,7 @@ import GovKit
 extension UIBarButtonItem {
     static func selectAll(action: @escaping (UIAction) -> Void) -> UIBarButtonItem {
         CenterAlignedBarButtonItem(
-            title: String.recentActivity.localized("selectAllButtonTitle"),
+            title: String(localized: .RecentActivity.selectAllButtonTitle),
             tint: UIColor.govUK.text.link,
             action: action
         )
@@ -13,7 +13,7 @@ extension UIBarButtonItem {
 
     static func deselectAll(action: @escaping (UIAction) -> Void) -> UIBarButtonItem {
         CenterAlignedBarButtonItem(
-            title: String.recentActivity.localized("deselectAllButtonTitle"),
+            title: String(localized: .RecentActivity.deselectAllButtonTitle),
             tint: UIColor.govUK.text.link,
             action: action
         )
@@ -21,7 +21,7 @@ extension UIBarButtonItem {
 
     static func remove(action: @escaping (UIAction) -> Void) -> UIBarButtonItem {
         CenterAlignedBarButtonItem(
-            title: String.recentActivity.localized("removeActivitiesButtonTitle"),
+            title: String(localized: .RecentActivity.removeActivitiesButtonTitle),
             tint: UIColor.govUK.text.buttonDestructive,
             action: action
         )

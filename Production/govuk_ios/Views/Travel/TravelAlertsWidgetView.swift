@@ -49,12 +49,14 @@ struct TravelAlertsWidgetView: View {
         .sheet(
             isPresented: $viewModel.isShowingList,
             onDismiss: {
-                viewModel.didDismissList()
+                viewModel.countryListSheetDidDismiss()
             }, content: {
-                NavigationView {
-                    CountryListView(
-                        viewModel: viewModel.countryListViewModel
-                    )
+                if let countryListViewModel = viewModel.countryListViewModel {
+                    NavigationView {
+                        CountryListView(
+                            viewModel: countryListViewModel
+                        )
+                    }
                 }
             }
         )
@@ -63,11 +65,11 @@ struct TravelAlertsWidgetView: View {
             isPresented: $viewModel.isShowingError,
             presenting: viewModel.isShowingError
         ) { _ in
-            Button(String(localized: .Travel.editCountriesErrorButton)) {
+            Button(.Travel.editCountriesErrorButton) {
                 viewModel.isShowingError = false
             }
         } message: { _ in
-            Text(String(localized: .Travel.editCountriesErrorDescription))
+            Text(.Travel.editCountriesErrorDescription)
         }
     }
 }

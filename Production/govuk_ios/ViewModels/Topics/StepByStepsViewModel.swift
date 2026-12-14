@@ -22,7 +22,7 @@ class StepByStepsViewModel: TopicDetailViewModelInterface {
     var isLoaded: Bool = true
 
     var title: String {
-        String.topics.localized("topicDetailStepByStepHeader")
+        String(localized: .Topics.topicDetailStepByStepHeader)
     }
 
     var description: String? {
@@ -46,7 +46,7 @@ class StepByStepsViewModel: TopicDetailViewModelInterface {
     func trackEcommerce() {
         let eCommerceEvent = AppEvent.viewItemList(
             name: "Topics",
-            id: String.topics.localized("topicDetailStepByStepHeader"),
+            id: String(localized: .Topics.topicDetailStepByStepHeader),
             items: commerceItems
         )
         analyticsService.track(event: eCommerceEvent)
@@ -55,7 +55,7 @@ class StepByStepsViewModel: TopicDetailViewModelInterface {
     private func createContentRow(_ content: TopicDetailResponse.Content) -> LinkRow {
         createCommerceItem(
             content,
-            category: String.topics.localized("topicDetailStepByStepHeader")
+            category: String(localized: .Topics.topicDetailStepByStepHeader)
         )
         return LinkRow(
             id: UUID().uuidString,
@@ -77,7 +77,7 @@ class StepByStepsViewModel: TopicDetailViewModelInterface {
     private func trackLinkEvent(_ content: TopicDetailResponse.Content) {
         let event = AppEvent.topicLinkNavigation(
             content: content,
-            sectionTitle: String.topics.localized("topicDetailStepByStepHeader")
+            sectionTitle: String(localized: .Topics.topicDetailStepByStepHeader)
         )
         analyticsService.track(event: event)
         guard let commerceEvent = createCommerceEvent(content.title) else { return }

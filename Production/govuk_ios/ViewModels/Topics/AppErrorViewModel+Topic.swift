@@ -6,7 +6,7 @@ extension AppErrorViewModel {
     ) -> AppErrorViewModel {
         AppErrorViewModel(
             title: String.common.localized("genericErrorTitle"),
-            body: String.topics.localized("topicFetchErrorSubtitle"),
+            body: String(localized: .Topics.topicFetchErrorSubtitle),
             buttonTitle: String.common.localized("genericErrorButtonTitle"),
             buttonAccessibilityLabel: String.common.localized(
                 "genericErrorButtonTitleAccessibilityLabel"

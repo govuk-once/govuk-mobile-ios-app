@@ -70,7 +70,7 @@ struct LocalAuthenticationSettingsViewModelTests {
         #expect(sut.showSettingsAlert)
         #expect(mockAnalyticsService._trackedEvents.count == 1)
         #expect(mockAnalyticsService._trackedEvents.first?.params?["text"] as? String ==
-                String.settings.localized("localAuthenticationFaceIdButtonTitle"))
+                String(localized: .Settings.localAuthenticationFaceIdButtonTitle))
     }
 
     @Test
@@ -96,7 +96,7 @@ struct LocalAuthenticationSettingsViewModelTests {
         #expect(mockAuthService._encryptRefreshTokenCallSuccess)
         #expect(mockAnalyticsService._trackedEvents.count == 1)
         #expect(mockAnalyticsService._trackedEvents.first?.params?["text"] as? String ==
-                String.settings.localized("localAuthenticationFaceIdButtonTitle"))
+                String(localized: .Settings.localAuthenticationFaceIdButtonTitle))
     }
     
     @Test
@@ -127,7 +127,7 @@ struct LocalAuthenticationSettingsViewModelTests {
         #expect(sut.showSettingsAlert)
         #expect(mockAnalyticsService._trackedEvents.count == 1)
         #expect(mockAnalyticsService._trackedEvents.first?.params?["text"] as? String ==
-                String.settings.localized("localAuthenticationFaceIdButtonTitle"))
+                String(localized: .Settings.localAuthenticationFaceIdButtonTitle))
     }
 
 
@@ -151,7 +151,7 @@ struct LocalAuthenticationSettingsViewModelTests {
         #expect(!mockLocalAuthService._stubbedTouchIdEnabled)
         #expect(mockAnalyticsService._trackedEvents.count == 1)
         #expect(mockAnalyticsService._trackedEvents.first?.params?["text"] as? String ==
-                String.settings.localized("localAuthenticationTouchIdButtonTitle"))
+                String(localized: .Settings.localAuthenticationTouchIdButtonTitle))
     }
 
     @Test
@@ -174,7 +174,7 @@ struct LocalAuthenticationSettingsViewModelTests {
         #expect(mockLocalAuthService._stubbedTouchIdEnabled)
         #expect(mockAnalyticsService._trackedEvents.count == 1)
         #expect(mockAnalyticsService._trackedEvents.first?.params?["text"] as? String ==
-                String.settings.localized("localAuthenticationTouchIdButtonTitle"))
+                String(localized: .Settings.localAuthenticationTouchIdButtonTitle))
     }
 
     @Test
@@ -197,7 +197,7 @@ struct LocalAuthenticationSettingsViewModelTests {
         #expect(!mockLocalAuthService._stubbedTouchIdEnabled)
         #expect(mockAnalyticsService._trackedEvents.count == 1)
         #expect(mockAnalyticsService._trackedEvents.first?.params?["text"] as? String ==
-                String.settings.localized("localAuthenticationTouchIdButtonTitle"))
+                String(localized: .Settings.localAuthenticationTouchIdButtonTitle))
     }
 
     @Test
@@ -225,7 +225,7 @@ struct LocalAuthenticationSettingsViewModelTests {
         #expect(mockAuthService._encryptRefreshTokenCallSuccess)
         #expect(mockAnalyticsService._trackedEvents.count == 1)
         #expect(mockAnalyticsService._trackedEvents.first?.params?["text"] as? String ==
-                String.settings.localized("localAuthenticationTouchIdButtonTitle"))
+                String(localized: .Settings.localAuthenticationTouchIdButtonTitle))
     }
 
     @Test
@@ -252,7 +252,7 @@ struct LocalAuthenticationSettingsViewModelTests {
         }
         #expect(mockAnalyticsService._trackedEvents.count == 1)
         #expect(mockAnalyticsService._trackedEvents.first?.params?["text"] as? String ==
-                String.settings.localized("localAuthenticationTouchIdButtonTitle"))
+                String(localized: .Settings.localAuthenticationTouchIdButtonTitle))
     }
 
     @Test

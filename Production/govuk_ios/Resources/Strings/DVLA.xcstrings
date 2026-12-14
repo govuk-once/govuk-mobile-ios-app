@@ -67,7 +67,7 @@
         }
       }
     },
-    "addingCategoriesToYourVehicle" : {
+    "addingCategoriesToYourLicence" : {
       "extractionState" : "manual",
       "localizations" : {
         "en-GB" : {
@@ -85,17 +85,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bi-fuel"
-          }
-        }
-      }
-    },
-    "categoryDescriptionTitle" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You can drive"
           }
         }
       }
@@ -360,18 +349,7 @@
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your driving record"
-          }
-        }
-      }
-    },
-    "drivingRecordSubtitle" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vehicles you can drive, offences and penalty points"
+            "value" : "Offences and points"
           }
         }
       }
@@ -382,7 +360,7 @@
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Driving record"
+            "value" : "Your driving record"
           }
         }
       }
@@ -806,13 +784,13 @@
         }
       }
     },
-    "furtherInformation" : {
+    "fullCategoryDescriptionTitle" : {
       "extractionState" : "manual",
       "localizations" : {
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Further information"
+            "value" : "You can drive"
           }
         }
       }
@@ -846,6 +824,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Getting vehicle details"
+          }
+        }
+      }
+    },
+    "guidanceTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guidance"
           }
         }
       }
@@ -894,24 +883,13 @@
         }
       }
     },
-    "licenceCategoriesButtonTitle" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Categories"
-          }
-        }
-      }
-    },
     "licenceCategoriesExplanation" : {
       "extractionState" : "manual",
       "localizations" : {
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your licence categories and codes show which vehicles you can drive and any restrictions or requirements. Check each category for restrictions and expiry dates."
+            "value" : "There may be restrictions on when you can drive some vehicle categories. Check each category for restrictions and expiry dates."
           }
         }
       }
@@ -922,18 +900,7 @@
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Categories"
-          }
-        }
-      }
-    },
-    "licenceCategoriesSubtitle" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vehicles you’re permitted to drive."
+            "value" : "What you can drive"
           }
         }
       }
@@ -944,7 +911,29 @@
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You can drive"
+            "value" : "What you can drive"
+          }
+        }
+      }
+    },
+    "licenceCheckIfYouCanReapplyButtonTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check if you can reapply"
+          }
+        }
+      }
+    },
+    "licenceCheckWebsiteIfYouCanReapply" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the website for more information on whether you can apply for a new licence. "
           }
         }
       }
@@ -956,6 +945,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Name on licence: %@ "
+          }
+        }
+      }
+    },
+    "licenceHasBeenCancelledByDVLA" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your licence has been cancelled by DVLA."
           }
         }
       }
@@ -1110,6 +1110,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Licence type: %@ "
+          }
+        }
+      }
+    },
+    "licenceVehicleTypesButtonTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vehicle types"
           }
         }
       }
@@ -1378,6 +1389,17 @@
         }
       }
     },
+    "provisionalCategoryDescriptionTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can provisionally drive"
+          }
+        }
+      }
+    },
     "registeredTo" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1484,6 +1506,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Restrictions"
+          }
+        }
+      }
+    },
+    "revokedTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revoked"
           }
         }
       }

@@ -27,3 +27,12 @@ large_tuple:
   error: 4
 nesting:
   type_level: 2
+
+custom_rules:
+  firebase_event_name_length:
+    name: "Firebase event name length"
+    # AppEvent(name: "...") or .init(name: "..."), on one line or split over lines.
+    # Firebase drops events with names over 40 characters.
+    regex: '(AppEvent|\.init)\(\s*name:\s*"[A-Za-z0-9_]{41,}"'
+    message: "Firebase event names must be 40 characters or fewer, or Firebase drops the event"
+    severity: error

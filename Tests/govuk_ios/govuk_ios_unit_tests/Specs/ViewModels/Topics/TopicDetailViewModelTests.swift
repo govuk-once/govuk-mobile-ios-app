@@ -213,7 +213,7 @@ struct TopicDetailViewModelTests {
         await sut.viewDidAppear()
         let errorViewModel = try #require(sut.errorViewModel)
         #expect(errorViewModel.title == String.common.localized("genericErrorTitle"))
-        #expect(errorViewModel.body == String.topics.localized("topicFetchErrorSubtitle"))
+        #expect(errorViewModel.body == String(localized: .Topics.topicFetchErrorSubtitle))
         #expect(errorViewModel.buttonTitle == String.common.localized("genericErrorButtonTitle"))
         #expect(errorViewModel.buttonAccessibilityLabel
                 == String.common.localized("genericErrorButtonTitleAccessibilityLabel")

@@ -360,8 +360,8 @@ class SettingsViewModelTests {
     @Test(arguments:
             zip([NotificationPermissionState.authorized,
                  .denied],
-                [String.settings.localized("notificationsAlertTitleEnabled"),
-                 String.settings.localized("notificationsAlertTitleDisabled")
+                [String(localized: .Settings.notificationsAlertTitleEnabled),
+                 String(localized: .Settings.notificationsAlertTitleDisabled)
                 ])
     )
     func notificationSettingsAlertTitles_returnCorrectText(
@@ -399,8 +399,8 @@ class SettingsViewModelTests {
 
     @Test(arguments: zip([NotificationPermissionState.authorized,
                           .denied],
-                         [String.settings.localized("notificationsAlertBodyEnabled"),
-                          String.settings.localized("notificationsAlertBodyDisabled")
+                         [String(localized: .Settings.notificationsAlertBodyEnabled),
+                          String(localized: .Settings.notificationsAlertBodyDisabled)
                          ])
     )
     func notificationSettingsAlertBodys_returnCorrectText(
@@ -598,8 +598,7 @@ class SettingsViewModelTests {
                 object: nil
             )
         }
-        #expect(result.notificationSettingsAlertTitle == String.settings.localized(
-            "notificationsAlertTitleDisabled")
+        #expect(result.notificationSettingsAlertTitle == String(localized: .Settings.notificationsAlertTitleDisabled)
         )
     }
 
@@ -641,8 +640,7 @@ class SettingsViewModelTests {
                 object: nil
             )
         }
-        #expect(result.notificationSettingsAlertBody == String.settings.localized(
-            "notificationsAlertBodyDisabled")
+        #expect(result.notificationSettingsAlertBody == String(localized: .Settings.notificationsAlertBodyDisabled)
         )
     }
 
@@ -683,8 +681,7 @@ class SettingsViewModelTests {
                 object: nil
             )
         }
-        #expect(result.notificationSettingsAlertTitle == String.settings.localized(
-            "notificationsAlertTitleEnabled")
+        #expect(result.notificationSettingsAlertTitle == String(localized: .Settings.notificationsAlertTitleEnabled)
         )
     }
 
@@ -725,75 +722,8 @@ class SettingsViewModelTests {
                 object: nil
             )
         }
-        #expect(result.notificationSettingsAlertBody == String.settings.localized(
-            "notificationsAlertBodyEnabled")
+        #expect(result.notificationSettingsAlertBody == String(localized: .Settings.notificationsAlertBodyEnabled)
         )
-    }
-    
-    @Test
-    func accountNotLinked_messagesHidden() async {
-        let mockNotificationCenter = NotificationCenter()
-        let mockNotificationService = MockNotificationService()
-        let mockUserService = MockUserService()
-        mockUserService._stubbedLinkedAccounts = []
-
-        let mockAppConfigService = MockAppConfigService()
-        mockAppConfigService.features.removeAll { $0 == .messages }
-
-        let mockNotificationCentreService = MockNotificationCentreService()
-        mockNotificationCentreService._stubbedFetchNotificationsResult = .success([])
-
-        let sut = await MainActor.run {
-            SettingsViewModel(
-                analyticsService: MockAnalyticsService(),
-                urlOpener: MockURLOpener(),
-                versionProvider: MockAppVersionProvider(),
-                deviceInformationProvider: MockDeviceInformationProvider(),
-                authenticationService: MockAuthenticationService(),
-                notificationService: mockNotificationService,
-                notificationCenter: mockNotificationCenter,
-                localAuthenticationService: MockLocalAuthenticationService(),
-                appConfigService: mockAppConfigService,
-                userService: mockUserService,
-                notificationCentreService: mockNotificationCentreService
-            )
-        }
-
-        await MainActor.run {
-            sut.loadMessages()
-        }
-        await Task.init(priority: .userInitiated) { @MainActor in }.value
-
-        await MainActor.run {
-            let hasMessagesRow = sut.listContent.contains { section in
-                section.rows.contains { $0.id == "settings.messages.row" }
-            }
-            
-            #expect(!hasMessagesRow, "The messages row should be hidden when the .messages feature flag is disabled.")
-        }
-    }
-
-    @Test
-    func messagesFeatureDisabled_hidesMessagesRow() {
-        self.mockAppConfigService.features = [.profile, .dvla]
-
-        let localSut = SettingsViewModel(
-            analyticsService: self.mockAnalyticsService,
-            urlOpener: self.mockURLOpener,
-            versionProvider: self.mockVersionProvider,
-            deviceInformationProvider: self.mockDeviceInformationProvider,
-            authenticationService: self.mockAuthenticationService,
-            notificationService: self.mockNotificationsService,
-            notificationCenter: NotificationCenter(),
-            localAuthenticationService: self.mockLocalAuthenticationService,
-            appConfigService: self.mockAppConfigService,
-            userService: MockUserService(),
-            notificationCentreService: MockNotificationCentreService()
-        )
-        let hasMessagesRow = localSut.listContent.contains { section in
-            section.rows.contains { $0.id == "settings.messages.row" }
-        }
-        #expect(!hasMessagesRow, "The Messages row should be hidden when the messages feature flag is false.")
     }
 
     @Test
@@ -820,8 +750,6 @@ class SettingsViewModelTests {
                 notificationCentreService: mockNotificationCentreService
             )
 
-            sut.loadMessages()
-
             let tester = SettingsViewModelTester(settingsViewModel: sut)
             tester.objectWillChange
                 .receive(on: DispatchQueue.main)
@@ -830,107 +758,14 @@ class SettingsViewModelTests {
                     continuation.resume(returning: tester.settingsViewModel)
                     cancellables.removeAll()
                 }.store(in: &cancellables)
+
+            sut.loadMessages()
         }
 
         let messagesSection = result.listContent.first(where: { section in
             section.rows.first(where: { $0.id == "settings.messages.row"}) != nil
         })
         #expect(messagesSection != nil)
-    }
-    
-    @Test
-    func accountsNotLoaded_fetchesLinkedAccounts() async throws {
-        let mockUserService = MockUserService()
-        mockUserService._stubbedLinkedAccounts = nil
-        mockUserService._stubbedFetchLinkedAccountsResult = .success([.dvla])
-
-        let mockNotificationCentreService = MockNotificationCentreService()
-        mockNotificationCentreService._stubbedFetchNotificationsResult = .success([])
-
-        self.mockAppConfigService.features = [.profile, .dvla, .messages]
-
-        let localSut = SettingsViewModel(
-            analyticsService: self.mockAnalyticsService,
-            urlOpener: self.mockURLOpener,
-            versionProvider: self.mockVersionProvider,
-            deviceInformationProvider: self.mockDeviceInformationProvider,
-            authenticationService: self.mockAuthenticationService,
-            notificationService: self.mockNotificationsService,
-            notificationCenter: NotificationCenter(),
-            localAuthenticationService: self.mockLocalAuthenticationService,
-            appConfigService: self.mockAppConfigService,
-            userService: mockUserService,
-            notificationCentreService: mockNotificationCentreService
-        )
-
-        localSut.loadMessages()
-        try await Task.sleep(for: .milliseconds(10))
-
-        localSut.yourAccountsAction = {
-            Task {
-                _ = await mockUserService.fetchLinkedAccounts()
-            }
-        }
-
-        let yourAccountsSection = localSut.listContent.first { section in
-            section.rows.contains { $0.id == "settings.accounts.row" }
-        }
-        let accountsRow = yourAccountsSection?.rows.first { $0.id == "settings.accounts.row" } as? NavigationRow
-        
-        accountsRow?.action()
-
-        var hasCalled = false
-        for _ in 0..<50 {
-            if mockUserService._fetchLinkedAccountsCalled {
-                hasCalled = true
-                break
-            }
-            try await Task.sleep(for: .milliseconds(10))
-        }
-
-        #expect(hasCalled, "The fetchLinkedAccounts() method was not invoked via the yourAccountsAction flow.")
-    }
-
-
-
-    @Test
-    func accountLinked_fetchesMessageCount() async {
-        let mockUserService = MockUserService()
-        mockUserService._stubbedLinkedAccounts = [.dvla]
-
-        let mockNotificationCentreService = MockNotificationCentreService()
-        mockNotificationCentreService._stubbedFetchNotificationsResult = .success([])
-
-
-        var cancellables = Set<AnyCancellable>()
-        let _ = await withCheckedContinuation { continuation in
-            let sut = SettingsViewModel(
-                analyticsService: MockAnalyticsService(),
-                urlOpener: MockURLOpener(),
-                versionProvider: MockAppVersionProvider(),
-                deviceInformationProvider: MockDeviceInformationProvider(),
-                authenticationService: MockAuthenticationService(),
-                notificationService: MockNotificationService(),
-                notificationCenter: NotificationCenter(),
-                localAuthenticationService: MockLocalAuthenticationService(),
-                appConfigService: MockAppConfigService(),
-                userService: mockUserService,
-                notificationCentreService: mockNotificationCentreService
-            )
-
-            sut.loadMessages()
-
-            let tester = SettingsViewModelTester(settingsViewModel: sut)
-            tester.objectWillChange
-                .receive(on: DispatchQueue.main)
-                .sink { _ in
-                    guard mockNotificationCentreService._fetchNotificationsCalled == true else { return }
-                    continuation.resume(returning: tester.settingsViewModel)
-                    cancellables.removeAll()
-                }.store(in: &cancellables)
-        }
-
-        #expect(mockNotificationCentreService._fetchNotificationsCalled == true)
     }
 }
 

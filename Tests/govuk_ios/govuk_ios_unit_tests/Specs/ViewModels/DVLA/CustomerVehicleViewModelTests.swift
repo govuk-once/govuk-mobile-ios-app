@@ -59,7 +59,7 @@ struct CustomerVehicleViewModelTests {
         let expectedDateString = DateFormatter.dvlaAccount.string(from: futureDate)
         let expectedStatusString = "Valid until \(expectedDateString)"
 
-        #expect(sut.taxStatusViewModel.title == String.dvla.localized("taxStatusTitle"))
+        #expect(sut.taxStatusViewModel.title == String(localized: .DVLA.taxStatusTitle))
         #expect(sut.taxStatusViewModel.statusInformation?.displayValue == expectedStatusString)
     }
 

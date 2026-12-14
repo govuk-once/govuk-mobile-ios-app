@@ -16,6 +16,6 @@ struct DVLAValidityStatusFormatterTests {
     func formatStatus_dateIsNil_returnsUnknown() {
         let sut = DVLAValidityStatusFormatter()
         let result = sut.formatStatus(from: nil)
-        #expect(result == String.dvla.localized("Unknown"))
+        #expect(result == String(localized: .DVLA.unknown))
     }
 }

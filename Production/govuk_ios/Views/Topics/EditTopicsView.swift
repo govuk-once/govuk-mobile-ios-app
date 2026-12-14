@@ -12,7 +12,7 @@ struct EditTopicsView: View {
                 modifiedScrollView(geometry: geometry)
             }
             .ignoresSafeArea(.all, edges: .bottom)
-            .navigationTitle(String.topics.localized("editTopicsTitle"))
+            .navigationTitle(String(localized: .Topics.editTopicsTitle))
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 doneButton
@@ -58,7 +58,7 @@ struct EditTopicsView: View {
     @ViewBuilder
     var scrollView: some View {
         ScrollView {
-            Text(String.topics.localized("editTopicsSubtitle"))
+            Text(String(localized: .Topics.editTopicsSubtitle))
                 .multilineTextAlignment(.leading)
                 .padding(.horizontal, 12)
                 .padding(.top, 10)

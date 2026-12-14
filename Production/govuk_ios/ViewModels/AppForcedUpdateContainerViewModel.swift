@@ -6,9 +6,9 @@ import GovKit
 class AppForcedUpdateContainerViewModel: ObservableObject {
     private let urlOpener: URLOpener
 
-    let title = String.appAvailability.localized("forcedUpdateTitle")
-    let subheading = String.appAvailability.localized("forcedUpdateSubheading")
-    let updateButtonTitle = String.appAvailability.localized("updateButtonTitle")
+    let title = String(localized: .AppAvailability.forcedUpdateTitle)
+    let subheading = String(localized: .AppAvailability.forcedUpdateSubheading)
+    let updateButtonTitle = String(localized: .AppAvailability.updateButtonTitle)
 
     var updateButtonViewModel: GOVUKButton.ButtonViewModel {
         .init(

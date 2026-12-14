@@ -53,7 +53,6 @@ final class HomeContentViewControllerSnapshotTests: SnapshotTestCase {
             chatService: MockChatService(),
             localAuthorityAction: { },
             editLocalAuthorityAction: { },
-            feedbackAction: { },
             notificationsAction: {},
             recentActivityAction: { } ,
             openURLAction: {_ in } ,

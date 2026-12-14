@@ -56,7 +56,7 @@ struct ChatCellView: View {
                 Button(action: {
                     viewModel.copyToClipboard()
                 }, label: {
-                    Text(String.chat.localized("copyToClipboardTitle"))
+                    Text(String(localized: .Chat.copyToClipboardTitle))
                     Image(systemName: "doc.on.doc.fill")
                 })
             }
@@ -101,17 +101,12 @@ struct ChatCellView: View {
     }
 
     private var introView: some View {
-        VStack(alignment: .leading, spacing: 24) {
-            Text(viewModel.message)
-                .font(Font.govUK.body)
-                .foregroundStyle(Color(UIColor.govUK.text.primary))
-                .accessibilityLabel(.Chat.introMessageAccessibility)
-            Text(.Chat.introMessageRetention)
-                .font(Font.govUK.footnote)
-                .foregroundStyle(Color(UIColor.govUK.text.secondary))
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
+        Text(viewModel.message)
+            .font(Font.govUK.body)
+            .foregroundStyle(Color(UIColor.govUK.text.primary))
+            .accessibilityLabel(.Chat.introMessageAccessibility)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical)
     }
 
     private var answerView: some View {
@@ -136,7 +131,7 @@ struct ChatCellView: View {
             DisclosureGroup(isExpanded: $viewModel.isSourceListExpanded) {
                 sourceListView
             } label: {
-                Text(String.chat.localized("sourceListTitle"))
+                Text(String(localized: .Chat.sourceListTitle))
                     .foregroundColor(Color(UIColor.govUK.text.primary))
             }
         }
@@ -153,7 +148,7 @@ struct ChatCellView: View {
                 .font(Font.govUK.bodySemibold)
                 .foregroundColor(Color(.govUK.text.trailingIcon))
                 .accessibilityHidden(true)
-            Text(String.chat.localized("mistakesTitle"))
+            Text(String(localized: .Chat.mistakesTitle))
                 .font(Font.govUK.bodySemibold)
                 .foregroundStyle(Color(UIColor.govUK.text.primary))
         }

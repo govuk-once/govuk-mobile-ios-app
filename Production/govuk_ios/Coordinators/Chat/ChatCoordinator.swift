@@ -10,7 +10,6 @@ class ChatCoordinator: TabItemCoordinator {
     private let chatService: ChatServiceInterface
     private let configService: AppConfigServiceInterface
     private let authenticationService: AuthenticationServiceInterface
-    private let cancelOnboardingAction: () -> Void
     var isShowingError = false
     private lazy var chatViewController: UIViewController = {
         viewControllerBuilder.chat(
@@ -33,8 +32,7 @@ class ChatCoordinator: TabItemCoordinator {
          analyticsService: AnalyticsServiceInterface,
          chatService: ChatServiceInterface,
          authenticationService: AuthenticationServiceInterface,
-         configService: AppConfigServiceInterface,
-         cancelOnboardingAction: @escaping () -> Void) {
+         configService: AppConfigServiceInterface) {
         self.coordinatorBuilder = coordinatorBuilder
         self.viewControllerBuilder = viewControllerBuilder
         self.deeplinkStore = deepLinkStore
@@ -42,13 +40,10 @@ class ChatCoordinator: TabItemCoordinator {
         self.chatService = chatService
         self.authenticationService = authenticationService
         self.configService = configService
-        self.cancelOnboardingAction = cancelOnboardingAction
         super.init(navigationController: navigationController)
     }
 
     override func start(url: URL?) {
-        guard chatService.chatOnboardingSeen else { return }
-
         setChatViewController()
         isShowingError = false
     }
@@ -75,27 +70,13 @@ class ChatCoordinator: TabItemCoordinator {
         if selectedTabIndex != previousTabIndex && isShowingError {
             setChatViewController()
             isShowingError = false
-        } else {
-            showChatOnboardingIfNecessary()
         }
+        chatOpened()
     }
 
-    func showChatOnboardingIfNecessary() {
-        guard !chatService.chatOnboardingSeen else { return }
-        /*
-         The dispatch delay fixes an issue where the chat tab has not
-         had time to get added to the view heirarchy before
-         attempting to present the onboarding view controller from it.
-        */
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
-            guard let self = self else { return }
-            present(
-                coordinatorBuilder.chatInfoOnboarding(
-                    cancelOnboardingAction: cancelOnboardingAction,
-                    setChatViewControllerAction: setChatViewController
-                )
-            )
-        }
+    /// Call whenever the user opens chat, from the tab bar or a deep link.
+    func chatOpened() {
+        chatService.markChatBannerSeen()
     }
 
     private func handleChatError(_ error: ChatError) {

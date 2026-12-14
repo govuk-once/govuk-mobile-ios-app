@@ -33,6 +33,10 @@ class EditCountriesViewModel: ObservableObject {
     @Published private(set) var footerSection = [GroupedListSection]()
     @Published private(set) var errorViewModel: AppErrorViewModel?
     @Published var isShowingList = false
+    /// A new view model for each opening of "Follow a country", so nothing (search
+    /// text, a pending no-results search) carries over from the last visit.
+    /// Kept until the sheet's onDismiss so a swipe down can still be tracked.
+    @Published var countryListViewModel: CountryListViewModel?
     @Published var isShowingCountryDetails = false
     @Published var selectedCountry: SelectedCountry?
     @Published var selectedCountryNotificationEnabled = false
@@ -81,8 +85,7 @@ class EditCountriesViewModel: ObservableObject {
         self.navigateBackAction = navigateBackAction
     }
 
-    @MainActor
-    lazy var countryListViewModel: CountryListViewModel = {
+    func makeCountryListViewModel() -> CountryListViewModel {
         let actions = CountryListViewModel.Actions(
             dismissAction: { [weak self] forceRefresh in
                 Task {
@@ -108,7 +111,7 @@ class EditCountriesViewModel: ObservableObject {
                 self?.isShowingFollowError = true
             }
         )
-    }()
+    }
 
     @MainActor
     func viewDidAppear() async {
@@ -126,6 +129,7 @@ class EditCountriesViewModel: ObservableObject {
 
     @MainActor
     func requestToggle(slug: String, enabled: Bool) async {
+        trackNotificationsToggle(slug: slug, enabled: enabled)
         guard enabled else {
             await toggleNotifications(slug: slug, enabled: false)
             return
@@ -133,7 +137,9 @@ class EditCountriesViewModel: ObservableObject {
         if await notificationService.needsTravelAlertsPermissionFlow {
             selectedCountryNotificationEnabled = true
             rationaleFlowSlug = slug
-            rationaleFlowOutcome = .declined
+            // Stays .none until the permission screen finishes the flow, so a
+            // dismissal while it's still .none means the user swiped it away.
+            rationaleFlowOutcome = .none
             showNotificationsRationale = true
         } else {
             await toggleNotifications(slug: slug, enabled: true)
@@ -288,10 +294,6 @@ class EditCountriesViewModel: ObservableObject {
         ]
     }
 
-    func openCountryList() {
-        isShowingList = true
-    }
-
     func didDismissList(forceRefresh: Bool) {
         isShowingList = false
         if forceRefresh {
@@ -362,12 +364,28 @@ class EditCountriesViewModel: ObservableObject {
         case .error:
             selectedCountryNotificationEnabled = false
             displayToggleError = true
-        case .declined, .none:
+        case .declined:
+            selectedCountryNotificationEnabled = false
+        case .none:
+            // Swiping the permission screen away declines, the same as "Not now"
+            analyticsService.track(event: NotificationsRationaleViewModel.notNowEvent)
             selectedCountryNotificationEnabled = false
         }
         rationaleFlowSlug = nil
         rationaleFlowOutcome = .none
         rationaleViewModel = nil
+    }
+
+    private func trackNotificationsToggle(slug: String, enabled: Bool) {
+        guard let countryName = allCountries.first(where: { $0.slug == slug })?.name
+        else { return }
+        analyticsService.track(
+            event: AppEvent.toggle(
+                text: countryName,
+                section: EditCountriesAnalyticsKeys.section,
+                isOn: enabled
+            )
+        )
     }
 
     private func showCountryDetails(country: Country, subgroup: String) {

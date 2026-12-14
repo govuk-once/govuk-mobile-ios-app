@@ -77,7 +77,7 @@ struct VehiclesView: View {
                 )
                 .font(.title)
                 .accessibilityHidden(true)
-            Text(String.dvla.localized("dvlaAddNewVehiclesTitle"))
+            Text(String(localized: .DVLA.dvlaAddNewVehiclesTitle))
                 .multilineTextAlignment(.center)
                 .font(.govUK.body)
                 .foregroundColor(
@@ -92,7 +92,7 @@ struct VehiclesView: View {
 
     private var addVehiclesSmallCard: some View {
         HStack {
-            Text(String.dvla.localized("dvlaAddNewVehicleTitle"))
+            Text(String(localized: .DVLA.dvlaAddNewVehicleTitle))
                 .font(.govUK.body)
                 .foregroundStyle(Color(.govUK.text.primary))
                 .multilineTextAlignment(.leading)

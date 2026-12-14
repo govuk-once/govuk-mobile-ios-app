@@ -107,7 +107,7 @@ class TopicDetailViewModel: TopicDetailViewModelInterface {
 
     private func createPopularContentSection() -> GroupedListSection? {
         guard let content = topicDetail?.popularContent else { return nil }
-        let sectionTitle = String.topics.localized("topicDetailPopularPagesHeader")
+        let sectionTitle = String(localized: .Topics.topicDetailPopularPagesHeader)
         return GroupedListSection(
             heading: GroupedListHeader(
                 title: sectionTitle
@@ -121,7 +121,7 @@ class TopicDetailViewModel: TopicDetailViewModelInterface {
         guard let stepBySteps = topicDetail?.stepByStepContent
         else { return nil }
         var rows = [GroupedListRow]()
-        let sectionTitle = String.topics.localized("topicDetailStepByStepHeader")
+        let sectionTitle = String(localized: .Topics.topicDetailStepByStepHeader)
             rows = Array(stepBySteps.prefix(3)).map {
                 createContentRow($0,
                                  sectionTitle: sectionTitle,
@@ -132,9 +132,9 @@ class TopicDetailViewModel: TopicDetailViewModelInterface {
         var actionTitle: String?
         var accessibilityActionTitle: String?
         if stepBySteps.count > 3 {
-            actionTitle = String.topics.localized("topicDetailSeeAllButtonTitle")
+            actionTitle = String(localized: .Topics.topicDetailSeeAllButtonTitle)
             accessibilityActionTitle =
-            String.topics.localized("topicDetailSeeAllStepByStepAccessibilityTitle")
+            String(localized: .Topics.topicDetailSeeAllStepByStepAccessibilityTitle)
             action = { [weak self] in
                 self?.trackLinkEvent(
                     contentTitle: actionTitle!,
@@ -165,7 +165,7 @@ class TopicDetailViewModel: TopicDetailViewModelInterface {
         subtopicCards = detail.subtopics.map { content in
             createSubtopicCommerceItem(
                 content,
-                category: String.topics.localized("subtopicDetailSubtopicsHeader"))
+                category: String(localized: .Topics.subtopicDetailSubtopicsHeader))
             return ListCardViewModel(
                 title: content.title,
                 action: { [weak self] in
@@ -183,7 +183,7 @@ class TopicDetailViewModel: TopicDetailViewModelInterface {
         else { return nil }
         return GroupedListSection(
             heading: GroupedListHeader(
-                title: String.topics.localized("subtopicDetailSubtopicsHeader")
+                title: String(localized: .Topics.subtopicDetailSubtopicsHeader)
             ),
             rows: detail.subtopics.map { createSubtopicRow($0) },
             footer: nil
@@ -198,7 +198,7 @@ class TopicDetailViewModel: TopicDetailViewModelInterface {
     private func createOtherContentSection() -> GroupedListSection? {
         guard let content = topicDetail?.otherContent
         else { return nil }
-        let sectionTitle = String.topics.localized("topicDetailOtherContentHeader")
+        let sectionTitle = String(localized: .Topics.topicDetailOtherContentHeader)
         return GroupedListSection(
             heading: GroupedListHeader(
                 title: sectionTitle
@@ -232,7 +232,7 @@ class TopicDetailViewModel: TopicDetailViewModelInterface {
     private func createSubtopicRow(_ content: TopicDetailResponse.Subtopic) -> NavigationRow {
         createSubtopicCommerceItem(
             content,
-            category: String.topics.localized("subtopicDetailSubtopicsHeader")
+            category: String(localized: .Topics.subtopicDetailSubtopicsHeader)
         )
         return NavigationRow(
             id: content.ref,

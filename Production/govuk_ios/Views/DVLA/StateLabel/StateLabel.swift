@@ -61,14 +61,14 @@ struct StateLabel: View {
     var body: some View {
         Text(content.text)
             .font(style.font)
-            .padding(.horizontal, style.horizontalPadding)
-            .padding(.vertical, style.verticalPadding)
-            .background(style.backgroundColor(isError: content.isError))
+            .padding(.horizontal, content.isError ? style.horizontalPadding : 0)
+            .padding(.top, 6)
+            .padding(.bottom, 4)
+            .background(content.isError ? style.errorBackgroundColor : .clear)
             .foregroundColor(style.foregroundColor(isError: content.isError))
             .cornerRadius(style.cornerRadius)
             .animation(.easeInOut(duration: 0.2), value: content)
             .accessibilityLabel(content.text)
-            .accessibilityAddTraits(.updatesFrequently)
             .onChange(of: content) { newContent in
                 handleContentChange(newContent)
             }

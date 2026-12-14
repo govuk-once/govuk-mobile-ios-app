@@ -58,7 +58,7 @@ struct EmergencyBannerWidgetView: View {
                 .font(.govUK.bodySemibold)
         }
         .accessibilityLabel(
-            String.home.localized("dismissAlertBannerAccessibilityLabel")
+            String(localized: .Home.dismissAlertBannerAccessibilityLabel)
         )
         .opacity(viewModel.allowsDismissal ? 1 : 0)
         .foregroundColor(viewModel.dismissButtonColor)

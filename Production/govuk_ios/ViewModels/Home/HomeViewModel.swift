@@ -12,7 +12,6 @@ class HomeViewModel: ObservableObject {
     let topicsWidgetViewModel: TopicsWidgetViewModel
     let localAuthorityAction: () -> Void
     let editLocalAuthorityAction: () -> Void
-    let feedbackAction: () -> Void
     let notificationsAction: () -> Void
     let recentActivityAction: () -> Void
     let openURLAction: (URL) -> Void
@@ -51,7 +50,6 @@ class HomeViewModel: ObservableObject {
          chatService: ChatServiceInterface,
          localAuthorityAction: @escaping () -> Void,
          editLocalAuthorityAction: @escaping () -> Void,
-         feedbackAction: @escaping () -> Void,
          notificationsAction: @escaping () -> Void,
          recentActivityAction: @escaping () -> Void,
          openURLAction: @escaping (URL) -> Void,
@@ -63,7 +61,6 @@ class HomeViewModel: ObservableObject {
         self.topicsWidgetViewModel = topicsWidgetViewModel
         self.localAuthorityAction = localAuthorityAction
         self.editLocalAuthorityAction = editLocalAuthorityAction
-        self.feedbackAction = feedbackAction
         self.notificationsAction = notificationsAction
         self.recentActivityAction = recentActivityAction
         self.openURLAction = openURLAction

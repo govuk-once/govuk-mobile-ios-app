@@ -9,9 +9,6 @@ struct VehicleSummaryViewModel: Identifiable {
     let taxStatusViewModel: ValidityStatusViewModel
     let motStatusViewModel: ValidityStatusViewModel
     let detailAction: () -> Void
-    let regNumberAccessibilityLabelPrefix = String(
-        localized: .DVLA.registrationNumberAccessibilityLabelPrefix
-    )
     private let sornStart: Date?
     private let taxStatus: TaxStatus?
     private let openURLAction: (URL) -> Void

@@ -62,8 +62,8 @@ class NotificationConsentCoordinator: BaseCoordinator {
 
     private func presentSettingsAlert(viewController: UIViewController) {
         let alert = UIAlertController(
-            title: String.notifications.localized("consentAlertSettingsAlertTitle"),
-            message: String.notifications.localized("consentAlertSettingsAlertBody"),
+            title: String(localized: .Notifications.consentAlertSettingsAlertTitle),
+            message: String(localized: .Notifications.consentAlertSettingsAlertBody),
             preferredStyle: .alert
         )
         alert.addAction(.cancel(handler: nil))

@@ -5,9 +5,7 @@ import GovKit
 
 final class RecentActivityListViewModel: NSObject,
                                    NSFetchedResultsControllerDelegate {
-    let pageTitle: String = String.recentActivity.localized(
-        "recentActivityNavigationTitle"
-    )
+    let pageTitle: String = String(localized: .RecentActivity.recentActivityNavigationTitle)
     private let activityService: ActivityServiceInterface
     let analyticsService: AnalyticsServiceInterface
     private let recentActivityHeaderFormatter = DateFormatter.recentActivityHeader

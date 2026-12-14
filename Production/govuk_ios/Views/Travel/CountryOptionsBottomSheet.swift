@@ -83,7 +83,7 @@ struct CountryOptionsBottomSheet: View {
     private var contentView: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 16) {
-                Text(String(localized: .Travel.editCountryDetailsGetNotifications))
+                Text(.Travel.editCountryDetailsGetNotifications)
                     .font(Font.govUK.body)
                     .foregroundColor(Color(UIColor.govUK.text.primary))
                 Spacer()
@@ -114,7 +114,7 @@ struct CountryOptionsBottomSheet: View {
                         if isUnfollowing {
                             ProgressView()
                         } else {
-                            Text(String(localized: .Travel.editCountryDetailUnfollowButton))
+                            Text(.Travel.editCountryDetailUnfollowButton)
                                 .font(Font.govUK.body)
                                 .foregroundColor(
                                     Color(UIColor.govUK.text.buttonDestructive)
@@ -132,7 +132,7 @@ struct CountryOptionsBottomSheet: View {
             .padding(.top, 16)
             .padding(.bottom, 6)
 
-            Text(String(localized: .Travel.editCountryDetailUnfollowFooter))
+            Text(.Travel.editCountryDetailUnfollowFooter)
                 .font(Font.govUK.caption1)
                 .foregroundStyle(Color(UIColor.govUK.text.secondary))
                 .padding(.horizontal, 16)

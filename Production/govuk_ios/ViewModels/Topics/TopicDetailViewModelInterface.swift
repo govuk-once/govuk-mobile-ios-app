@@ -23,8 +23,7 @@ extension TopicDetailViewModelInterface {
     }
 
     var loadingAccessibilityLabel: String {
-        let format = String.topics.localized("loading")
-        return String.localizedStringWithFormat(format, title)
+        String(localized: .Topics.loading(title))
     }
 
     func createCommerceEvent(_ name: String) -> AppEvent? {
