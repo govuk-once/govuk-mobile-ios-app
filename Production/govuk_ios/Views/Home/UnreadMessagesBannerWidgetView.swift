@@ -5,24 +5,14 @@ struct UnreadMessagesBannerWidgetView: View {
     let viewModel: UnreadMessagesBannerWidgetViewModel
 
     var body: some View {
+        let badgeColour = Color(UIColor.govUK.fills.msgUnread)
+        let iconColour = Color(UIColor.govUK.text.primary)
         Button(action: viewModel.action) {
-            HStack(alignment: .top, spacing: 12) {
-                Image(systemName: "tray.fill")
-                    .foregroundColor(Color(UIColor.govUK.text.primary))
+            HStack(alignment: .center, spacing: 12) {
+                Image(systemName: "tray.badge.fill")
+                    .symbolRenderingMode(.palette)
+                    .foregroundStyle(badgeColour, iconColour)
                     .accessibilityHidden(true)
-                    .overlay(alignment: .topTrailing) {
-                        Circle()
-                            .fill(Color(UIColor.govUK.fills.msgUnread))
-                            .frame(width: 6, height: 6)
-                            .overlay(
-                                Circle()
-                                    .stroke(
-                                        Color(uiColor: UIColor.govUK.fills.surfaceList),
-                                        lineWidth: 1
-                                    )
-                            )
-                            .offset(x: -4, y: -1)
-                    }
 
                 Text(viewModel.widgetTitle)
                     .font(.govUK.bodySemibold)
