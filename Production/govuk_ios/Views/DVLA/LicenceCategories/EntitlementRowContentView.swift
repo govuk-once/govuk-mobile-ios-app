@@ -2,24 +2,22 @@ import SwiftUI
 import GovKit
 
 struct EntitlementRowContentView: View {
-    private let metadata: LicenceCategoryDisplayMetadata
-    private let entitlement: Entitlement
+    private let viewModel: EntitlementRow
 
-    init(entitlement: Entitlement) {
-        self.entitlement = entitlement
-        self.metadata = LicenceCategoryDisplayMetadata(categoryCode: entitlement.categoryCode)
+    init(viewModel: EntitlementRow) {
+        self.viewModel = viewModel
     }
 
     var body: some View {
         VStack(spacing: 0) {
             HStack(alignment: .center, spacing: 16) {
-                Text(metadata.displayName)
+                Text(viewModel.title)
                     .font(.govUK.largeTitleBold)
                     .foregroundStyle(.primary)
 
                 Spacer()
 
-                if let imageResource = metadata.image {
+                if let imageResource = viewModel.image {
                     Image(imageResource)
                         .renderingMode(.template)
                         .resizable()
@@ -34,7 +32,7 @@ struct EntitlementRowContentView: View {
                     .foregroundStyle(Color(UIColor.govUK.text.link))
                     .accessibilityHidden(true)
             }
-            if entitlement.categoryStatus == .expired {
+            if viewModel.isCategoryExpired {
                 expiredView
             }
         }

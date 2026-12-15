@@ -618,6 +618,17 @@
         }
       }
     },
+    "entitlementRowAccessibilityLabel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Category %1$(category)@"
+          }
+        }
+      }
+    },
     "entitlementSectionTitleYouCanDrive" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -647,6 +658,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Expired"
+          }
+        }
+      }
+    },
+    "expiredEntitlementRowAccessibilityLabel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Category %1$(category)@, expired"
           }
         }
       }
