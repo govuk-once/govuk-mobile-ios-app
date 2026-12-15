@@ -99,6 +99,10 @@ extension EmergencyBanner {
 }
 
 extension EmergencyBanner {
+    var bannerType: EmergencyBannerType {
+        EmergencyBannerType(rawValue: type ?? "information") ?? .information
+    }
+
     func asHomeCommerceItem(index: Int) -> HomeCommerceItem {
         return HomeCommerceItem(
             name: self.title ?? "",
