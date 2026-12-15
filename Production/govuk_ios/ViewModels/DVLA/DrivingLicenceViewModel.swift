@@ -236,7 +236,7 @@ class DrivingLicenceViewModel: ObservableObject {
 
     private var licenceNotAvailableNoticeViewModel: DrivingLicenceNoticeViewModel {
         let buttonTitle = String(localized: .DVLA.licenceNotAvailableButtonTitle)
-        let url = configService.dvlaUrls?.driverDetails ?? Constants.API.defaultDvlaDriverDetailsUrl
+        let url = configService.dvlaUrls?.account ?? Constants.API.defaultDvlaAccountUrl
 
         return DrivingLicenceNoticeViewModel(
             title: String(localized: .DVLA.licenceNotAvailableTitle),
