@@ -5,6 +5,7 @@ import Foundation
 final class BenefitsContainerViewModel: ObservableObject {
     @Published var selectedTab: BenefitsTab = .yourBenefits
     @Published var benefits: [BenefitsSummaryCard] = []
+    @Published var personalDetails: BenefitsPersonalDetails
     private var paymentHistory: [BenefitsPaymentsQueryResponse.Payment] = []
     private let paymentsService: BenefitsPaymentsServiceInterface
     private let paymentHistoryAction: (BenefitPaymentHistory) -> Void
@@ -19,12 +20,16 @@ final class BenefitsContainerViewModel: ObservableObject {
 
     init(
         paymentsService: BenefitsPaymentsServiceInterface,
+        personalDetails: BenefitsPersonalDetails = .mock,
         paymentHistoryAction: @escaping (BenefitPaymentHistory) -> Void,
-        now: @escaping () -> Date = Date.init
-    ) {
+        now: @escaping () -> Date = Date.init) {
         self.paymentsService = paymentsService
+        self.personalDetails = personalDetails
         self.paymentHistoryAction = paymentHistoryAction
         self.currentTimeAndDate = now
+    }
+    var fullName: String {
+        personalDetails.fullName
     }
     var filteredBenefits: [BenefitsSummaryCard] {
         benefits.filter { $0.category == selectedTab }
@@ -64,7 +69,9 @@ final class BenefitsContainerViewModel: ObservableObject {
         return BenefitsSummaryCard(
             title: benefit.benefitName,
             shortName: benefit.benefitShortName,
-            frequency: BenefitGuidance.frequency(forBenefitName: benefit.benefitName),
+            frequency: BenefitGuidance.frequency(
+                forBenefitName: benefit.benefitName
+            ),
             amount: payment.amount.poundsAndPenceString,
             nextPaymentText: formatNextPayment(
                 dueDateString: payment.dueDate,
@@ -78,15 +85,21 @@ final class BenefitsContainerViewModel: ObservableObject {
         dueDateString: String,
         translatedDueDate: String
     ) -> String {
-        guard let dueDate = Self.isoDateFormatter.date(from: dueDateString) else {
+        guard let dueDate = Self.isoDateFormatter.date(
+            from: dueDateString
+        ) else {
             return translatedDueDate
         }
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? .current
-        let startOfToday = calendar.startOfDay(for: currentTimeAndDate())
+        let startOfToday = calendar.startOfDay(
+            for: currentTimeAndDate()
+        )
         let startOfDue = calendar.startOfDay(for: dueDate)
-        let days = calendar.dateComponents([.day], from: startOfToday, to: startOfDue).day ?? 0
-
+        let days = calendar.dateComponents(
+            [.day], from: startOfToday,
+            to: startOfDue
+        ).day ?? 0
         let relativeText: String
         switch days {
         case ...(-2):
