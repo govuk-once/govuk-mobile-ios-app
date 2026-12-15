@@ -95,7 +95,7 @@
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You have %1$(messageCount)lld messages"
+            "value" : "You have %1$(messageCount)lld unread messages"
           }
         }
       }
@@ -106,7 +106,7 @@
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You have 1 message"
+            "value" : "You have 1 unread message"
           }
         }
       }
