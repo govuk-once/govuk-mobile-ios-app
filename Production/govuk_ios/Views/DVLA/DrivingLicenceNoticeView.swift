@@ -1,85 +1,115 @@
 import SwiftUI
 import GovKit
 
-/// Shared layout constants for `DrivingLicenceNoticeView` and `DrivingLicenceNoticeHeader`.
+/// Given a `DrivingLicenceNoticeState` displays an appropriate notice view
+struct DrivingLicenceNoticeView: View {
+    let state: DrivingLicenceNoticeState
+
+    var body: some View {
+        switch state {
+        case .notFound(let viewModel):
+            NotFoundLicenceNoticeView(viewModel: viewModel)
+        case .notAvailable(let viewModel):
+            NotAvailableLicenceNoticeView(viewModel: viewModel)
+        case .revokedForMedicalReasons(let viewModel):
+            RevokedMedicalLicenceNoticeView(viewModel: viewModel)
+        case .disqualified(let viewModel):
+            DisqualifiedLicenceNoticeView(viewModel: viewModel)
+        }
+    }
+}
+
+// MARK: - Per-state views
+
 private enum Layout {
     static let horizontalPadding: CGFloat = 16
 }
 
-struct DrivingLicenceNoticeView: View {
-    let viewModel: DrivingLicenceNoticeViewModel
+private struct NotFoundLicenceNoticeView: View {
+    let viewModel: NotFoundNoticeViewModel
 
     var body: some View {
         VStack(spacing: 0) {
-            DrivingLicenceNoticeHeader(
-                title: viewModel.title,
-                style: viewModel.titleStyle
-            )
+            DrivingLicenceNoticeHeader(title: viewModel.title, style: .normal)
             BodyText(viewModel.body)
                 .foregroundStyle(Color(uiColor: .govUK.text.primary))
                 .padding(.vertical, 24)
                 .padding(.horizontal, Layout.horizontalPadding)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            if let action = viewModel.action {
-                let padding = (viewModel.titleStyle == .normal) ? Layout.horizontalPadding : 0
-                    Divider()
-                        .padding(.horizontal,
-                                 padding)
-                button(for: action)
-            }
         }
-    }
-
-    private func button(for action: DrivingLicenceNoticeViewModel.Action) -> some View {
-        Button(
-            action: action.handler,
-            label: {
-                HStack {
-                    BodyText(action.buttonTitle)
-                        .foregroundStyle(Color(uiColor: .govUK.text.link))
-                        .multilineTextAlignment(.leading)
-                    Spacer()
-                }
-                .padding(.horizontal, Layout.horizontalPadding)
-                .padding(.vertical, 18)
-            }
-        )
     }
 }
 
+private struct NotAvailableLicenceNoticeView: View {
+    let viewModel: NotAvailableNoticeViewModel
+
+    var body: some View {
+        VStack(spacing: 0) {
+            DrivingLicenceNoticeHeader(title: viewModel.title, style: .normal)
+            BodyText(viewModel.body)
+                .foregroundStyle(Color(uiColor: .govUK.text.primary))
+                .padding(.vertical, 24)
+                .padding(.horizontal, Layout.horizontalPadding)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Divider()
+                .padding(.horizontal, Layout.horizontalPadding)
+            DrivingLicenceNoticeActionButton(
+                title: viewModel.buttonTitle,
+                action: viewModel.action
+            )
+        }
+    }
+}
+
+private struct RevokedMedicalLicenceNoticeView: View {
+    let viewModel: RevokedForMedicalReasonsNoticeViewModel
+
+    var body: some View {
+        VStack(spacing: 0) {
+            DrivingLicenceNoticeHeader(title: viewModel.title, style: .inverted)
+            BodyText(viewModel.body)
+                .foregroundStyle(Color(uiColor: .govUK.text.primary))
+                .padding(.vertical, 24)
+                .padding(.horizontal, Layout.horizontalPadding)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            DrivingLicenceNoticeActionButton(
+                title: viewModel.buttonTitle,
+                action: viewModel.action
+            )
+        }
+    }
+}
+
+// MARK: - Shared components
+
 struct DrivingLicenceNoticeHeader: View {
     let title: String
-    let style: DrivingLicenceNoticeViewModel.TitleStyle
+    let style: Style
 
-    static let revokedBackground: UIColor = {
-        .init(
-            light: .black,
-            dark: .white
-        )
+    enum Style {
+        case normal
+        case inverted
+    }
+
+    static let invertedBackground: UIColor = {
+        .init(light: .black, dark: .white)
     }()
 
-    static let revokedForeground: UIColor = {
-        .init(
-            light: .white,
-            dark: .black
-        )
+    static let invertedForeground: UIColor = {
+        .init(light: .white, dark: .black)
     }()
 
     var foregroundColor: Color {
         switch style {
-        case .normal:
-            Color(uiColor: .govUK.text.primary)
-        case .inverted:
-            Color(uiColor: Self.revokedForeground)
+        case .normal: Color(uiColor: .govUK.text.primary)
+        case .inverted: Color(uiColor: Self.invertedForeground)
         }
     }
 
     var backgroundColor: Color {
         switch style {
-        case .normal:
-            .clear
-        case .inverted:
-            Color(uiColor: Self.revokedBackground)
+        case .normal: .clear
+        case .inverted: Color(uiColor: Self.invertedBackground)
         }
     }
 
@@ -99,51 +129,70 @@ struct DrivingLicenceNoticeHeader: View {
     }
 }
 
-#if DEBUG
-#Preview("Notice View - titleStyle normal") {
-    DrivingLicenceNoticeView(
-        viewModel: DrivingLicenceNoticeViewModel(
-            title: "title",
-            body: """
-            body body
-            multiline text
-            the quick brown fox jumps over the lazy dog.
-            Another line.
-            """,
-            action: .init(buttonTitle: "some button",
-                          handler: {})
-        )
-    )
-}
+struct DrivingLicenceNoticeActionButton: View {
+    let title: String
+    let action: () -> Void
 
-#Preview("Notice View - titleStyle revoked") {
-    DrivingLicenceNoticeView(
-        viewModel: DrivingLicenceNoticeViewModel(
-            title: "title",
-            titleStyle: .inverted,
-            body: """
-            body body
-            multiline text
-            the quick brown fox jumps over the lazy dog.
-            Another line.
-            """,
-            action: .init(buttonTitle: "some button",
-                          handler: {})
-        )
-    )
-}
-
-#Preview("Header") {
-    VStack {
-        DrivingLicenceNoticeHeader(
-            title: "Normal Style",
-            style: .normal
-        )
-
-        DrivingLicenceNoticeHeader(
-            title: "Revoked Style",
-            style: .inverted
-        )
+    var body: some View {
+        Button(action: action) {
+            HStack {
+                BodyText(title)
+                    .foregroundStyle(Color(uiColor: .govUK.text.link))
+                    .multilineTextAlignment(.leading)
+                Spacer()
+            }
+            .contentShape(Rectangle())
+            .padding(.horizontal, Layout.horizontalPadding)
+            .padding(.vertical, 18)
+        }
     }
+}
+
+// MARK: - Previews
+
+#if DEBUG
+#Preview("Notice - Not Found") {
+    DrivingLicenceNoticeView(
+        state: .notFound(NotFoundNoticeViewModel(
+            title: "No licence",
+            body: "You do not hold a driving licence issued in England, Scotland or Wales"
+        ))
+    )
+}
+
+#Preview("Notice - Not Available") {
+    DrivingLicenceNoticeView(
+        state: .notAvailable(NotAvailableNoticeViewModel(
+            title: "Not available",
+            body: """
+                Check your account to see your licence status \
+                and restrictions that apply to you
+                """,
+            buttonTitle: "Driver and vehicles account",
+            action: {}
+        ))
+    )
+}
+
+#Preview("Notice - Revoked") {
+    DrivingLicenceNoticeView(
+        state: .revokedForMedicalReasons(RevokedForMedicalReasonsNoticeViewModel(
+            title: "Revoked",
+            body: """
+                Your licence has been cancelled by DVLA.\n\nCheck the website for more \
+                information on whether you can apply for a new licence.
+                """,
+            buttonTitle: "Check if you can reapply",
+            action: {}
+        ))
+    )
+}
+
+#Preview("Header - Normal") {
+    DrivingLicenceNoticeHeader(title: "Normal Style", style: .normal)
+}
+
+#Preview("Header - Inverted") {
+    DrivingLicenceNoticeHeader(title: "Revoked Style", style: .inverted)
 }
 #endif
