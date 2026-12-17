@@ -21,8 +21,8 @@ struct DrivingLicenceView: View {
                     LicenceCategoriesSectionView(viewModel: loadedState.categories)
                 }
                 .padding(.horizontal, 16)
-            case .notice(let noticeViewModel):
-                makeNoticeView(for: noticeViewModel)
+            case .notice(let noticeState):
+                makeNoticeView(for: noticeState)
             case .error(let errorViewModel):
                 makeErrorView(for: errorViewModel)
             }
@@ -45,9 +45,9 @@ struct DrivingLicenceView: View {
     }
 
     private func makeNoticeView(
-        for noticeViewModel: DrivingLicenceNoticeViewModel
+        for noticeState: DrivingLicenceNoticeState
     ) -> some View {
-        DrivingLicenceNoticeView(viewModel: noticeViewModel)
+        DrivingLicenceNoticeView(state: noticeState)
             .background(Color(UIColor.govUK.fills.surfaceList))
             .clipShape(RoundedRectangle(cornerRadius: 10))
             .padding(.horizontal, 16)

@@ -3,17 +3,12 @@ import SwiftUI
 #if DEBUG
 #Preview("Not Available Notice") {
     DrivingLicenceNoticeView(
-        viewModel: DrivingLicenceNoticeViewModel(
+        state: .notAvailable(NotAvailableNoticeViewModel(
             title: String(localized: .DVLA.licenceNotAvailableTitle),
-            titleStyle: .normal,
             body: String(localized: .DVLA.licenceNotAvailableBody),
-            action: .init(
-                buttonTitle: String(localized: .DVLA.licenceNotAvailableButtonTitle),
-                handler: {
-                    /* no-op */
-                }
-            )
-        )
+            buttonTitle: String(localized: .DVLA.licenceNotAvailableButtonTitle),
+            action: { /* no-op */ }
+        ))
     )
 }
 #endif
