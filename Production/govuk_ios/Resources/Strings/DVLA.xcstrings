@@ -938,6 +938,17 @@
         }
       }
     },
+    "licenceDisqualifiedTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disqualified"
+          }
+        }
+      }
+    },
     "licenceFullNameAccessibilityLabel" : {
       "extractionState" : "manual",
       "localizations" : {
