@@ -186,6 +186,146 @@ struct HomeViewModelTests {
     
     @MainActor
     @Test
+    func widgets_priorityEmergencyBannerAppears_beforeUnreadMessagesBanner() async {
+        let coreData = await CoreDataRepository.arrangeAndLoad
+        let topicsViewModel = TopicsWidgetViewModel(
+            topicsService: MockTopicsService(),
+            analyticsService: MockAnalyticsService(),
+            userDefaultsService: MockUserDefaultsService(),
+            topicAction: { _ in },
+            dismissEditAction: { }
+        )
+
+        let mockConfigService = MockAppConfigService()
+        mockConfigService._stubbedEmergencyBanners = [
+            .init(
+                id: "emergency",
+                title: "National Emergency",
+                body: "This is a national emergency",
+                link: nil,
+                type: "national-emergency",
+                allowsDismissal: true
+            )
+        ]
+
+        let unreadNotifications = [
+            Notification(
+                id: "1",
+                title: "Message 1",
+                body: "Body 1",
+                date: Date(),
+                status: "UNREAD",
+                messageTitle: nil,
+                messageBody: nil,
+                metadata: .init(sender: .init(displayName: "Sender 1"))
+            )
+        ]
+
+        let mockNotificationCentreService = MockNotificationCentreService()
+        mockNotificationCentreService._stubbedCachedNotifications = unreadNotifications
+
+        let subject = HomeViewModel(
+            analyticsService: MockAnalyticsService(),
+            configService: mockConfigService,
+            notificationService: MockNotificationService(),
+            userDefaultsService: MockUserDefaultsService(),
+            topicsWidgetViewModel: topicsViewModel,
+            urlOpener: MockURLOpener(),
+            searchService: MockSearchService(),
+            activityService: MockActivityService(context: coreData.viewContext),
+            localAuthorityService: MockLocalAuthorityService(),
+            chatService: MockChatService(),
+            notificationCentreService: mockNotificationCentreService,
+            localAuthorityAction: { },
+            editLocalAuthorityAction: { },
+            notificationsAction: {},
+            notificationCentreAction: {},
+            recentActivityAction: { },
+            openURLAction: {_ in },
+            openAction: {_ in }
+        )
+
+        let widgets = subject.widgets
+        let emergencyBannerIndex = widgets.firstIndex { $0.content is EmergencyBannerWidgetView }
+        let unreadBannerIndex = widgets.firstIndex { $0.content is UnreadMessagesBannerWidgetView }
+
+        #expect(emergencyBannerIndex != nil)
+        #expect(unreadBannerIndex != nil)
+        #expect(emergencyBannerIndex! < unreadBannerIndex!)
+    }
+
+    @MainActor
+    @Test
+    func widgets_informationEmergencyBannerAppears_afterUnreadMessagesBanner() async {
+        let coreData = await CoreDataRepository.arrangeAndLoad
+        let topicsViewModel = TopicsWidgetViewModel(
+            topicsService: MockTopicsService(),
+            analyticsService: MockAnalyticsService(),
+            userDefaultsService: MockUserDefaultsService(),
+            topicAction: { _ in },
+            dismissEditAction: { }
+        )
+
+        let mockConfigService = MockAppConfigService()
+        mockConfigService._stubbedEmergencyBanners = [
+            .init(
+                id: "info",
+                title: "Information Banner",
+                body: "This is informational",
+                link: nil,
+                type: "information",
+                allowsDismissal: true
+            )
+        ]
+
+        let unreadNotifications = [
+            Notification(
+                id: "1",
+                title: "Message 1",
+                body: "Body 1",
+                date: Date(),
+                status: "UNREAD",
+                messageTitle: nil,
+                messageBody: nil,
+                metadata: .init(sender: .init(displayName: "Sender 1"))
+            )
+        ]
+
+        let mockNotificationCentreService = MockNotificationCentreService()
+        mockNotificationCentreService._stubbedCachedNotifications = unreadNotifications
+
+        let subject = HomeViewModel(
+            analyticsService: MockAnalyticsService(),
+            configService: mockConfigService,
+            notificationService: MockNotificationService(),
+            userDefaultsService: MockUserDefaultsService(),
+            topicsWidgetViewModel: topicsViewModel,
+            urlOpener: MockURLOpener(),
+            searchService: MockSearchService(),
+            activityService: MockActivityService(context: coreData.viewContext),
+            localAuthorityService: MockLocalAuthorityService(),
+            chatService: MockChatService(),
+            notificationCentreService: mockNotificationCentreService,
+            localAuthorityAction: { },
+            editLocalAuthorityAction: { },
+            notificationsAction: {},
+            notificationCentreAction: {},
+            recentActivityAction: { },
+            openURLAction: {_ in },
+            openAction: {_ in }
+        )
+
+        let widgets = subject.widgets
+        let emergencyBannerIndex = widgets.firstIndex { $0.content is EmergencyBannerWidgetView }
+        let unreadBannerIndex = widgets.firstIndex { $0.content is UnreadMessagesBannerWidgetView }
+
+        #expect(emergencyBannerIndex != nil)
+        #expect(unreadBannerIndex != nil)
+        #expect(unreadBannerIndex! < emergencyBannerIndex!)
+    }
+
+    @MainActor
+    @Test
     func edit_Topics() async {
         let coreData = await CoreDataRepository.arrangeAndLoad
         let configService = MockAppConfigService()

@@ -9,7 +9,7 @@ struct UnreadMessagesBannerWidgetViewModelTests {
     func widgetTitle_singleMessage_returnsLocalizedSingularString() {
         let subject = UnreadMessagesBannerWidgetViewModel(
             messageCount: 1,
-            action: { }
+            multipleMessagesAction: { }
         )
 
         let title = subject.widgetTitle
@@ -20,7 +20,7 @@ struct UnreadMessagesBannerWidgetViewModelTests {
     func widgetTitle_multipleMessages_returnsLocalizedPluralString() {
         let subject = UnreadMessagesBannerWidgetViewModel(
             messageCount: 2,
-            action: { }
+            multipleMessagesAction: { }
         )
 
         let title = subject.widgetTitle
@@ -31,7 +31,7 @@ struct UnreadMessagesBannerWidgetViewModelTests {
     func widgetTitle_largeCount_returnsLocalizedPluralString() {
         let subject = UnreadMessagesBannerWidgetViewModel(
             messageCount: 99,
-            action: { }
+            multipleMessagesAction: { }
         )
 
         let title = subject.widgetTitle
@@ -43,12 +43,64 @@ struct UnreadMessagesBannerWidgetViewModelTests {
         var actionWasCalled = false
         let subject = UnreadMessagesBannerWidgetViewModel(
             messageCount: 1,
-            action: {
+            multipleMessagesAction: {
                 actionWasCalled = true
             }
         )
 
-        subject.action()
+        subject.multipleMessagesAction()
         #expect(actionWasCalled)
+    }
+
+    @Test
+    func tapAction_singleMessage_withSingleAction_callsSingleAction() {
+        var singleActionWasCalled = false
+        var standardActionWasCalled = false
+        let subject = UnreadMessagesBannerWidgetViewModel(
+            messageCount: 1,
+            multipleMessagesAction: {
+                standardActionWasCalled = true
+            },
+            singleMessageAction: {
+                singleActionWasCalled = true
+            }
+        )
+
+        subject.tapAction()
+        #expect(singleActionWasCalled)
+        #expect(!standardActionWasCalled)
+    }
+
+    @Test
+    func tapAction_singleMessage_noSingleAction_callsAction() {
+        var standardActionWasCalled = false
+        let subject = UnreadMessagesBannerWidgetViewModel(
+            messageCount: 1,
+            multipleMessagesAction: {
+                standardActionWasCalled = true
+            }
+        )
+
+        subject.tapAction()
+        #expect(standardActionWasCalled)
+    }
+
+    @Test
+    func tapAction_multipleMessages_callsAction() {
+        var singleActionWasCalled = false
+        var standardActionWasCalled = false
+        let subject = UnreadMessagesBannerWidgetViewModel(
+            messageCount: 2,
+            multipleMessagesAction: {
+                standardActionWasCalled = true
+            },
+            singleMessageAction: {
+                singleActionWasCalled = true
+            }
+        )
+
+        subject.tapAction()
+        #expect(standardActionWasCalled)
+        #expect(!singleActionWasCalled)
     }
 }
