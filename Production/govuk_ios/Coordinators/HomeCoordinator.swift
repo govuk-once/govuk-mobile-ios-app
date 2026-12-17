@@ -2,6 +2,7 @@ import Foundation
 import UIKit
 import GovKit
 
+// swiftlint:disable:next type_body_length
 class HomeCoordinator: TabItemCoordinator {
     private let coordinatorBuilder: CoordinatorBuilder
     private let viewControllerBuilder: ViewControllerBuilder
