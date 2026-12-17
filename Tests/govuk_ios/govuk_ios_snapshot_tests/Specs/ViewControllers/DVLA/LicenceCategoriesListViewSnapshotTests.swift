@@ -93,6 +93,26 @@ class LicenceCategoriesListViewSnapshotTests: SnapshotTestCase {
             mode: .dark
         )
     }
+
+    func test_emptyView_light_rendersCorrectly() {
+        let viewModel = LicenceCategoriesViewModel.withoutCategories
+        let view = LicenceCategoriesView(viewModel: viewModel)
+        let viewController = HostingViewController(rootView: view)
+        VerifySnapshotInNavigationController(
+            viewController: viewController,
+            mode: .light
+        )
+    }
+
+    func test_emptyView_dark_rendersCorrectly() {
+        let viewModel = LicenceCategoriesViewModel.withoutCategories
+        let view = LicenceCategoriesView(viewModel: viewModel)
+        let viewController = HostingViewController(rootView: view)
+        VerifySnapshotInNavigationController(
+            viewController: viewController,
+            mode: .dark
+        )
+    }
 }
 
 // MARK: - Helpers
@@ -151,6 +171,21 @@ extension LicenceCategoriesViewModel {
                 CategoryLink(
                     text: "Driving theory test",
                     url: URL(string: "https://www.gov.uk/theory-test")!
+                )
+            ],
+            analyticsService: MockAnalyticsService()
+        )
+    }
+
+    static var withoutCategories: LicenceCategoriesViewModel {
+        .init(
+            entitledToDrive: [],
+            provisionallyEntitledToDrive: [],
+            actions: .empty,
+            links: [
+                CategoryLink(
+                    text: "Check penalty points",
+                    url: URL(string: "https://www.gov.uk/penalty-points-endorsements")!
                 )
             ],
             analyticsService: MockAnalyticsService()

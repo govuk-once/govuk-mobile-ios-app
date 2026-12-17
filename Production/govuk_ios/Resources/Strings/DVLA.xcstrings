@@ -530,6 +530,17 @@
         }
       }
     },
+    "emptyEntitlements" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You cannot drive any vehicles"
+          }
+        }
+      }
+    },
     "engineCapacityCc" : {
       "extractionState" : "manual",
       "localizations" : {

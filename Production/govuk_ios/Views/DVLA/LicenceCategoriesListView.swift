@@ -7,55 +7,80 @@ struct LicenceCategoriesListView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 32) {
+            VStack(alignment: .leading, spacing: 0) {
                 // Top Header
                 HeaderView(
                     title: viewModel.title,
-                    subheading: String(localized: .DVLA.licenceCategoriesExplanation)
+                    subheading: viewModel.subheading
                 )
                 .padding(.horizontal, 16)
-
-                // "You can drive"
-                if !viewModel.entitledToDrive.isEmpty {
-                    EntitlementMajorSectionView(
-                        title: String(localized:
-                                .DVLA.entitlementSectionTitleYouCanDrive
-                        ),
-                        groups: viewModel.entitledToDrive,
-                        showsHighlight: viewModel.showsRowHighlight,
-                        onSelectRow: { entitlement in
-                            viewModel.onRowTap(entitlement)
-                        }
-                    )
-                }
-
-                // "You can provisionally drive"
-                if !viewModel.provisionallyEntitledToDrive.isEmpty {
-                    EntitlementMajorSectionView(
-                        title: String(localized:
-                                .DVLA.entitlementSectionTitleYouCanProvisionallyDrive
-                        ),
-                        groups: viewModel.provisionallyEntitledToDrive,
-                        showsHighlight: viewModel.showsRowHighlight,
-                        onSelectRow: { entitlement in
-                            viewModel.onRowTap(entitlement)
-                        }
-                    )
-                }
-
-                // "Further information"
-                if !viewModel.links.isEmpty {
-                    FurtherInformationSectionView(
-                        links: viewModel.links,
-                        onLinkClick: { link in
-                            viewModel.onLinkClick(link)
-                        }
-                    )
-                    .padding(.horizontal, 16)
+                if viewModel.hasAnyEntitlements {
+                    // "You can drive"
+                    if !viewModel.entitledToDrive.isEmpty {
+                        fullEntitlementsSection
+                    }
+                    // "You can provisionally drive"
+                    if !viewModel.provisionallyEntitledToDrive.isEmpty {
+                        provisionalEntitlementsSection
+                    }
+                    // "Further information"
+                    if !viewModel.links.isEmpty {
+                        furtherInformationSection
+                    }
+                } else {
+                    emptyView
                 }
             }
             .padding(.bottom, 32)
         }
+    }
+
+    private var fullEntitlementsSection: some View {
+        EntitlementMajorSectionView(
+            title: String(localized:
+                    .DVLA.entitlementSectionTitleYouCanDrive
+            ),
+            groups: viewModel.entitledToDrive,
+            showsHighlight: viewModel.showsRowHighlight,
+            onSelectRow: { entitlement in
+                viewModel.onRowTap(entitlement)
+            }
+        )
+        .padding(.top, 32)
+    }
+
+    private var provisionalEntitlementsSection: some View {
+        EntitlementMajorSectionView(
+            title: String(localized:
+                    .DVLA.entitlementSectionTitleYouCanProvisionallyDrive
+            ),
+            groups: viewModel.provisionallyEntitledToDrive,
+            showsHighlight: viewModel.showsRowHighlight,
+            onSelectRow: { entitlement in
+                viewModel.onRowTap(entitlement)
+            }
+        )
+        .padding(.top, 32)
+    }
+
+    private var furtherInformationSection: some View {
+        FurtherInformationSectionView(
+            links: viewModel.links,
+            onLinkClick: { link in
+                viewModel.onLinkClick(link)
+            }
+        )
+        .padding(.horizontal, 16)
+        .padding(.top, 32)
+    }
+
+    private var emptyView: some View {
+        VStack {
+            NonTappableCardView(text: String(localized: .DVLA.emptyEntitlements))
+            Spacer()
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 16)
     }
 }
 
