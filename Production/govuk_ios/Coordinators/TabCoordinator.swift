@@ -15,10 +15,10 @@ protocol TabItemCoordinatorInterface {
 class TabCoordinator: BaseCoordinator,
                       UITabBarControllerDelegate {
     private lazy var homeCoordinator = coordinatorBuilder.home(
-        settingsNotificationCentreAction: { [weak self] in
+        settingsMessageCentreListAction: { [weak self] in
             self?.navigateToNotificationCentreInSettings()
         },
-        settingsNotificationCentreDetailAction: { [weak self] id in
+        settingsMessageCentreDetailAction: { [weak self] id in
             self?.navigateToNotificationCentreDetailInSettings(id: id)
         }
     )

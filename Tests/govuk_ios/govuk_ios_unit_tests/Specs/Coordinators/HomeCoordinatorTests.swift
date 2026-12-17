@@ -607,6 +607,7 @@ struct HomeCoordinatorTests {
             localAuthorityService: MockLocalAuthorityService(),
             userDefaultsService: MockUserDefaultsService(),
             chatService: MockChatService(),
+            notificationCentreService: MockNotificationCentreService(),
             versionProvider: MockAppVersionProvider()
         )
     }

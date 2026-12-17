@@ -65,11 +65,11 @@ class MockCoordinatorBuilder: CoordinatorBuilder {
     var _receivedSettingsNotificationCentreAction: (() -> Void)?
     var _receivedSettingsNotificationCentreDetailAction: ((String) -> Void)?
     override func home(
-        settingsNotificationCentreAction: (() -> Void)? = nil,
-        settingsNotificationCentreDetailAction: ((String) -> Void)? = nil
+        settingsMessageCentreListAction: (() -> Void)? = nil,
+        settingsMessageCentreDetailAction: ((String) -> Void)? = nil
     ) -> TabItemCoordinator {
-        _receivedSettingsNotificationCentreAction = settingsNotificationCentreAction
-        _receivedSettingsNotificationCentreDetailAction = settingsNotificationCentreDetailAction
+        _receivedSettingsNotificationCentreAction = settingsMessageCentreListAction
+        _receivedSettingsNotificationCentreDetailAction = settingsMessageCentreDetailAction
         return _stubbedHomeCoordinator ??
         MockBaseCoordinator(
             navigationController: .init()
