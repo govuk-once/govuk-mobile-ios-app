@@ -109,21 +109,15 @@ import GovKit
     }
 
     func test_licenceNoticeView_light_rendersCorrectly() {
-        let noticeViewModel = DrivingLicenceNoticeViewModel(
+        let noticeState = DrivingLicenceNoticeState.notAvailable(NotAvailableNoticeViewModel(
             title: String(localized: .DVLA.licenceNotAvailableTitle),
             body: String(localized: .DVLA.licenceNotAvailableBody),
-            action: .init(
-                buttonTitle: String(localized: .DVLA.licenceNotAvailableButtonTitle),
-                handler: {}
-            )
-        )
-        let viewModel = MockDrivingLicenceViewModel(
-            viewState: .notice(noticeViewModel)
-        )
+            buttonTitle: String(localized: .DVLA.licenceNotAvailableButtonTitle),
+            action: {}
+        ))
+        let viewModel = MockDrivingLicenceViewModel(viewState: .notice(noticeState))
         let view = DrivingLicenceView(viewModel: viewModel)
-        let hostingViewController =  HostingViewController(
-            rootView: view
-        )
+        let hostingViewController = HostingViewController(rootView: view)
         hostingViewController.view.backgroundColor = .govUK.fills.surfaceBackground
         VerifySnapshotInNavigationController(
             viewController: hostingViewController,
@@ -132,21 +126,91 @@ import GovKit
     }
 
     func test_licenceNoticeView_dark_rendersCorrectly() {
-        let noticeViewModel = DrivingLicenceNoticeViewModel(
+        let noticeState = DrivingLicenceNoticeState.notAvailable(NotAvailableNoticeViewModel(
             title: String(localized: .DVLA.licenceNotAvailableTitle),
             body: String(localized: .DVLA.licenceNotAvailableBody),
-            action: .init(
-                buttonTitle: String(localized: .DVLA.licenceNotAvailableButtonTitle),
-                handler: {}
-            )
-        )
-        let viewModel = MockDrivingLicenceViewModel(
-            viewState: .notice(noticeViewModel)
-        )
+            buttonTitle: String(localized: .DVLA.licenceNotAvailableButtonTitle),
+            action: {}
+        ))
+        let viewModel = MockDrivingLicenceViewModel(viewState: .notice(noticeState))
         let view = DrivingLicenceView(viewModel: viewModel)
-        let hostingViewController =  HostingViewController(
-            rootView: view
+        let hostingViewController = HostingViewController(rootView: view)
+        hostingViewController.view.backgroundColor = .govUK.fills.surfaceBackground
+        VerifySnapshotInNavigationController(
+            viewController: hostingViewController,
+            mode: .dark
         )
+    }
+
+    func test_licenceDisqualifiedNoticeView_withDate_light_rendersCorrectly() {
+        let noticeState = DrivingLicenceNoticeState.disqualified(DisqualifiedNoticeViewModel(
+            title: String(localized: .DVLA.licenceDisqualifiedTitle),
+            body: String(localized: .DVLA.licenceDisqualifiedBodyUTPWithDate),
+            dateLabel: String(localized: .DVLA.licenceDisqualifiedDateLabel),
+            formattedDate: "17 December 2026",
+            buttonTitle: String(localized: .DVLA.licenceDisqualifiedButtonTitle),
+            action: {}
+        ))
+        let viewModel = MockDrivingLicenceViewModel(viewState: .notice(noticeState))
+        let view = DrivingLicenceView(viewModel: viewModel)
+        let hostingViewController = HostingViewController(rootView: view)
+        hostingViewController.view.backgroundColor = .govUK.fills.surfaceBackground
+        VerifySnapshotInNavigationController(
+            viewController: hostingViewController,
+            mode: .light
+        )
+    }
+
+    func test_licenceDisqualifiedNoticeView_withDate_dark_rendersCorrectly() {
+        let noticeState = DrivingLicenceNoticeState.disqualified(DisqualifiedNoticeViewModel(
+            title: String(localized: .DVLA.licenceDisqualifiedTitle),
+            body: String(localized: .DVLA.licenceDisqualifiedBodyUTPWithDate),
+            dateLabel: String(localized: .DVLA.licenceDisqualifiedDateLabel),
+            formattedDate: "17 December 2026",
+            buttonTitle: String(localized: .DVLA.licenceDisqualifiedButtonTitle),
+            action: {}
+        ))
+        let viewModel = MockDrivingLicenceViewModel(viewState: .notice(noticeState))
+        let view = DrivingLicenceView(viewModel: viewModel)
+        let hostingViewController = HostingViewController(rootView: view)
+        hostingViewController.view.backgroundColor = .govUK.fills.surfaceBackground
+        VerifySnapshotInNavigationController(
+            viewController: hostingViewController,
+            mode: .dark
+        )
+    }
+
+    func test_licenceDisqualifiedNoticeView_withoutDate_light_rendersCorrectly() {
+        let noticeState = DrivingLicenceNoticeState.disqualified(DisqualifiedNoticeViewModel(
+            title: String(localized: .DVLA.licenceDisqualifiedTitle),
+            body: String(localized: .DVLA.licenceDisqualifiedBodyUTPWithDate),
+            dateLabel: String(localized: .DVLA.licenceDisqualifiedDateLabel),
+            formattedDate: nil,
+            buttonTitle: String(localized: .DVLA.licenceDisqualifiedButtonTitle),
+            action: {}
+        ))
+        let viewModel = MockDrivingLicenceViewModel(viewState: .notice(noticeState))
+        let view = DrivingLicenceView(viewModel: viewModel)
+        let hostingViewController = HostingViewController(rootView: view)
+        hostingViewController.view.backgroundColor = .govUK.fills.surfaceBackground
+        VerifySnapshotInNavigationController(
+            viewController: hostingViewController,
+            mode: .light
+        )
+    }
+
+    func test_licenceDisqualifiedNoticeView_withoutDate_dark_rendersCorrectly() {
+        let noticeState = DrivingLicenceNoticeState.disqualified(DisqualifiedNoticeViewModel(
+            title: String(localized: .DVLA.licenceDisqualifiedTitle),
+            body: String(localized: .DVLA.licenceDisqualifiedBodyUTPWithDate),
+            dateLabel: String(localized: .DVLA.licenceDisqualifiedDateLabel),
+            formattedDate: nil,
+            buttonTitle: String(localized: .DVLA.licenceDisqualifiedButtonTitle),
+            action: {}
+        ))
+        let viewModel = MockDrivingLicenceViewModel(viewState: .notice(noticeState))
+        let view = DrivingLicenceView(viewModel: viewModel)
+        let hostingViewController = HostingViewController(rootView: view)
         hostingViewController.view.backgroundColor = .govUK.fills.surfaceBackground
         VerifySnapshotInNavigationController(
             viewController: hostingViewController,
