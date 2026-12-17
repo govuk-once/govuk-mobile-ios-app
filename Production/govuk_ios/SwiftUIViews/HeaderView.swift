@@ -2,9 +2,9 @@ import SwiftUI
 
 struct HeaderView: View {
     private let title: String
-    private let subheading: String
+    private let subheading: String?
 
-    init(title: String, subheading: String) {
+    init(title: String, subheading: String?) {
         self.title = title
         self.subheading = subheading
     }
@@ -19,12 +19,14 @@ struct HeaderView: View {
                 .multilineTextAlignment(.leading)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityLabel(title)
-            Text(subheading)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .foregroundColor(Color(UIColor.govUK.text.primary))
-                .font(Font.govUK.body)
-                .multilineTextAlignment(.leading)
-                .accessibilityLabel(subheading)
+            if let subheading = subheading {
+                Text(subheading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .foregroundColor(Color(UIColor.govUK.text.primary))
+                    .font(Font.govUK.body)
+                    .multilineTextAlignment(.leading)
+                    .accessibilityLabel(subheading)
+            }
         }
     }
 }
