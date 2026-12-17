@@ -1,30 +1,36 @@
 import Foundation
 
-struct DrivingLicenceNoticeViewModel {
-    struct Action {
-        let buttonTitle: String
-        let handler: () -> Void
-    }
+enum DrivingLicenceNoticeState {
+    case notFound(NotFoundNoticeViewModel)
+    case notAvailable(NotAvailableNoticeViewModel)
+    case revokedForMedicalReasons(RevokedForMedicalReasonsNoticeViewModel)
+    case disqualified(DisqualifiedNoticeViewModel)
+}
 
-    enum TitleStyle {
-        case normal
-        case inverted
-    }
-
+struct NotFoundNoticeViewModel {
     let title: String
-    let titleStyle: TitleStyle
     let body: String
-    let action: Action?
+}
 
-    init(
-        title: String,
-        titleStyle: TitleStyle = .normal,
-        body: String,
-        action: Action? = nil
-    ) {
-        self.title = title
-        self.titleStyle = titleStyle
-        self.body = body
-        self.action = action
-    }
+struct NotAvailableNoticeViewModel {
+    let title: String
+    let body: String
+    let buttonTitle: String
+    let action: () -> Void
+}
+
+struct RevokedForMedicalReasonsNoticeViewModel {
+    let title: String
+    let body: String
+    let buttonTitle: String
+    let action: () -> Void
+}
+
+struct DisqualifiedNoticeViewModel {
+    let title: String
+    let body: String
+    let dateLabel: String
+    let formattedDate: String?
+    let buttonTitle: String
+    let action: () -> Void
 }
