@@ -142,6 +142,7 @@ struct DrivingLicenceTests {
             tokenValidToDate: nil,
             licenceStatus: .valid,
             statusQualifier: nil,
+            disqualifiedUntil: nil,
             entitlements: [entitlement]
         )
 

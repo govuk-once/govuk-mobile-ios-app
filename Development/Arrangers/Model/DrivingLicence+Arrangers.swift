@@ -15,6 +15,7 @@ extension DrivingLicence {
         tokenValidToDate: Date? = .arrange("01/01/1970"),
         licenceStatus: DrivingLicenceStatus = .valid,
         statusQualifier: LicenceStatusQualifier? = nil,
+        disqualifiedUntil: Date? = nil,
         entitlements: [Entitlement] = [.arrange]
     ) -> DrivingLicence {
         .init(
@@ -27,6 +28,7 @@ extension DrivingLicence {
             tokenValidToDate: tokenValidToDate,
             licenceStatus: licenceStatus,
             statusQualifier: statusQualifier,
+            disqualifiedUntil: disqualifiedUntil,
             entitlements: entitlements
         )
     }
