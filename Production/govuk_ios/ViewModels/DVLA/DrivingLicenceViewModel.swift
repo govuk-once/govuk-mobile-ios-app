@@ -204,8 +204,7 @@ class DrivingLicenceViewModel: ObservableObject {
                 self?.openURLAction(url)
             },
             copyToClipboardAction: { [weak self] licenceNumber in
-                self?.copyToClipboard(licenceNumber: licenceNumber
-                )
+                self?.copyToClipboard(licenceNumber: licenceNumber)
             },
             analyticsService: analyticsService,
             configService: configService
