@@ -19,6 +19,19 @@ struct LicenceErrorMappingTests {
     }
 
     @Test
+    func mapAPIError_customerNotFoundCode_mapsToNotAvailableWithMessage() {
+        let detail = DVLAAPIErrorDetail(
+            code: "GUK-404-02",
+            message: "Customer not found",
+            statusCode: 404
+        )
+
+        let result = sut.mapAPIError(detail)
+
+        #expect(result == .notAvailable(message: "Customer not found"))
+    }
+
+    @Test
     func mapAPIError_notAvailableCode_mapsToNotAvailableWithMessage() {
         let detail = DVLAAPIErrorDetail(
             code: "GUK-404-05",
