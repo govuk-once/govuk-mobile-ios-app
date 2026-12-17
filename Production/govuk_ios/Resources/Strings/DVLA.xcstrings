@@ -938,6 +938,39 @@
         }
       }
     },
+    "licenceDisqualifiedBodyUTPWithDate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You cannot drive until your ban ends. When it does, you must get a new provisional licence then pass a driving test to get a full licence.\n\nYou can apply for a provisional licence 8 weeks or less before your ban ends. "
+          }
+        }
+      }
+    },
+    "licenceDisqualifiedButtonTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Driving disqualifications"
+          }
+        }
+      }
+    },
+    "licenceDisqualifiedDateLabel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Until"
+          }
+        }
+      }
+    },
     "licenceDisqualifiedTitle" : {
       "extractionState" : "manual",
       "localizations" : {
