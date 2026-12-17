@@ -15,13 +15,14 @@ struct EntitlementGroupSubSectionView: View {
 
             ForEach(group.entitlements) { entitlement in
                 EntitlementRowView(
-                    entitlement: entitlement,
-                    showsHighlight: showsHighlight,
-                    onSelect: onSelectRow.map { action in
-                        { action(entitlement) }
-                    }
+                    viewModel: .init(
+                        entitlement: entitlement,
+                        showsHighlight: showsHighlight,
+                        onSelect: onSelectRow.map { action in
+                            { action(entitlement) }
+                        }
+                    )
                 )
-
                 if entitlement.id != group.entitlements.last?.id {
                     Divider()
                         .overlay(Color(.separator).opacity(0.6))

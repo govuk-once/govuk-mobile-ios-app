@@ -10,6 +10,7 @@ struct LicenceCategoryDetailViewModelTests {
             categoryCode: "B",
             categoryLegalLiteral: "mock category legal literal",
             categoryType: .full,
+            categoryStatus: .valid,
             fromDate: .arrange("01/01/1995"),
             expiryDate: .arrange("02/02/2040"),
             restrictions: []
@@ -26,6 +27,7 @@ struct LicenceCategoryDetailViewModelTests {
         #expect(sut.validTo == "2 February 2040")
         #expect(sut.categoryDescriptionTitle == String(localized: .DVLA.fullCategoryDescriptionTitle))
         #expect(sut.categoryDescription == "mock category legal literal")
+        #expect(sut.isCategoryExpired == false)
     }
 
     @Test

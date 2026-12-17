@@ -94,6 +94,7 @@ extension Entitlement {
             categoryCode: categoryCode,
             categoryLegalLiteral: categoryLegalLiteral.isEmpty ? "Category \(categoryCode)" : categoryLegalLiteral,
             categoryType: categoryType,
+            categoryStatus: .valid,
             fromDate: fromDate,
             expiryDate: expiryDate,
             restrictions: restrictions
