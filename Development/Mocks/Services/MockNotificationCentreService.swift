@@ -55,6 +55,11 @@ class MockNotificationCentreService: NotificationCentreServiceInterface {
         _stubbedCachedNotifications
     }
 
+    var _clearCallCount: Int = 0
+    func clear() {
+        _clearCallCount += 1
+    }
+
     func sendNotificationsUpdated(_ notifications: [govuk_ios.Notification]) {
         notificationsUpdatedSubject.send(notifications)
     }

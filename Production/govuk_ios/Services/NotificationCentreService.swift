@@ -9,6 +9,7 @@ protocol NotificationCentreServiceInterface {
     func markUnread(with id: String)
     func markRead(with id: String)
     func delete(with id: String)
+    func clear()
 
     var notificationsUpdated: AnyPublisher<[Notification], Never> { get }
 }
@@ -85,12 +86,11 @@ class NotificationCentreService: NotificationCentreServiceInterface {
     }
 
     func cachedNotifications() -> [Notification] {
-        let cached = repository.fetchAll()
+        repository.fetchAllLastKnown()
+    }
 
-        if repository.isCacheExpired() && cached.isEmpty {
-            fetchNotifications { _ in }
-        }
-
-        return cached
+    func clear() {
+        repository.clear()
+        notificationsUpdatedSubject.send([])
     }
 }

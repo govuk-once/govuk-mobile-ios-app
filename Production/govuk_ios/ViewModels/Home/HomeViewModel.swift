@@ -30,6 +30,7 @@ class HomeViewModel: ObservableObject {
     @Published var widgets: [HomepageWidget] = []
     @Published private var unreadMessageCount: Int = 0
 
+    private var pendingUnreadCount: Int?
     private var cancellables = Set<AnyCancellable>()
 
     private var bannersECommerceItems = [HomeCommerceItem]()
@@ -89,25 +90,32 @@ class HomeViewModel: ObservableObject {
     }
 
     private func setupUnreadCount() {
+        guard configService.isFeatureEnabled(key: .messages) else { return }
+
         unreadMessageCount = notificationCentreService.cachedNotifications()
             .count(where: { $0.isUnread })
 
         notificationCentreService.notificationsUpdated
             .sink { [weak self] notifications in
-                let unreadCount = notifications.count(where: { $0.isUnread })
+                let count = notifications.count(where: { $0.isUnread })
                 Task { @MainActor [weak self] in
-                    self?.unreadMessageCount = unreadCount
-                    self?.updateWidgets()
+                    self?.pendingUnreadCount = count
                 }
             }
             .store(in: &cancellables)
     }
 
     func refreshIfStale() {
+        guard configService.isFeatureEnabled(key: .messages) else { return }
         notificationCentreService.fetchNotifications { _ in }
     }
 
     func updateWidgets() {
+        if let pending = pendingUnreadCount {
+            unreadMessageCount = pending
+            pendingUnreadCount = nil
+        }
+
         let groups = bannerBuilder.buildBannerGroups()
         let unreadWidgets = [unreadMessagesBannerWidget].compactMap { $0 }
         let otherServiceWidgets = [
