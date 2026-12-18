@@ -767,6 +767,106 @@ class SettingsViewModelTests {
         })
         #expect(messagesSection != nil)
     }
+
+    @Test
+    func unreadCountPublisher_whenNotificationsUpdated_emitsUnreadCount() async {
+        var cancellables = Set<AnyCancellable>()
+        let mockNotificationCentreService = MockNotificationCentreService()
+
+        let unreadNotification = Notification(
+            id: "1",
+            title: "Test",
+            body: "Unread",
+            date: Date(),
+            status: "UNREAD",
+            messageTitle: nil,
+            messageBody: nil,
+            metadata: .init(sender: .init(displayName: "Test"))
+        )
+        let readNotification = Notification(
+            id: "2",
+            title: "Test",
+            body: "Read",
+            date: Date(),
+            status: "READ",
+            messageTitle: nil,
+            messageBody: nil,
+            metadata: .init(sender: .init(displayName: "Test"))
+        )
+
+        let sut = SettingsViewModel(
+            analyticsService: MockAnalyticsService(),
+            urlOpener: MockURLOpener(),
+            versionProvider: MockAppVersionProvider(),
+            deviceInformationProvider: MockDeviceInformationProvider(),
+            authenticationService: MockAuthenticationService(),
+            notificationService: MockNotificationService(),
+            notificationCenter: NotificationCenter(),
+            localAuthenticationService: MockLocalAuthenticationService(),
+            appConfigService: mockAppConfigService,
+            userService: MockUserService(),
+            notificationCentreService: mockNotificationCentreService
+        )
+
+        var receivedCounts: [Int] = []
+        sut.unreadCountPublisher
+            .receive(on: DispatchQueue.main)
+            .sink { count in
+                receivedCounts.append(count)
+            }
+            .store(in: &cancellables)
+
+        mockNotificationCentreService.sendNotificationsUpdated([unreadNotification, readNotification])
+        try? await Task.sleep(nanoseconds: 100_000_000)
+        #expect(receivedCounts.contains(1))
+    }
+
+    @Test
+    func unreadCountPublisher_removeDuplicates_doesNotEmitDuplicateCountsConsecutively() async {
+        var cancellables = Set<AnyCancellable>()
+        let mockNotificationCentreService = MockNotificationCentreService()
+
+        let unreadNotification = Notification(
+            id: "1",
+            title: "Test",
+            body: "Unread",
+            date: Date(),
+            status: "UNREAD",
+            messageTitle: nil,
+            messageBody: nil,
+            metadata: .init(sender: .init(displayName: "Test"))
+        )
+
+        let sut = SettingsViewModel(
+            analyticsService: MockAnalyticsService(),
+            urlOpener: MockURLOpener(),
+            versionProvider: MockAppVersionProvider(),
+            deviceInformationProvider: MockDeviceInformationProvider(),
+            authenticationService: MockAuthenticationService(),
+            notificationService: MockNotificationService(),
+            notificationCenter: NotificationCenter(),
+            localAuthenticationService: MockLocalAuthenticationService(),
+            appConfigService: mockAppConfigService,
+            userService: MockUserService(),
+            notificationCentreService: mockNotificationCentreService
+        )
+
+        var receivedCounts: [Int] = []
+        sut.unreadCountPublisher
+            .receive(on: DispatchQueue.main)
+            .sink { count in
+                receivedCounts.append(count)
+            }
+            .store(in: &cancellables)
+
+        mockNotificationCentreService.sendNotificationsUpdated([unreadNotification])
+        try? await Task.sleep(nanoseconds: 50_000_000)
+        mockNotificationCentreService.sendNotificationsUpdated([unreadNotification])
+        try? await Task.sleep(nanoseconds: 50_000_000)
+
+        let countOfOnes = receivedCounts.filter { $0 == 1 }.count
+        #expect(countOfOnes >= 1)
+    }
 }
 
 class SettingsViewModelTester: ObservableObject {

@@ -368,8 +368,15 @@ class MockCoordinatorBuilder: CoordinatorBuilder {
         return _stubbedServiceAccountRedirectCoordinator ?? MockBaseCoordinator()
     }
 
-    var _stubbedNotificationCentreCoordinator: MockNotificationCentreCoordinator!
+    var _stubbedNotificationCentreCoordinator: MockNotificationCentreCoordinator?
     override func notificationCentre(navigationController: UINavigationController) -> NotificationCentreCoordinator {
-        _stubbedNotificationCentreCoordinator
+        _stubbedNotificationCentreCoordinator ?? MockNotificationCentreCoordinator(
+            navigationController: navigationController,
+            viewControllerBuilder: MockViewControllerBuilder(),
+            notificationCentreService: MockNotificationCentreService(),
+            analyticsService: MockAnalyticsService(),
+            coordinatorBuilder: self,
+            urlOpener: MockURLOpener()
+        )
     }
 }

@@ -54,4 +54,8 @@ class MockNotificationCentreService: NotificationCentreServiceInterface {
     func cachedNotifications() -> [govuk_ios.Notification] {
         _stubbedCachedNotifications
     }
+
+    func sendNotificationsUpdated(_ notifications: [govuk_ios.Notification]) {
+        notificationsUpdatedSubject.send(notifications)
+    }
 }
