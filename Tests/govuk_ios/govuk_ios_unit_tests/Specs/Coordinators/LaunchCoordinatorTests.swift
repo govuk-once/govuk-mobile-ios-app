@@ -29,7 +29,6 @@ struct LaunchCoordinatorTests {
                 viewControllerBuilder: mockViewControllerBuilder,
                 appLaunchService: mockAppLaunchService,
                 anayticsService: mockAnalytics,
-                notificationCentreService: mockNotificationCentreService,
                 completion: continuation.resume
             )
 

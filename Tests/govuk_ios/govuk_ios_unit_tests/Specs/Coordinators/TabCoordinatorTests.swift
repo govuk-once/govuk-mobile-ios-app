@@ -343,7 +343,7 @@ struct TabCoordinatorTests {
     }
 
     @Test
-    func navigateToNotificationCentreInSettings_doesNotCrash() {
+    func navigateToNotificationCentreInSettings_withoutFailure() {
         let mockAnalyticsService = MockAnalyticsService()
         let mockCoordinatorBuilder = MockCoordinatorBuilder.mock
 
@@ -417,7 +417,7 @@ struct TabCoordinatorTests {
     }
 
     @Test
-    func navigateToNotificationCentreDetailInSettings_doesNotCrash() {
+    func navigateToNotificationCentreDetailInSettings_withoutFailure() {
         let mockAnalyticsService = MockAnalyticsService()
         let mockCoordinatorBuilder = MockCoordinatorBuilder.mock
 

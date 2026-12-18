@@ -624,4 +624,141 @@ struct HomeViewModelTests {
         }
         #expect(quarterlySurveyPresent == false)
     }
+
+    @MainActor
+    @Test
+    func refreshIfStale_messagesEnabled_callsServiceWithoutForceRefresh() async {
+        let coreData = await CoreDataRepository.arrangeAndLoad
+        let mockNotificationCentreService = MockNotificationCentreService()
+
+        let subject = HomeViewModel(
+            analyticsService: MockAnalyticsService(),
+            configService: MockAppConfigService(),
+            notificationService: MockNotificationService(),
+            userDefaultsService: MockUserDefaultsService(),
+            topicsWidgetViewModel: TopicsWidgetViewModel(
+                topicsService: MockTopicsService(),
+                analyticsService: MockAnalyticsService(),
+                userDefaultsService: MockUserDefaultsService(),
+                topicAction: { _ in },
+                dismissEditAction: { }
+            ),
+            urlOpener: MockURLOpener(),
+            searchService: MockSearchService(),
+            activityService: MockActivityService(context: coreData.viewContext),
+            localAuthorityService: MockLocalAuthorityService(),
+            chatService: MockChatService(),
+            notificationCentreService: mockNotificationCentreService,
+            localAuthorityAction: { },
+            editLocalAuthorityAction: { },
+            notificationsAction: {},
+            notificationCentreAction: {},
+            recentActivityAction: { },
+            openURLAction: { _ in },
+            openAction: { _ in }
+        )
+
+        subject.refreshIfStale()
+
+        #expect(mockNotificationCentreService._fetchNotificationsCalled == true)
+        #expect(mockNotificationCentreService._fetchNotificationsForceRefresh == false)
+    }
+
+    @MainActor
+    @Test
+    func refreshIfStale_messagesDisabled_skipsService() async {
+        let coreData = await CoreDataRepository.arrangeAndLoad
+        let configService = MockAppConfigService()
+        configService.features = configService.features.filter { $0 != .messages }
+        let mockNotificationCentreService = MockNotificationCentreService()
+
+        let subject = HomeViewModel(
+            analyticsService: MockAnalyticsService(),
+            configService: configService,
+            notificationService: MockNotificationService(),
+            userDefaultsService: MockUserDefaultsService(),
+            topicsWidgetViewModel: TopicsWidgetViewModel(
+                topicsService: MockTopicsService(),
+                analyticsService: MockAnalyticsService(),
+                userDefaultsService: MockUserDefaultsService(),
+                topicAction: { _ in },
+                dismissEditAction: { }
+            ),
+            urlOpener: MockURLOpener(),
+            searchService: MockSearchService(),
+            activityService: MockActivityService(context: coreData.viewContext),
+            localAuthorityService: MockLocalAuthorityService(),
+            chatService: MockChatService(),
+            notificationCentreService: mockNotificationCentreService,
+            localAuthorityAction: { },
+            editLocalAuthorityAction: { },
+            notificationsAction: {},
+            notificationCentreAction: {},
+            recentActivityAction: { },
+            openURLAction: { _ in },
+            openAction: { _ in }
+        )
+
+        subject.refreshIfStale()
+
+        #expect(mockNotificationCentreService._fetchNotificationsCalled == nil)
+    }
+
+    @MainActor
+    @Test
+    func updateWidgets_appliesPendingUnreadCount_fromPublisher() async {
+        let coreData = await CoreDataRepository.arrangeAndLoad
+        let mockNotificationCentreService = MockNotificationCentreService()
+        mockNotificationCentreService._stubbedCachedNotifications = []
+
+        let subject = HomeViewModel(
+            analyticsService: MockAnalyticsService(),
+            configService: MockAppConfigService(),
+            notificationService: MockNotificationService(),
+            userDefaultsService: MockUserDefaultsService(),
+            topicsWidgetViewModel: TopicsWidgetViewModel(
+                topicsService: MockTopicsService(),
+                analyticsService: MockAnalyticsService(),
+                userDefaultsService: MockUserDefaultsService(),
+                topicAction: { _ in },
+                dismissEditAction: { }
+            ),
+            urlOpener: MockURLOpener(),
+            searchService: MockSearchService(),
+            activityService: MockActivityService(context: coreData.viewContext),
+            localAuthorityService: MockLocalAuthorityService(),
+            chatService: MockChatService(),
+            notificationCentreService: mockNotificationCentreService,
+            localAuthorityAction: { },
+            editLocalAuthorityAction: { },
+            notificationsAction: {},
+            notificationCentreAction: {},
+            recentActivityAction: { },
+            openURLAction: { _ in },
+            openAction: { _ in }
+        )
+
+        let noBannerBeforeUpdate = subject.widgets.first { $0.content is UnreadMessagesBannerWidgetView }
+        #expect(noBannerBeforeUpdate == nil)
+
+        let unread = Notification(
+            id: "1",
+            title: "Test",
+            body: "Body",
+            date: Date(),
+            status: "UNREAD",
+            messageTitle: nil,
+            messageBody: nil,
+            metadata: .init(sender: .init(displayName: "Sender"))
+        )
+        mockNotificationCentreService._stubbedCachedNotifications = [unread]
+        mockNotificationCentreService.sendNotificationsUpdated([unread])
+
+        await Task.yield()
+
+        subject.updateWidgets()
+
+        let bannerAfterUpdate = subject.widgets.first { $0.content is UnreadMessagesBannerWidgetView }
+        #expect(bannerAfterUpdate != nil)
+    }
 }
