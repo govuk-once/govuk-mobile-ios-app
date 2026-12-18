@@ -27,4 +27,19 @@ class MockNotificationCentreRepository: NotificationCentreRepositoryInterface {
     func deleteNotification(with id: String) {
         _didDeleteNotificationId = id
     }
+
+    var _isCacheExpiredResponse: Bool = false
+    func isCacheExpired() -> Bool {
+        _isCacheExpiredResponse
+    }
+
+    var _fetchAllLastKnownResponse: [govuk_ios.Notification] = []
+    func fetchAllLastKnown() -> [govuk_ios.Notification] {
+        _fetchAllLastKnownResponse
+    }
+
+    var _clearCallCount: Int = 0
+    func clear() {
+        _clearCallCount += 1
+    }
 }

@@ -346,7 +346,7 @@ extension Container {
             NotificationCentreService(
                 serviceClient: self.notificationCentreServiceClient.resolve(),
                 repository: self.notificationCentreRepository.resolve())
-        }
+        }.scope(.singleton)
     }
 
     var travelService: Factory<TravelServiceInterface> {

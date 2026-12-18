@@ -31,6 +31,7 @@ class WelcomeOnboardingCoordinatorTests {
                 analyticsService: MockAnalyticsService(),
                 deviceInformationProvider: MockDeviceInformationProvider(),
                 versionProvider: MockAppVersionProvider(),
+                notificationCentreService: MockNotificationCentreService(),
                 completionAction: { continuation.resume(returning: true) }
             )
             sut.start(url: nil)
@@ -62,6 +63,7 @@ class WelcomeOnboardingCoordinatorTests {
                 analyticsService: MockAnalyticsService(),
                 deviceInformationProvider: MockDeviceInformationProvider(),
                 versionProvider: MockAppVersionProvider(),
+                notificationCentreService: MockNotificationCentreService(),
                 completionAction: { continuation.resume(returning: true) }
             )
             sut.start(url: nil)
@@ -95,6 +97,7 @@ class WelcomeOnboardingCoordinatorTests {
             analyticsService: MockAnalyticsService(),
             deviceInformationProvider: MockDeviceInformationProvider(),
             versionProvider: MockAppVersionProvider(),
+            notificationCentreService: MockNotificationCentreService(),
             completionAction: {}
         )
         await withCheckedContinuation { continuation in
@@ -127,6 +130,7 @@ class WelcomeOnboardingCoordinatorTests {
                 analyticsService: mockAnalyticsService,
                 deviceInformationProvider: MockDeviceInformationProvider(),
                 versionProvider: MockAppVersionProvider(),
+                notificationCentreService: MockNotificationCentreService(),
                 completionAction: { didComplete = true }
             )
             mockUserService._fetchUserStateCompletionBlock = {
@@ -161,6 +165,7 @@ class WelcomeOnboardingCoordinatorTests {
             analyticsService: MockAnalyticsService(),
             deviceInformationProvider: MockDeviceInformationProvider(),
             versionProvider: MockAppVersionProvider(),
+            notificationCentreService: MockNotificationCentreService(),
             completionAction: { didComplete = true }
         )
 
@@ -192,6 +197,7 @@ class WelcomeOnboardingCoordinatorTests {
             analyticsService: MockAnalyticsService(),
             deviceInformationProvider: MockDeviceInformationProvider(),
             versionProvider: MockAppVersionProvider(),
+            notificationCentreService: MockNotificationCentreService(),
             completionAction: { }
         )
         sut.start(url: nil)
@@ -222,6 +228,7 @@ class WelcomeOnboardingCoordinatorTests {
                 analyticsService: MockAnalyticsService(),
                 deviceInformationProvider: MockDeviceInformationProvider(),
                 versionProvider: MockAppVersionProvider(),
+                notificationCentreService: MockNotificationCentreService(),
                 completionAction: {
                     continuation.resume(returning: true)
                 }
@@ -259,6 +266,7 @@ class WelcomeOnboardingCoordinatorTests {
             analyticsService: MockAnalyticsService(),
             deviceInformationProvider: MockDeviceInformationProvider(),
             versionProvider: MockAppVersionProvider(),
+            notificationCentreService: MockNotificationCentreService(),
             completionAction: {}
         )
         await withCheckedContinuation { continuation in
@@ -295,6 +303,7 @@ class WelcomeOnboardingCoordinatorTests {
                 analyticsService: MockAnalyticsService(),
                 deviceInformationProvider: MockDeviceInformationProvider(),
                 versionProvider: MockAppVersionProvider(),
+                notificationCentreService: MockNotificationCentreService(),
                 completionAction: {
                     continuation.resume(returning: true)
                 }
@@ -334,6 +343,7 @@ class WelcomeOnboardingCoordinatorTests {
                 analyticsService: MockAnalyticsService(),
                 deviceInformationProvider: MockDeviceInformationProvider(),
                 versionProvider: MockAppVersionProvider(),
+                notificationCentreService: MockNotificationCentreService(),
                 completionAction: { }
             )
             mockUserService._fetchUserStateCompletionBlock = {
@@ -370,6 +380,7 @@ class WelcomeOnboardingCoordinatorTests {
             analyticsService: MockAnalyticsService(),
             deviceInformationProvider: MockDeviceInformationProvider(),
             versionProvider: MockAppVersionProvider(),
+            notificationCentreService: MockNotificationCentreService(),
             completionAction: { }
         )
         sut.start(url: nil)
@@ -413,6 +424,7 @@ class WelcomeOnboardingCoordinatorTests {
             analyticsService: MockAnalyticsService(),
             deviceInformationProvider: MockDeviceInformationProvider(),
             versionProvider: MockAppVersionProvider(),
+            notificationCentreService: MockNotificationCentreService(),
             completionAction: { }
         )
 
@@ -452,6 +464,7 @@ class WelcomeOnboardingCoordinatorTests {
             analyticsService: mockAnalyticsService,
             deviceInformationProvider: MockDeviceInformationProvider(),
             versionProvider: MockAppVersionProvider(),
+            notificationCentreService: MockNotificationCentreService(),
             completionAction: { }
         )
 
@@ -491,6 +504,7 @@ class WelcomeOnboardingCoordinatorTests {
             analyticsService: MockAnalyticsService(),
             deviceInformationProvider: MockDeviceInformationProvider(),
             versionProvider: MockAppVersionProvider(),
+            notificationCentreService: MockNotificationCentreService(),
             completionAction: { }
         )
 
@@ -528,6 +542,7 @@ class WelcomeOnboardingCoordinatorTests {
             analyticsService: MockAnalyticsService(),
             deviceInformationProvider: MockDeviceInformationProvider(),
             versionProvider: MockAppVersionProvider(),
+            notificationCentreService: MockNotificationCentreService(),
             completionAction: { }
         )
 
@@ -569,6 +584,7 @@ class WelcomeOnboardingCoordinatorTests {
             analyticsService: MockAnalyticsService(),
             deviceInformationProvider: MockDeviceInformationProvider(),
             versionProvider: MockAppVersionProvider(),
+            notificationCentreService: MockNotificationCentreService(),
             completionAction: { }
         )
 
@@ -581,5 +597,194 @@ class WelcomeOnboardingCoordinatorTests {
 
         #expect(mockNavigationController._setViewControllers?.first == stubbedWelcomeOnboardingViewController)
         #expect(mockSafariCoordinator._startCalled)
+    }
+
+    @Test
+    func start_signedIn_messagesEnabled_fetchesNotificationsWithForceRefresh() async {
+        let mockNotificationCentreService = MockNotificationCentreService()
+        let mockAuthenticationService = MockAuthenticationService()
+        mockAuthenticationService._stubbedIsSignedIn = true
+
+        await withCheckedContinuation { continuation in
+            mockNotificationCentreService._onFetchNotificationsCalled = {
+                continuation.resume()
+            }
+            let sut = WelcomeOnboardingCoordinator(
+                navigationController: MockNavigationController(),
+                authenticationService: mockAuthenticationService,
+                appConfigService: MockAppConfigService(),
+                userService: MockUserService(),
+                notificationService: MockNotificationService(),
+                termsAndConditionsService: MockTermsAndConditionsService(),
+                coordinatorBuilder: CoordinatorBuilder.mock,
+                viewControllerBuilder: MockViewControllerBuilder(),
+                analyticsService: MockAnalyticsService(),
+                deviceInformationProvider: MockDeviceInformationProvider(),
+                versionProvider: MockAppVersionProvider(),
+                notificationCentreService: mockNotificationCentreService,
+                completionAction: {}
+            )
+            sut.start(url: nil)
+        }
+
+        #expect(mockNotificationCentreService._fetchNotificationsCalled == true)
+        #expect(mockNotificationCentreService._fetchNotificationsForceRefresh == true)
+    }
+
+    @Test
+    func start_signedIn_messagesEnabled_completionCalledAfterFetch() async {
+        let mockNotificationCentreService = MockNotificationCentreService()
+        let mockAuthenticationService = MockAuthenticationService()
+        mockAuthenticationService._stubbedIsSignedIn = true
+        var fetchCalledBeforeCompletion = false
+
+        let didComplete = await withCheckedContinuation { continuation in
+            mockNotificationCentreService._onFetchNotificationsCalled = {
+                fetchCalledBeforeCompletion = true
+            }
+            let sut = WelcomeOnboardingCoordinator(
+                navigationController: MockNavigationController(),
+                authenticationService: mockAuthenticationService,
+                appConfigService: MockAppConfigService(),
+                userService: MockUserService(),
+                notificationService: MockNotificationService(),
+                termsAndConditionsService: MockTermsAndConditionsService(),
+                coordinatorBuilder: CoordinatorBuilder.mock,
+                viewControllerBuilder: MockViewControllerBuilder(),
+                analyticsService: MockAnalyticsService(),
+                deviceInformationProvider: MockDeviceInformationProvider(),
+                versionProvider: MockAppVersionProvider(),
+                notificationCentreService: mockNotificationCentreService,
+                completionAction: { continuation.resume(returning: true) }
+            )
+            sut.start(url: nil)
+        }
+
+        #expect(didComplete)
+        #expect(fetchCalledBeforeCompletion)
+    }
+
+    @Test
+    func start_signedIn_messagesDisabled_completionCalledWithoutFetch() {
+        let mockNotificationCentreService = MockNotificationCentreService()
+        let mockAuthenticationService = MockAuthenticationService()
+        mockAuthenticationService._stubbedIsSignedIn = true
+        let mockAppConfigService = MockAppConfigService()
+        mockAppConfigService.features = []
+        var didComplete = false
+
+        let sut = WelcomeOnboardingCoordinator(
+            navigationController: MockNavigationController(),
+            authenticationService: mockAuthenticationService,
+            appConfigService: mockAppConfigService,
+            userService: MockUserService(),
+            notificationService: MockNotificationService(),
+            termsAndConditionsService: MockTermsAndConditionsService(),
+            coordinatorBuilder: CoordinatorBuilder.mock,
+            viewControllerBuilder: MockViewControllerBuilder(),
+            analyticsService: MockAnalyticsService(),
+            deviceInformationProvider: MockDeviceInformationProvider(),
+            versionProvider: MockAppVersionProvider(),
+            notificationCentreService: mockNotificationCentreService,
+            completionAction: { didComplete = true }
+        )
+        sut.start(url: nil)
+
+        #expect(didComplete)
+        #expect(mockNotificationCentreService._fetchNotificationsCalled == nil)
+    }
+
+    @Test
+    func start_signedIn_userServiceDisabled_messagesEnabled_fetchesNotifications() {
+        let mockNotificationCentreService = MockNotificationCentreService()
+        let mockAuthenticationService = MockAuthenticationService()
+        mockAuthenticationService._stubbedIsSignedIn = true
+        let mockUserService = MockUserService()
+        mockUserService._stubbedIsEnabled = false
+
+        let sut = WelcomeOnboardingCoordinator(
+            navigationController: MockNavigationController(),
+            authenticationService: mockAuthenticationService,
+            appConfigService: MockAppConfigService(),
+            userService: mockUserService,
+            notificationService: MockNotificationService(),
+            termsAndConditionsService: MockTermsAndConditionsService(),
+            coordinatorBuilder: CoordinatorBuilder.mock,
+            viewControllerBuilder: MockViewControllerBuilder(),
+            analyticsService: MockAnalyticsService(),
+            deviceInformationProvider: MockDeviceInformationProvider(),
+            versionProvider: MockAppVersionProvider(),
+            notificationCentreService: mockNotificationCentreService,
+            completionAction: {}
+        )
+        sut.start(url: nil)
+
+        #expect(mockNotificationCentreService._fetchNotificationsCalled == true)
+        #expect(mockNotificationCentreService._fetchNotificationsForceRefresh == true)
+    }
+
+    @Test
+    func authenticationSuccess_messagesEnabled_fetchesNotificationsBeforeCompletion() async {
+        let mockNotificationCentreService = MockNotificationCentreService()
+        let mockCoordinatorBuilder = CoordinatorBuilder.mock
+        let mockViewControllerBuilder = MockViewControllerBuilder()
+        mockViewControllerBuilder._stubbedWelcomeOnboardingViewController = UIViewController()
+        var fetchCalledBeforeCompletion = false
+
+        let didComplete = await withCheckedContinuation { continuation in
+            mockNotificationCentreService._onFetchNotificationsCalled = {
+                fetchCalledBeforeCompletion = true
+            }
+            let sut = WelcomeOnboardingCoordinator(
+                navigationController: MockNavigationController(),
+                authenticationService: MockAuthenticationService(),
+                appConfigService: MockAppConfigService(),
+                userService: MockUserService(),
+                notificationService: MockNotificationService(),
+                termsAndConditionsService: MockTermsAndConditionsService(),
+                coordinatorBuilder: mockCoordinatorBuilder,
+                viewControllerBuilder: mockViewControllerBuilder,
+                analyticsService: MockAnalyticsService(),
+                deviceInformationProvider: MockDeviceInformationProvider(),
+                versionProvider: MockAppVersionProvider(),
+                notificationCentreService: mockNotificationCentreService,
+                completionAction: { continuation.resume(returning: true) }
+            )
+            sut.start(url: nil)
+            mockViewControllerBuilder._stubbedWelcomeOnboardingViewModel?.completeAction()
+            mockCoordinatorBuilder._receivedAuthenticationCompletion?()
+        }
+
+        #expect(didComplete)
+        #expect(fetchCalledBeforeCompletion)
+    }
+
+    @Test
+    func start_signedIn_notificationFetchFailure_stillCallsCompletion() async {
+        let mockNotificationCentreService = MockNotificationCentreService()
+        mockNotificationCentreService._stubbedFetchNotificationsResult = .failure(.apiUnavailable)
+        let mockAuthenticationService = MockAuthenticationService()
+        mockAuthenticationService._stubbedIsSignedIn = true
+
+        let didComplete = await withCheckedContinuation { continuation in
+            let sut = WelcomeOnboardingCoordinator(
+                navigationController: MockNavigationController(),
+                authenticationService: mockAuthenticationService,
+                appConfigService: MockAppConfigService(),
+                userService: MockUserService(),
+                notificationService: MockNotificationService(),
+                termsAndConditionsService: MockTermsAndConditionsService(),
+                coordinatorBuilder: CoordinatorBuilder.mock,
+                viewControllerBuilder: MockViewControllerBuilder(),
+                analyticsService: MockAnalyticsService(),
+                deviceInformationProvider: MockDeviceInformationProvider(),
+                versionProvider: MockAppVersionProvider(),
+                notificationCentreService: mockNotificationCentreService,
+                completionAction: { continuation.resume(returning: true) }
+            )
+            sut.start(url: nil)
+        }
+
+        #expect(didComplete)
     }
 }

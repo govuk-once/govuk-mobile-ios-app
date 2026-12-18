@@ -17,6 +17,7 @@ class WelcomeOnboardingCoordinator: BaseCoordinator {
     private let deviceInformationProvider: DeviceInformationProviderInterface
     private let versionProvider: AppVersionProvider
     private let completionAction: () -> Void
+    private let notificationCentreService: NotificationCentreServiceInterface
 
     private lazy var welcomeOnboardingViewModel: WelcomeOnboardingViewModel = {
         WelcomeOnboardingViewModel(
@@ -41,6 +42,7 @@ class WelcomeOnboardingCoordinator: BaseCoordinator {
          analyticsService: AnalyticsServiceInterface,
          deviceInformationProvider: DeviceInformationProviderInterface,
          versionProvider: AppVersionProvider,
+         notificationCentreService: NotificationCentreServiceInterface,
          completionAction: @escaping () -> Void) {
         self.navigationController = navigationController
         self.authenticationService = authenticationService
@@ -53,6 +55,7 @@ class WelcomeOnboardingCoordinator: BaseCoordinator {
         self.analyticsService = analyticsService
         self.deviceInformationProvider = deviceInformationProvider
         self.versionProvider = versionProvider
+        self.notificationCentreService = notificationCentreService
         self.completionAction = completionAction
         super.init(navigationController: navigationController)
     }
@@ -132,7 +135,7 @@ class WelcomeOnboardingCoordinator: BaseCoordinator {
 
     func fetchUserState() {
         guard userService.isEnabled else {
-            completionAction()
+            fetchNotifications()
             return
         }
         userService.fetchUserState(completion: { [weak self] result in
@@ -144,7 +147,17 @@ class WelcomeOnboardingCoordinator: BaseCoordinator {
                 self?.handleUserStateFailure(error)
             }
         })
-        completionAction()
+        fetchNotifications()
+    }
+
+    private func fetchNotifications() {
+        guard appConfigService.isFeatureEnabled(key: .messages) else {
+            completionAction()
+            return
+        }
+        notificationCentreService.fetchNotifications(forceRefresh: true) { [weak self] _ in
+            self?.completionAction()
+        }
     }
 
     private func handleUserStateFetched() {

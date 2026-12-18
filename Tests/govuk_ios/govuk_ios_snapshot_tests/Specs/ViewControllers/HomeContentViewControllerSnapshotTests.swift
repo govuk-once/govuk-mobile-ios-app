@@ -51,11 +51,13 @@ final class HomeContentViewControllerSnapshotTests: SnapshotTestCase {
             activityService: MockActivityService(context: coreData.viewContext),
             localAuthorityService: MockLocalAuthorityService(),
             chatService: MockChatService(),
+            notificationCentreService: MockNotificationCentreService(),
             localAuthorityAction: { },
             editLocalAuthorityAction: { },
             notificationsAction: {},
-            recentActivityAction: { } ,
-            openURLAction: {_ in } ,
+            notificationCentreAction: {} ,
+            recentActivityAction: {},
+            openURLAction: {_ in },
             openAction: {_ in }
         )
         let view = HomeContentView(

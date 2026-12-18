@@ -433,6 +433,11 @@ class GroupedListViewModel: SettingsViewModelInterface {
     var signoutAction: (() -> Void)?
     var openAction: ((SettingsViewModelURLParameters) -> Void)?
     var sarAction: (() -> Void)?
+    private let unreadCountSubject = CurrentValueSubject<Int, Never>(0)
+    var unreadCountPublisher: AnyPublisher<Int, Never> {
+        unreadCountSubject.eraseToAnyPublisher()
+    }
+
     func updateEmail() {
         // Do Nothing
     }

@@ -62,8 +62,15 @@ class MockCoordinatorBuilder: CoordinatorBuilder {
     }
 
     var _stubbedHomeCoordinator: TabItemCoordinator?
-    override var home: any TabItemCoordinator {
-        _stubbedHomeCoordinator ??
+    var _receivedSettingsNotificationCentreAction: (() -> Void)?
+    var _receivedSettingsNotificationCentreDetailAction: ((String) -> Void)?
+    override func home(
+        settingsMessageCentreListAction: (() -> Void)? = nil,
+        settingsMessageCentreDetailAction: ((String) -> Void)? = nil
+    ) -> TabItemCoordinator {
+        _receivedSettingsNotificationCentreAction = settingsMessageCentreListAction
+        _receivedSettingsNotificationCentreDetailAction = settingsMessageCentreDetailAction
+        return _stubbedHomeCoordinator ??
         MockBaseCoordinator(
             navigationController: .init()
         )
@@ -103,6 +110,7 @@ class MockCoordinatorBuilder: CoordinatorBuilder {
             localAuthorityService: MockLocalAuthorityService(),
             userDefaultsService: MockUserDefaultsService(),
             chatService: MockChatService(),
+            notificationCentreService: MockNotificationCentreService(),
             versionProvider: MockAppVersionProvider()
         )
         return mockHomeCoordinator
@@ -360,8 +368,15 @@ class MockCoordinatorBuilder: CoordinatorBuilder {
         return _stubbedServiceAccountRedirectCoordinator ?? MockBaseCoordinator()
     }
 
-    var _stubbedNotificationCentreCoordinator: MockNotificationCentreCoordinator!
+    var _stubbedNotificationCentreCoordinator: MockNotificationCentreCoordinator?
     override func notificationCentre(navigationController: UINavigationController) -> NotificationCentreCoordinator {
-        _stubbedNotificationCentreCoordinator
+        _stubbedNotificationCentreCoordinator ?? MockNotificationCentreCoordinator(
+            navigationController: navigationController,
+            viewControllerBuilder: MockViewControllerBuilder(),
+            notificationCentreService: MockNotificationCentreService(),
+            analyticsService: MockAnalyticsService(),
+            coordinatorBuilder: self,
+            urlOpener: MockURLOpener()
+        )
     }
 }

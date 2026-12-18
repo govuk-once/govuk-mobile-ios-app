@@ -42,6 +42,7 @@ class CoordinatorBuilder: ServiceAccountCoordinatorBuilding {
             userService: container.userService.resolve(),
             analyticsService: container.analyticsService.resolve(),
             tokenProvider: container.authenticationService(),
+            notificationCentreService: container.notificationCentreService.resolve(),
             privacyPresenter: container.privacyService.resolve(),
             navigationController: navigationController
         )
@@ -78,7 +79,10 @@ class CoordinatorBuilder: ServiceAccountCoordinatorBuilding {
         )
     }
 
-    var home: TabItemCoordinator {
+    func home(
+        settingsMessageCentreListAction: (() -> Void)? = nil,
+        settingsMessageCentreDetailAction: ((String) -> Void)? = nil
+    ) -> TabItemCoordinator {
         let navigationController = UINavigationController.home
 
         return HomeCoordinator(
@@ -101,7 +105,10 @@ class CoordinatorBuilder: ServiceAccountCoordinatorBuilding {
             localAuthorityService: container.localAuthorityService.resolve(),
             userDefaultsService: container.userDefaultsService.resolve(),
             chatService: container.chatService.resolve(),
-            versionProvider: Bundle.main
+            notificationCentreService: container.notificationCentreService.resolve(),
+            versionProvider: Bundle.main,
+            settingsMessageCentreListAction: settingsMessageCentreListAction,
+            settingsMessageCentreDetailAction: settingsMessageCentreDetailAction
         )
     }
 
@@ -390,6 +397,7 @@ class CoordinatorBuilder: ServiceAccountCoordinatorBuilding {
             analyticsService: container.analyticsService.resolve(),
             deviceInformationProvider: DeviceInformationProvider(),
             versionProvider: Bundle.main,
+            notificationCentreService: container.notificationCentreService.resolve(),
             completionAction: completionAction
         )
     }

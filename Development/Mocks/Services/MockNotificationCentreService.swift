@@ -1,23 +1,33 @@
 import Foundation
+import Combine
 
 class MockNotificationCentreService: NotificationCentreServiceInterface {
-    var _stubbedFetchNotificationsResult: govuk_ios.NotificationResult!
+    private let notificationsUpdatedSubject = PassthroughSubject<[govuk_ios.Notification], Never>()
+    var notificationsUpdated: AnyPublisher<[govuk_ios.Notification], Never> {
+        notificationsUpdatedSubject.eraseToAnyPublisher()
+    }
+    var _stubbedFetchNotificationsResult: govuk_ios.NotificationResult = .success([])
     var _fetchNotificationsCalled: Bool?
+    var _fetchNotificationsForceRefresh: Bool?
     var _onFetchNotificationsCalled: (() -> Void)?
-    func fetchNotifications(callback: @escaping (govuk_ios.NotificationResult) -> Void) {
+    func fetchNotifications(forceRefresh: Bool,
+                            callback: @escaping (govuk_ios.NotificationResult) -> Void) {
         _fetchNotificationsCalled = true
+        _fetchNotificationsForceRefresh = forceRefresh
         callback(_stubbedFetchNotificationsResult)
         _onFetchNotificationsCalled?()
     }
 
-    var _stubbedFetchNotificationResult: govuk_ios.SingleNotificationResult!
+    var _stubbedFetchNotificationResult: govuk_ios.SingleNotificationResult?
     var _fetchNotificationCalledWithId: String?
     var _onFetchNotificationCalled: (() -> Void)?
     func fetchNotification(
         with id: String,
         callback: @escaping (govuk_ios.SingleNotificationResult) -> Void) {
         _fetchNotificationCalledWithId = id
-        callback(_stubbedFetchNotificationResult)
+        if let result = _stubbedFetchNotificationResult {
+            callback(result)
+        }
         _onFetchNotificationCalled?()
     }
 
@@ -38,5 +48,19 @@ class MockNotificationCentreService: NotificationCentreServiceInterface {
     func delete(with id: String) {
         _deleteCalledWithId = id
         _onDeleteCalled?()
+    }
+
+    var _stubbedCachedNotifications: [govuk_ios.Notification] = []
+    func cachedNotifications() -> [govuk_ios.Notification] {
+        _stubbedCachedNotifications
+    }
+
+    var _clearCallCount: Int = 0
+    func clear() {
+        _clearCallCount += 1
+    }
+
+    func sendNotificationsUpdated(_ notifications: [govuk_ios.Notification]) {
+        notificationsUpdatedSubject.send(notifications)
     }
 }

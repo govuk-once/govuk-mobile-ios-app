@@ -11,6 +11,7 @@ class AppCoordinator: BaseCoordinator {
     private let userService: UserServiceInterface
     private let analyticsService: AnalyticsServiceInterface
     private let tokenProvider: TokenProviding
+    private let notificationCentreService: NotificationCentreServiceInterface
     private var initialLaunch: Bool = true
     private lazy var tabCoordinator: BaseCoordinator = {
         let coordinator = coordinatorBuilder.tab(
@@ -29,6 +30,7 @@ class AppCoordinator: BaseCoordinator {
          userService: UserServiceInterface,
          analyticsService: AnalyticsServiceInterface,
          tokenProvider: TokenProviding,
+         notificationCentreService: NotificationCentreServiceInterface,
          privacyPresenter: PrivacyPresenting? = nil,
          navigationController: UINavigationController) {
         self.coordinatorBuilder = coordinatorBuilder
@@ -40,6 +42,7 @@ class AppCoordinator: BaseCoordinator {
         self.analyticsService = analyticsService
         self.privacyPresenter = privacyPresenter
         self.tokenProvider = tokenProvider
+        self.notificationCentreService = notificationCentreService
         super.init(navigationController: navigationController)
         configureObservers()
     }
@@ -49,6 +52,7 @@ class AppCoordinator: BaseCoordinator {
             // Clear first, for every reason including reauth failure. Otherwise a consent change
             // before the next successful fetch would register the signed-out user's push ID.
             self?.userService.clearUserState()
+            self?.notificationCentreService.clear()
             if reason == .reauthFailure {
                 // Any presented modals need to be dismissed or they
                 // will be on top of the sign in flow

@@ -1,16 +1,33 @@
+import Combine
+
 protocol NotificationCentreServiceInterface {
-    func fetchNotifications(callback: @escaping ((NotificationResult) -> Void))
+    func fetchNotifications(forceRefresh: Bool, callback: @escaping ((NotificationResult) -> Void))
     func fetchNotification(with id: String,
                            callback: @escaping (SingleNotificationResult) -> Void)
+    func cachedNotifications() -> [Notification]
 
     func markUnread(with id: String)
     func markRead(with id: String)
     func delete(with id: String)
+    func clear()
+
+    var notificationsUpdated: AnyPublisher<[Notification], Never> { get }
+}
+
+extension NotificationCentreServiceInterface {
+    func fetchNotifications(callback: @escaping ((NotificationResult) -> Void)) {
+        fetchNotifications(forceRefresh: false, callback: callback)
+    }
 }
 
 class NotificationCentreService: NotificationCentreServiceInterface {
     let serviceClient: NotificationCentreServiceClientInterface
     let repository: NotificationCentreRepositoryInterface
+
+    private let notificationsUpdatedSubject = PassthroughSubject<[Notification], Never>()
+    var notificationsUpdated: AnyPublisher<[Notification], Never> {
+        notificationsUpdatedSubject.eraseToAnyPublisher()
+    }
 
     init(
         serviceClient: NotificationCentreServiceClientInterface,
@@ -19,13 +36,14 @@ class NotificationCentreService: NotificationCentreServiceInterface {
         self.repository = repository
     }
 
-    func fetchNotifications(callback: @escaping (NotificationResult) -> Void) {
-        let cached = repository.fetchAll()
+    func fetchNotifications(forceRefresh: Bool, callback: @escaping (NotificationResult) -> Void) {
+        let cached = forceRefresh ? [] : repository.fetchAll()
 
-        if cached.isEmpty == true {
+        if cached.isEmpty {
             serviceClient.fetchNotifications { [weak self] in
                 if case let .success(notifications) = $0 {
                     self?.repository.store(notifications: notifications)
+                    self?.notificationsUpdatedSubject.send(notifications)
                 }
                 callback($0)
             }
@@ -48,6 +66,7 @@ class NotificationCentreService: NotificationCentreServiceInterface {
         serviceClient.updateNotification(status: .unread, for: id) {
             /* No-op */
         }
+        notificationsUpdatedSubject.send(repository.fetchAll())
     }
 
     func markRead(with id: String) {
@@ -55,6 +74,7 @@ class NotificationCentreService: NotificationCentreServiceInterface {
         serviceClient.updateNotification(status: .read, for: id) {
             /* No-op */
         }
+        notificationsUpdatedSubject.send(repository.fetchAll())
     }
 
     func delete(with id: String) {
@@ -62,5 +82,15 @@ class NotificationCentreService: NotificationCentreServiceInterface {
         serviceClient.deleteNotification(with: id) {
             /* No-op */
         }
+        notificationsUpdatedSubject.send(repository.fetchAll())
+    }
+
+    func cachedNotifications() -> [Notification] {
+        repository.fetchAllLastKnown()
+    }
+
+    func clear() {
+        repository.clear()
+        notificationsUpdatedSubject.send([])
     }
 }

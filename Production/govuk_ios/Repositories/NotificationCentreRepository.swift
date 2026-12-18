@@ -2,11 +2,14 @@ import Foundation
 
 protocol NotificationCentreRepositoryInterface {
     func fetchAll() -> [Notification]
+    func fetchAllLastKnown() -> [Notification]
     func fetchNotification(with id: String) -> Notification?
 
     func store(notifications: [Notification])
     func updateNotification(with id: String, isUnread: Bool)
     func deleteNotification(with id: String)
+    func isCacheExpired() -> Bool
+    func clear()
 }
 
 class NotificationCentreRepository: NotificationCentreRepositoryInterface {
@@ -78,5 +81,18 @@ class NotificationCentreRepository: NotificationCentreRepositoryInterface {
         let updatedNotifications = notifications.data.filter { $0.id != id }
 
         self.notifications = .init(data: updatedNotifications, lastUpdate: dateProvider.currentDate)
+    }
+
+    func isCacheExpired() -> Bool {
+        guard let notifications else { return false }
+        return notifications.hasExpired(with: dateProvider.currentDate)
+    }
+
+    func fetchAllLastKnown() -> [Notification] {
+        notifications?.data ?? []
+    }
+
+    func clear() {
+        notifications = nil
     }
 }

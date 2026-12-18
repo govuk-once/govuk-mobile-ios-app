@@ -29,6 +29,7 @@ struct AppCoordinatorTests {
             userService: MockUserService(),
             analyticsService: MockAnalyticsService(),
             tokenProvider: MockAuthenticationService(),
+            notificationCentreService: MockNotificationCentreService(),
             navigationController: mockNavigationController
         )
 
@@ -69,6 +70,7 @@ struct AppCoordinatorTests {
             userService: MockUserService(),
             analyticsService: MockAnalyticsService(),
             tokenProvider: MockAuthenticationService(),
+            notificationCentreService: MockNotificationCentreService(),
             navigationController: mockNavigationController
         )
 
@@ -125,6 +127,7 @@ struct AppCoordinatorTests {
             userService: MockUserService(),
             analyticsService: MockAnalyticsService(),
             tokenProvider: MockAuthenticationService(),
+            notificationCentreService: MockNotificationCentreService(),
             navigationController: mockNavigationController
         )
 
@@ -186,6 +189,7 @@ struct AppCoordinatorTests {
             userService: MockUserService(),
             analyticsService: MockAnalyticsService(),
             tokenProvider: MockAuthenticationService(),
+            notificationCentreService: MockNotificationCentreService(),
             navigationController: mockNavigationController
         )
 
@@ -250,6 +254,7 @@ struct AppCoordinatorTests {
             userService: MockUserService(),
             analyticsService: MockAnalyticsService(),
             tokenProvider: MockAuthenticationService(),
+            notificationCentreService: MockNotificationCentreService(),
             navigationController: mockNavigationController
         )
 
@@ -282,6 +287,7 @@ struct AppCoordinatorTests {
             userService: MockUserService(),
             analyticsService: analyticsService,
             tokenProvider: mockAuthenticationService,
+            notificationCentreService: MockNotificationCentreService(),
             navigationController: mockNavigationController
         )
         mockAuthenticationService._stubbedAccessToken = nil
@@ -314,6 +320,7 @@ struct AppCoordinatorTests {
             userService: MockUserService(),
             analyticsService: analyticsService,
             tokenProvider: mockAuthenticationService,
+            notificationCentreService: MockNotificationCentreService(),
             navigationController: mockNavigationController
         )
         mockAuthenticationService._stubbedAccessToken = "test_token"
@@ -350,6 +357,7 @@ struct AppCoordinatorTests {
             userService: MockUserService(),
             analyticsService: MockAnalyticsService(),
             tokenProvider: MockAuthenticationService(),
+            notificationCentreService: MockNotificationCentreService(),
             navigationController: mockNavigationController
         )
 
@@ -387,6 +395,7 @@ struct AppCoordinatorTests {
             userService: MockUserService(),
             analyticsService: MockAnalyticsService(),
             tokenProvider: MockAuthenticationService(),
+            notificationCentreService: MockNotificationCentreService(),
             navigationController: mockNavigationController
         )
 
@@ -423,6 +432,7 @@ struct AppCoordinatorTests {
             userService: MockUserService(),
             analyticsService: MockAnalyticsService(),
             tokenProvider: MockAuthenticationService(),
+            notificationCentreService: MockNotificationCentreService(),
             privacyPresenter: mockPrivacyService,
             navigationController: mockNavigationController
         )
@@ -459,6 +469,7 @@ struct AppCoordinatorTests {
             userService: mockUserService,
             analyticsService: MockAnalyticsService(),
             tokenProvider: MockAuthenticationService(),
+            notificationCentreService: MockNotificationCentreService(),
             privacyPresenter: MockPrivacyService(),
             navigationController: mockNavigationController
         )
@@ -490,6 +501,7 @@ struct AppCoordinatorTests {
             userService: MockUserService(),
             analyticsService: MockAnalyticsService(),
             tokenProvider: MockAuthenticationService(),
+            notificationCentreService: MockNotificationCentreService(),
             privacyPresenter: mockPrivacyService,
             navigationController: mockNavigationController
         )
@@ -522,6 +534,7 @@ struct AppCoordinatorTests {
             userService: MockUserService(),
             analyticsService: MockAnalyticsService(),
             tokenProvider: MockAuthenticationService(),
+            notificationCentreService: MockNotificationCentreService(),
             privacyPresenter: mockPrivacyService,
             navigationController: mockNavigationController
         )
@@ -552,6 +565,7 @@ struct AppCoordinatorTests {
             userService: MockUserService(),
             analyticsService: MockAnalyticsService(),
             tokenProvider: MockAuthenticationService(),
+            notificationCentreService: MockNotificationCentreService(),
             privacyPresenter: mockPrivacyService,
             navigationController: mockNavigationController
         )
@@ -582,6 +596,7 @@ struct AppCoordinatorTests {
             userService: MockUserService(),
             analyticsService: MockAnalyticsService(),
             tokenProvider: MockAuthenticationService(),
+            notificationCentreService: MockNotificationCentreService(),
             privacyPresenter: mockPrivacyService,
             navigationController: mockNavigationController
         )
@@ -608,6 +623,7 @@ struct AppCoordinatorTests {
             userService: mockUserService,
             analyticsService: MockAnalyticsService(),
             tokenProvider: MockAuthenticationService(),
+            notificationCentreService: MockNotificationCentreService(),
             privacyPresenter: MockPrivacyService(),
             navigationController: MockNavigationController())
         subject.start()
@@ -632,6 +648,7 @@ struct AppCoordinatorTests {
             userService: mockUserService,
             analyticsService: MockAnalyticsService(),
             tokenProvider: MockAuthenticationService(),
+            notificationCentreService: MockNotificationCentreService(),
             privacyPresenter: MockPrivacyService(),
             navigationController: MockNavigationController())
         subject.start()
@@ -657,6 +674,7 @@ struct AppCoordinatorTests {
             userService: mockUserService,
             analyticsService: MockAnalyticsService(),
             tokenProvider: MockAuthenticationService(),
+            notificationCentreService: MockNotificationCentreService(),
             privacyPresenter: MockPrivacyService(),
             navigationController: MockNavigationController())
         subject.start()
@@ -683,6 +701,7 @@ struct AppCoordinatorTests {
             userService: mockUserService,
             analyticsService: mockAnalyticsService,
             tokenProvider: MockAuthenticationService(),
+            notificationCentreService: MockNotificationCentreService(),
             privacyPresenter: MockPrivacyService(),
             navigationController: MockNavigationController())
         subject.start()
@@ -717,6 +736,7 @@ struct AppCoordinatorTests {
             userService: mockUserService,
             analyticsService: MockAnalyticsService(),
             tokenProvider: MockAuthenticationService(),
+            notificationCentreService: MockNotificationCentreService(),
             privacyPresenter: MockPrivacyService(),
             navigationController: MockNavigationController())
         subject.start()
@@ -741,11 +761,40 @@ struct AppCoordinatorTests {
             userService: mockUserService,
             analyticsService: MockAnalyticsService(),
             tokenProvider: MockAuthenticationService(),
+            notificationCentreService: MockNotificationCentreService(),
             privacyPresenter: MockPrivacyService(),
             navigationController: MockNavigationController())
         subject.start()
         mockNotificationService._receivedOnConsentChangedAction?(true)
         #expect(mockNotificationService._stubbedPushId == nil)
         #expect(mockUserService.pushId == "test_push_id")
+    }
+
+    @Test(arguments: [
+        SignoutReason.tokenRefreshFailure,
+        SignoutReason.userSignout,
+        SignoutReason.reauthFailure
+    ])
+    func start_didSignOutAction_clearsNotificationCentreCache(reason: SignoutReason) {
+        let mockAuthenticationService = MockAuthenticationService()
+        let mockNotificationCentreService = MockNotificationCentreService()
+        let subject = AppCoordinator(
+            coordinatorBuilder: MockCoordinatorBuilder.mock,
+            inactivityService: MockInactivityService(),
+            authenticationService: mockAuthenticationService,
+            localAuthenticationService: MockLocalAuthenticationService(),
+            notificationService: MockNotificationService(),
+            userService: MockUserService(),
+            analyticsService: MockAnalyticsService(),
+            tokenProvider: MockAuthenticationService(),
+            notificationCentreService: mockNotificationCentreService,
+            privacyPresenter: MockPrivacyService(),
+            navigationController: MockNavigationController()
+        )
+
+        subject.start(url: nil)
+        mockAuthenticationService.didSignOutAction?(reason)
+
+        #expect(mockNotificationCentreService._clearCallCount == 1)
     }
 }

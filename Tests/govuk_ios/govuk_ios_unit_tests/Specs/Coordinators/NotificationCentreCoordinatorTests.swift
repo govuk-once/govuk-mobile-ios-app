@@ -86,4 +86,48 @@ struct NotificationCentreCoordinatorTests {
 
         #expect(SUT.childCoordinators.contains(mockSafariCoordinator))
     }
+
+    @Test
+    func popToList_callsPopToViewControllerWithListViewController() {
+        let listViewController = UIViewController()
+        mockViewControllerBuilder._stubbedNotificationCentreViewController = listViewController
+
+        SUT.start()
+
+        SUT.popToList()
+
+        #expect(navigationController.viewControllers.contains(listViewController))
+    }
+
+    @Test
+    func popToList_withoutListViewController_processesWithoutFailure() {
+        SUT.popToList()
+
+        #expect(navigationController.viewControllers.count == 0)
+    }
+
+    @Test
+    func navigateToDetail_showsDetailViewController() {
+        let detailViewController = UIViewController()
+        mockViewControllerBuilder._stubbedNotificationCentreDetailViewController = detailViewController
+
+        SUT.navigateToDetail(for: "123")
+
+        #expect(navigationController.viewControllers.contains(detailViewController))
+    }
+
+    @Test
+    func navigateToDetail_withListAndDetailViewController_popsAndShows() {
+        let listViewController = UIViewController()
+        mockViewControllerBuilder._stubbedNotificationCentreViewController = listViewController
+        let detailViewController = UIViewController()
+        mockViewControllerBuilder._stubbedNotificationCentreDetailViewController = detailViewController
+
+        SUT.start()
+
+        SUT.navigateToDetail(for: "test-notification-123")
+
+        #expect(navigationController.viewControllers.contains(listViewController))
+        #expect(navigationController.viewControllers.contains(detailViewController))
+    }
 }
