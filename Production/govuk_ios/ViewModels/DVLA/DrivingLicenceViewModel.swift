@@ -227,25 +227,34 @@ class DrivingLicenceViewModel: ObservableObject {
             }
         )
     }
+}
 
+// MARK: - DrivingLicenceNoticeState factory methods
+
+extension DrivingLicenceViewModel {
     private var licenceNotFoundNoticeState: DrivingLicenceNoticeState {
-        .notFound(NotFoundNoticeViewModel(
+        let viewModel = NotFoundNoticeViewModel(
             title: String(localized: .DVLA.licenceNotFoundTitle),
             body: String(localized: .DVLA.licenceNotFoundBody)
-        ))
+        )
+
+        return .notFound(viewModel)
     }
 
     private var licenceNotAvailableNoticeState: DrivingLicenceNoticeState {
         let buttonTitle = String(localized: .DVLA.licenceNotAvailableButtonTitle)
         let url = configService.dvlaUrls?.driverDetails ?? Constants.API.defaultDvlaDriverDetailsUrl
-        return .notAvailable(NotAvailableNoticeViewModel(
+
+        let viewModel = NotAvailableNoticeViewModel(
             title: String(localized: .DVLA.licenceNotAvailableTitle),
             body: String(localized: .DVLA.licenceNotAvailableBody),
             buttonTitle: buttonTitle,
             action: { [weak self] in
                 self?.handleOpenURL(url: url, buttonTitle: buttonTitle)
             }
-        ))
+        )
+
+        return .notAvailable(viewModel)
     }
 
     private var licenceRevokedMedicalNoticeState: DrivingLicenceNoticeState {
@@ -256,14 +265,17 @@ class DrivingLicenceViewModel: ObservableObject {
             String(localized: .DVLA.licenceHasBeenCancelledByDVLA),
             String(localized: .DVLA.licenceCheckWebsiteIfYouCanReapply)
         ].joined(separator: "\n\n")
-        return .revokedForMedicalReasons(RevokedForMedicalReasonsNoticeViewModel(
+
+        let viewModel = RevokedForMedicalReasonsNoticeViewModel(
             title: String(localized: .DVLA.revokedTitle),
             body: body,
             buttonTitle: buttonTitle,
             action: { [weak self] in
                 self?.handleOpenURL(url: url, buttonTitle: buttonTitle)
             }
-        ))
+        )
+
+        return .revokedForMedicalReasons(viewModel)
     }
 
     private func licenceDisqualifiedNoticeState(
@@ -271,7 +283,8 @@ class DrivingLicenceViewModel: ObservableObject {
     ) -> DrivingLicenceNoticeState {
         let buttonTitle = String(localized: .DVLA.licenceDisqualifiedButtonTitle)
         let url = configService.dvlaUrls?.driverDetails ?? Constants.API.defaultDvlaDriverDetailsUrl
-        return .disqualified(DisqualifiedNoticeViewModel(
+
+        let viewModel = DisqualifiedNoticeViewModel(
             title: String(localized: .DVLA.licenceDisqualifiedTitle),
             body: String(localized: .DVLA.licenceDisqualifiedBodyUTPWithDate),
             dateLabel: String(localized: .DVLA.licenceDisqualifiedDateLabel),
@@ -280,6 +293,8 @@ class DrivingLicenceViewModel: ObservableObject {
             action: { [weak self] in
                 self?.handleOpenURL(url: url, buttonTitle: buttonTitle)
             }
-        ))
+        )
+
+        return .disqualified(viewModel)
     }
 }
