@@ -110,3 +110,22 @@ enum LicenceStatusQualifier: String, Codable, Equatable {
         self = LicenceStatusQualifier(rawValue: rawValue) ?? .unknown
     }
 }
+
+/// Represents the specific kind of Licence Disqualification.
+///
+/// This type is used to select the appropriate notice view content.
+///
+/// Derived from a `DrivingLicence`'s:
+/// - `statusQualifier`
+/// - `disqualifiedUntil` date
+///
+enum DisqualificationKind: Equatable {
+    case fixedTerm(until: Date)                       // #1
+    case untilExtendedTestPassed(until: Date)         // #2
+    case untilExtendedTestPassedNoDate                // #3
+    case untilTestPassed(until: Date)                 // #4
+    case untilTestPassedNoDate                        // #5
+    case forLife                                      // #6
+    case shortPeriod(until: Date, daysRemaining: Int) // #7
+    case pendingSentence                              // #8
+}
