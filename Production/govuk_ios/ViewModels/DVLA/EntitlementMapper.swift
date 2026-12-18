@@ -7,7 +7,7 @@ struct EntitlementGroup: Identifiable, Equatable {
     let entitlements: [Entitlement]
 }
 
-/// Driving entitlements partitioned into full and provisional licence groups.
+/// Driving entitlements partitioned into full and provisional licence groups. Only valid or expired categories are included.
 struct CategorisedEntitlements: Equatable {
     let entitledToDrive: [EntitlementGroup]
     let provisionallyEntitledToDrive: [EntitlementGroup]
@@ -16,6 +16,7 @@ struct CategorisedEntitlements: Equatable {
 /// A type that groups and orders raw driving entitlements into categorised collections.
 protocol EntitlementMapping {
     /// Partitions and orders the given entitlements into full and provisional category groups.
+    /// Only valid and expired categories are included, other category statuses are discarded.
     func map(entitlements: [Entitlement]) -> CategorisedEntitlements
 }
 
@@ -32,7 +33,10 @@ struct EntitlementMapper: EntitlementMapping {
         from entitlements: [Entitlement],
         type: CategoryType
     ) -> [EntitlementGroup] {
-        let filtered = entitlements.filter { $0.categoryType == type }
+        let filtered = entitlements.filter {
+            $0.categoryType == type &&
+            ($0.categoryStatus == .valid || $0.categoryStatus == .expired)
+        }
         let entitlementsByCode = Dictionary(
             grouping: filtered,
             by: { $0.categoryCode.uppercased() }

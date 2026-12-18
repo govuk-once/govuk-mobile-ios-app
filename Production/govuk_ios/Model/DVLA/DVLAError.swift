@@ -39,7 +39,7 @@ struct DVLAAPIErrorMapping: DomainErrorMapping {
         switch detail.code {
         case "GUK-404-04":
             return .notFound(message: detail.message)
-        case "GUK-404-05":
+        case "GUK-404-02", "GUK-404-05":
             return .notAvailable(message: detail.message)
         default:
             return .unrecognisedAPIError(detail)

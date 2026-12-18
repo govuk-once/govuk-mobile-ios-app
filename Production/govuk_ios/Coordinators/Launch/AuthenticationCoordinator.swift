@@ -9,7 +9,6 @@ class AuthenticationCoordinator: BaseCoordinator {
     private let localAuthenticationService: LocalAuthenticationServiceInterface
     private let analyticsService: AnalyticsServiceInterface
     private let topicsService: TopicsServiceInterface
-    private let chatService: ChatServiceInterface
     private let termsAndConditonsService: TermsAndConditionsServiceInterface
     private let completionAction: () -> Void
     private let errorAction: (AuthenticationError) -> Void
@@ -20,7 +19,6 @@ class AuthenticationCoordinator: BaseCoordinator {
          localAuthenticationService: LocalAuthenticationServiceInterface,
          analyticsService: AnalyticsServiceInterface,
          topicsService: TopicsServiceInterface,
-         chatService: ChatServiceInterface,
          termsAndConditionsService: TermsAndConditionsServiceInterface,
          completionAction: @escaping () -> Void,
          errorAction: @escaping (AuthenticationError) -> Void) {
@@ -29,7 +27,6 @@ class AuthenticationCoordinator: BaseCoordinator {
         self.localAuthenticationService = localAuthenticationService
         self.analyticsService = analyticsService
         self.topicsService = topicsService
-        self.chatService = chatService
         self.termsAndConditonsService = termsAndConditionsService
         self.completionAction = completionAction
         self.errorAction = errorAction
@@ -76,7 +73,6 @@ class AuthenticationCoordinator: BaseCoordinator {
         guard !response.returningUser else { return }
         topicsService.resetOnboarding()
         localAuthenticationService.clear()
-        chatService.clear()
     }
 
     private var shouldEncryptRefreshToken: Bool {

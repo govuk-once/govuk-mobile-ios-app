@@ -13,6 +13,7 @@ struct DrivingLicence: Codable {
     let driverFullAddress: String?
     let tokenValidToDate: Date?
     let licenceStatus: DrivingLicenceStatus
+    let statusQualifier: LicenceStatusQualifier?
     let entitlements: [Entitlement]
 
     enum CodingKeys: String, CodingKey {
@@ -24,6 +25,7 @@ struct DrivingLicence: Codable {
         case driverFullAddress = "driverFullAddress"
         case tokenValidToDate = "tokenValidToDate"
         case licenceStatus = "licenceStatus"
+        case statusQualifier = "statusQualifier"
         case entitlements = "entitlements"
     }
 }
@@ -49,6 +51,7 @@ struct Entitlement: Identifiable, Codable, Equatable {
     let categoryCode: String
     let categoryLegalLiteral: String
     let categoryType: CategoryType
+    let categoryStatus: CategoryStatus
     let fromDate: Date
     let expiryDate: Date
     let restrictions: [EntitlementRestriction]
@@ -57,6 +60,7 @@ struct Entitlement: Identifiable, Codable, Equatable {
         case categoryCode
         case categoryLegalLiteral
         case categoryType
+        case categoryStatus
         case fromDate
         case expiryDate
         case restrictions
@@ -67,6 +71,22 @@ extension Entitlement {
     var group: LicenceCategoryGroup? {
         LicenceCategory(code: categoryCode)?.group
     }
+}
+
+enum CategoryStatus: String, Codable {
+    case valid = "Valid"
+    case revoked = "Revoked"
+    case revokedUntilTestPass = "Revoked until Test Pass"
+    case revokedForMedicalReasons = "Revoked for medical reasons"
+    case expired = "Expired"
+    case surrendered = "Surrendered"
+    case disqualified = "Disqualified"
+    case disqualifiedUntilTestPass = "Disqualified until Test Pass"
+    case disqualifiedUntilExtendedTestPass = "Disqualified until Extended Test Pass"
+    case suspended = "Suspended"
+    case lapsed = "Lapsed"
+    case refused = "Refused"
+    case refusedForMedicalReasons = "Refused for medical reasons"
 }
 
 enum DrivingLicenceStatus: String, Codable {
@@ -87,5 +107,22 @@ enum DrivingLicenceStatus: String, Codable {
         let container = try decoder.singleValueContainer()
         let rawValue = try container.decode(String.self)
         self = DrivingLicenceStatus(rawValue: rawValue) ?? .unknown
+    }
+}
+
+enum LicenceStatusQualifier: String, Codable, Equatable {
+    case forReassessmentOnly = "For re-assessment only"
+    case photoLicenceInvitationSent = "Photo licence invitation sent"
+    case shortPeriodDisqualification = "Short period disqualification"
+    case untilTestPassed = "Until test passed"
+    case untilExtendedTestPassed = "Until extended test passed"
+    case pendingSentence = "Pending sentence"
+    case forLife = "For life"
+    case unknown
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        let rawValue = try container.decode(String.self)
+        self = LicenceStatusQualifier(rawValue: rawValue) ?? .unknown
     }
 }

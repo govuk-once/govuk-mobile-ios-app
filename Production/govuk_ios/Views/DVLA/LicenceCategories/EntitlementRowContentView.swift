@@ -2,41 +2,54 @@ import SwiftUI
 import GovKit
 
 struct EntitlementRowContentView: View {
-    let metadata: LicenceCategoryDisplayMetadata
+    private let viewModel: EntitlementRow
 
-    init(metadata: LicenceCategoryDisplayMetadata) {
-        self.metadata = metadata
-    }
-
-    init(entitlement: Entitlement) {
-        self.metadata = LicenceCategoryDisplayMetadata(categoryCode: entitlement.categoryCode)
+    init(viewModel: EntitlementRow) {
+        self.viewModel = viewModel
     }
 
     var body: some View {
-        HStack(alignment: .center, spacing: 16) {
-            Text(metadata.displayName)
-                .font(.govUK.largeTitleBold)
-                .foregroundStyle(.primary)
-
-            Spacer()
-
-            if let imageResource = metadata.image {
-                Image(imageResource)
-                    .renderingMode(.template)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(height: 36)
+        VStack(spacing: 0) {
+            HStack(alignment: .center, spacing: 16) {
+                Text(viewModel.title)
+                    .font(.govUK.largeTitleBold)
                     .foregroundStyle(.primary)
+
+                Spacer()
+
+                if let imageResource = viewModel.image {
+                    Image(imageResource)
+                        .renderingMode(.template)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(height: 36)
+                        .foregroundStyle(.primary)
+                        .accessibilityHidden(true)
+                }
+
+                Image(systemName: "info.circle")
+                    .frame(width: 20, height: 20)
+                    .foregroundStyle(Color(UIColor.govUK.text.link))
                     .accessibilityHidden(true)
             }
-
-            Image(systemName: "info.circle")
-                .frame(width: 20, height: 20)
-                .foregroundStyle(Color(UIColor.govUK.text.link))
-                .accessibilityHidden(true)
+            if viewModel.isCategoryExpired {
+                expiredView
+            }
         }
         .padding(.vertical, 14)
         .padding(.horizontal, 20)
         .contentShape(Rectangle())
+    }
+
+    private var expiredView: some View {
+        HStack(spacing: 6) {
+            Circle()
+                .frame(width: 12, height: 12)
+                .foregroundStyle(Color(uiColor: .accentPurple))
+            Text(.DVLA.expired)
+                .font(.govUK.body)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.top, 16)
     }
 }

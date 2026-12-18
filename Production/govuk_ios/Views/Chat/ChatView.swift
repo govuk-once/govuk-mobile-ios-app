@@ -208,10 +208,16 @@ struct ChatView: View {
         let showExampleQuestions = viewModel.showExampleQuestions &&
         textAreaFocusedAnimationTrigger
         if showExampleQuestions {
-            ChatExampleQuestionsView(
-                viewModel: viewModel.chatExampleQuestionsViewModel,
-                askQuestion: askQuestion
-            )
+            VStack(spacing: 16) {
+                ChatExampleQuestionsView(
+                    viewModel: viewModel.chatExampleQuestionsViewModel,
+                    askQuestion: askQuestion
+                )
+                ChatPrivacyNoticeView(
+                    text: viewModel.introPrivacyText,
+                    openPrivacyNotice: viewModel.openPrivacyNoticeLink
+                )
+            }
             .transition(.opacity)
             .padding(.top, 4)
             .animation(.easeInOut(duration: 0.2), value: viewModel.showExampleQuestions)
