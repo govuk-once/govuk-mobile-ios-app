@@ -111,28 +111,27 @@ class HomeViewModel: ObservableObject {
     }
 
     func updateWidgets() {
-        if let pending = pendingUnreadCount {
-            unreadMessageCount = pending
-            pendingUnreadCount = nil
-        }
+        widgets =
+        bannerWidgets() +
+        serviceWidgets()
+    }
 
-        let groups = bannerBuilder.buildBannerGroups()
-        let unreadWidgets = [unreadMessagesBannerWidget].compactMap { $0 }
-        let otherServiceWidgets = [
+    private func bannerWidgets() -> [HomepageWidget] {
+        bannerBuilder.bannerWidgets()
+    }
+
+    private func serviceWidgets() -> [HomepageWidget] {
+        [
+            notificationBannerWidget,
             topicsWidget,
             addLocalAuthorityWidget,
             storedLocalAuthorityWidget,
             recentActivityWidget,
             quarterlySurveyWidget
         ].compactMap { $0 }
-
-        widgets = groups.priorityBanners
-                + unreadWidgets
-                + groups.informationBanners
-                + otherServiceWidgets
     }
 
-    private var unreadMessagesBannerWidget: HomepageWidget? {
+    private var notificationBannerWidget: HomepageWidget? {
         guard configService.isFeatureEnabled(key: .messages) else { return nil }
         guard unreadMessageCount > 0 else { return nil }
 

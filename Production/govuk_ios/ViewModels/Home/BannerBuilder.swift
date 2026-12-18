@@ -1,11 +1,6 @@
 import Foundation
 import GovKit
 
-struct BannerGroups {
-    let priorityBanners: [HomepageWidget]
-    let informationBanners: [HomepageWidget]
-}
-
 class BannerBuilder {
     private let userDefaultsService: UserDefaultsServiceInterface
     private let configService: AppConfigServiceInterface
@@ -35,63 +30,43 @@ class BannerBuilder {
     }
 
     func bannerWidgets() -> [HomepageWidget] {
-        let groups = buildBannerGroups()
-        return groups.priorityBanners + groups.informationBanners
+        return emergencyBannersWidgets +
+        promoBannerWidgets +
+        chatBannerWidgets
     }
 
-    func buildBannerGroups() -> BannerGroups {
-        bannersECommerceItems = []
-        let emergency = allEmergencyBannerWidgets
-        return BannerGroups(
-            priorityBanners: emergency.priority,
-            informationBanners: emergency.information + promoBannerWidgets + chatBannerWidgets
-        )
-    }
-
-    private var allEmergencyBannerWidgets:
-        (priority: [HomepageWidget], information: [HomepageWidget]) {
+    private var emergencyBannersWidgets: [HomepageWidget] {
         guard let banners = configService.emergencyBanners
-        else { return ([], []) }
+        else { return [] }
 
         let visibleBanners = banners.filter { !userDefaultsService.hasSeen(banner: $0) }
 
-        var priorityWidgets = [HomepageWidget]()
-        var informationWidgets = [HomepageWidget]()
-
-        for (offset, banner) in visibleBanners.enumerated() {
-            let ecommItem = banner.asHomeCommerceItem(
+        return visibleBanners.enumerated().map { iterator in
+            let ecommItem = iterator.element.asHomeCommerceItem(
                 index: bannersECommerceItems.count + 1
             )
             bannersECommerceItems.append(ecommItem)
             let viewModel = EmergencyBannerWidgetViewModel(
-                banner: banner,
+                banner: iterator.element,
                 analyticsService: analyticsService,
-                sortPriority: (visibleBanners.count - offset),
+                sortPriority: (visibleBanners.count - iterator.offset),
                 openURLAction: openURLAction,
                 didSelectAction: { [weak self] in
                     self?.trackItemSelection(item: ecommItem)
                 },
                 dismissAction: { [weak self] in
-                    self?.userDefaultsService.markSeen(banner: banner)
+                    self?.userDefaultsService.markSeen(banner: iterator.element)
                     self?.updateWidgetsAction()
                     self?.trackBannersEcommerceEvent()
                 }
             )
 
-            let widget = HomepageWidget(
+            return HomepageWidget(
                 content: EmergencyBannerWidgetView(
                     viewModel: viewModel
                 )
             )
-
-            if banner.bannerType == .information {
-                informationWidgets.append(widget)
-            } else {
-                priorityWidgets.append(widget)
-            }
         }
-
-        return (priority: priorityWidgets, information: informationWidgets)
     }
 
     private var promoBannerWidgets: [HomepageWidget] {
