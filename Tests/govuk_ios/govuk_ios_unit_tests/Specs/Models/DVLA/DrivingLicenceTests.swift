@@ -26,6 +26,7 @@ struct DrivingLicenceTests {
                         "categoryCode": "B",
                         "categoryLegalLiteral": "Motor vehicles up to 3,500kg",
                         "categoryType": "Full",
+                        "categoryStatus": "Valid",
                         "fromDate": "2015-06-01T00:00:00Z",
                         "expiryDate": "2060-01-01T00:00:00Z",
                         "restrictions": [
@@ -124,7 +125,7 @@ struct DrivingLicenceTests {
             restrictionCode: "78",
             restrictionLiteral: "Automatic transmission only"
         )
-        let entitlement = Entitlement(
+        let entitlement = Entitlement.arrange(
             categoryCode: "B",
             categoryLegalLiteral: "Cars",
             categoryType: .full,
@@ -243,6 +244,7 @@ struct DrivingLicenceTests {
             "categoryCode": "B",
             "categoryLegalLiteral": "Motor vehicles",
             "categoryType": "Full",
+            "categoryStatus": "Valid",
             "fromDate": "2020-01-01T00:00:00Z",
             "expiryDate": "2030-01-01T00:00:00Z",
             "restrictions": [
@@ -263,7 +265,7 @@ struct DrivingLicenceTests {
 
     @Test
     func entitlementGroup_resolvesMatchingGroupForCategoryCode() {
-        let knownEntitlement = Entitlement(
+        let knownEntitlement = Entitlement.arrange(
             categoryCode: "B",
             categoryLegalLiteral: "Cars",
             categoryType: .full,
@@ -271,7 +273,7 @@ struct DrivingLicenceTests {
             expiryDate: Date(),
             restrictions: []
         )
-        let unknownEntitlement = Entitlement(
+        let unknownEntitlement = Entitlement.arrange(
             categoryCode: "UNKNOWN_CODE",
             categoryLegalLiteral: "Unknown",
             categoryType: .full,

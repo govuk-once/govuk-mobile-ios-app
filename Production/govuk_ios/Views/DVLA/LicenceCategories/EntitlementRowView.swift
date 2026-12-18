@@ -1,26 +1,24 @@
 import SwiftUI
 
 struct EntitlementRowView: View {
-    let entitlement: Entitlement
-    var showsHighlight: Bool = true
-    var onSelect: (() -> Void)?
+    private let viewModel: EntitlementRow
 
-    private var metadata: LicenceCategoryDisplayMetadata {
-        LicenceCategoryDisplayMetadata(categoryCode: entitlement.categoryCode)
+    init(viewModel: EntitlementRow) {
+        self.viewModel = viewModel
     }
 
     var body: some View {
         Group {
-            if let onSelect {
+            if let onSelect = viewModel.onSelect {
                 Button(action: onSelect) {
-                    EntitlementRowContentView(metadata: metadata)
+                    EntitlementRowContentView(viewModel: viewModel)
                 }
-                .buttonStyle(RowHighlightButtonStyle(showsHighlight: showsHighlight))
+                .buttonStyle(RowHighlightButtonStyle(showsHighlight: viewModel.showsHighlight))
             } else {
-                EntitlementRowContentView(metadata: metadata)
+                EntitlementRowContentView(viewModel: viewModel)
             }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Category \(metadata.displayName)")
+        .accessibilityLabel(viewModel.accessibilityLabel)
     }
 }

@@ -19,6 +19,13 @@ final class LicenceCategoriesViewModel: ObservableObject {
     @Published private(set) var provisionallyEntitledToDrive: [EntitlementGroup] = []
     @Published private(set) var links: [CategoryLink] = []
     let title = String(localized: .DVLA.licenceCategoriesTitle)
+    var subheading: String? {
+        if hasAnyEntitlements {
+            return String(localized: .DVLA.licenceCategoriesExplanation)
+        } else {
+            return nil
+        }
+    }
 
     private let analyticsService: AnalyticsServiceInterface
 
@@ -27,6 +34,10 @@ final class LicenceCategoriesViewModel: ObservableObject {
     private let didSelectAction: ((Entitlement) -> Void)?
     private let openURLAction: ((URL) -> Void)?
     private let dismissAction: () -> Void
+
+    var hasAnyEntitlements: Bool {
+        !entitledToDrive.isEmpty || !provisionallyEntitledToDrive.isEmpty
+    }
 
     init(
         entitledToDrive: [EntitlementGroup] = [],
