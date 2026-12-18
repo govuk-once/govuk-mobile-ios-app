@@ -75,4 +75,12 @@ class MockHomeCoordinator: HomeCoordinator {
     override func showEditTravelAlertCountries() {
         _didShowEditTravelAlertCountries = true
     }
+
+    var _receivedShowTopicRef: String?
+    var _stubbedShowTopicResult: Bool = true
+    @discardableResult
+    override func showTopic(ref: String) -> Bool {
+        _receivedShowTopicRef = ref
+        return _stubbedShowTopicResult
+    }
 }

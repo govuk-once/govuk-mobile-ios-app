@@ -13,7 +13,6 @@ class AuthenticationCoordinatorTests {
         let mockCoordinatorBuilder = MockCoordinatorBuilder.mock
         let mockAuthenticationService = MockAuthenticationService()
         let mockTopicsService = MockTopicsService()
-        let mockChatService = MockChatService()
         let mockLocalAuthenticationService = MockLocalAuthenticationService()
         let mockTermsAndConditionsService = MockTermsAndConditionsService()
         let mockNavigationController =  MockNavigationController()
@@ -34,7 +33,6 @@ class AuthenticationCoordinatorTests {
                 localAuthenticationService: mockLocalAuthenticationService,
                 analyticsService: mockAnalyticsService, 
                 topicsService: mockTopicsService,
-                chatService: mockChatService,
                 termsAndConditionsService: mockTermsAndConditionsService,
                 completionAction: {
                     continuation.resume()
@@ -54,7 +52,6 @@ class AuthenticationCoordinatorTests {
         mockCoordinatorBuilder._stubbedSignInSuccessCoordinator = mockSignInSuccessCoordinator
         let mockAuthenticationService = MockAuthenticationService()
         let mockTopicsService = MockTopicsService()
-        let mockChatService = MockChatService()
         let mockLocalAuthenticationService = MockLocalAuthenticationService()
         let mockTermsAndConditionsService = MockTermsAndConditionsService()
         let mockNavigationController =  MockNavigationController()
@@ -76,7 +73,6 @@ class AuthenticationCoordinatorTests {
                 localAuthenticationService: mockLocalAuthenticationService,
                 analyticsService: mockAnalyticsService,
                 topicsService: mockTopicsService,
-                chatService: mockChatService,
                 termsAndConditionsService: mockTermsAndConditionsService,
                 completionAction: {
                     continuation.resume()
@@ -98,7 +94,6 @@ class AuthenticationCoordinatorTests {
         mockCoordinatorBuilder._stubbedSignInSuccessCoordinator = mockSignInSuccessCoordinator
         let mockAuthenticationService = MockAuthenticationService()
         let mockTopicsService = MockTopicsService()
-        let mockChatService = MockChatService()
         let mockLocalAuthenticationService = MockLocalAuthenticationService()
         let mockTermsAndConditionsService = MockTermsAndConditionsService()
         let mockNavigationController =  MockNavigationController()
@@ -119,7 +114,6 @@ class AuthenticationCoordinatorTests {
                 localAuthenticationService: mockLocalAuthenticationService,
                 analyticsService: mockAnalyticsService,
                 topicsService: mockTopicsService,
-                chatService: mockChatService,
                 termsAndConditionsService: mockTermsAndConditionsService,
                 completionAction: {
                     continuation.resume()
@@ -139,7 +133,6 @@ class AuthenticationCoordinatorTests {
         let mockCoordinatorBuilder = MockCoordinatorBuilder.mock
         let mockAuthenticationService = MockAuthenticationService()
         let mockTopicsService = MockTopicsService()
-        let mockChatService = MockChatService()
         let mockLocalAuthenticationService = MockLocalAuthenticationService()
         let mockTermsAndConditionsService = MockTermsAndConditionsService()
         let mockNavigationController =  MockNavigationController()
@@ -160,7 +153,6 @@ class AuthenticationCoordinatorTests {
                 localAuthenticationService: mockLocalAuthenticationService,
                 analyticsService: mockAnalyticsService,
                 topicsService: mockTopicsService,
-                chatService: mockChatService,
                 termsAndConditionsService: mockTermsAndConditionsService,
                 completionAction: {
                     continuation.resume()
@@ -178,7 +170,6 @@ class AuthenticationCoordinatorTests {
         let mockCoordinatorBuilder = MockCoordinatorBuilder.mock
         let mockAuthenticationService = MockAuthenticationService()
         let mockTopicsService = MockTopicsService()
-        let mockChatService = MockChatService()
         let mockLocalAuthenticationService = MockLocalAuthenticationService()
         let mockTermsAndConditionsService = MockTermsAndConditionsService()
         let mockNavigationController =  MockNavigationController()
@@ -201,7 +192,6 @@ class AuthenticationCoordinatorTests {
                 localAuthenticationService: mockLocalAuthenticationService,
                 analyticsService: mockAnalyticsService,
                 topicsService: mockTopicsService,
-                chatService: mockChatService,
                 termsAndConditionsService: mockTermsAndConditionsService,
                 completionAction: {
                     continuation.resume()
@@ -219,7 +209,6 @@ class AuthenticationCoordinatorTests {
         let mockCoordinatorBuilder = MockCoordinatorBuilder.mock
         let mockAuthenticationService = MockAuthenticationService()
         let mockTopicsService = MockTopicsService()
-        let mockChatService = MockChatService()
         let mockLocalAuthenticationService = MockLocalAuthenticationService()
         let mockTermsAndConditionsService = MockTermsAndConditionsService()
         let mockNavigationController =  MockNavigationController()
@@ -242,7 +231,6 @@ class AuthenticationCoordinatorTests {
                 localAuthenticationService: mockLocalAuthenticationService,
                 analyticsService: mockAnalyticsService,
                 topicsService: mockTopicsService,
-                chatService: mockChatService,
                 termsAndConditionsService: mockTermsAndConditionsService,
                 completionAction: {
                     continuation.resume()
@@ -259,7 +247,6 @@ class AuthenticationCoordinatorTests {
     func start_authenticationOnboardingNotSeen_shouldntEncryptToken_doesntEncryptRefreshToken() async {
         let mockAuthenticationService = MockAuthenticationService()
         let mockTopicsService = MockTopicsService()
-        let mockChatService = MockChatService()
         let mockLocalAuthenticationService = MockLocalAuthenticationService()
         let mockTermsAndConditionsService = MockTermsAndConditionsService()
         let mockCoordinatorBuilder = MockCoordinatorBuilder.mock
@@ -280,7 +267,6 @@ class AuthenticationCoordinatorTests {
                 localAuthenticationService: mockLocalAuthenticationService,
                 analyticsService: mockAnalyticsService,
                 topicsService: mockTopicsService,
-                chatService: mockChatService,
                 termsAndConditionsService: mockTermsAndConditionsService,
                 completionAction: {
                     continuation.resume()
@@ -297,7 +283,6 @@ class AuthenticationCoordinatorTests {
     func authenticationFailure_callsHandleError() async {
         let mockAuthenticationService = MockAuthenticationService()
         let mockTopicsService = MockTopicsService()
-        let mockChatService = MockChatService()
         let mockLocalAuthenticationService = MockLocalAuthenticationService()
         let mockTermsAndConditionsService = MockTermsAndConditionsService()
         let mockNavigationController =  MockNavigationController()
@@ -319,7 +304,6 @@ class AuthenticationCoordinatorTests {
                 localAuthenticationService: mockLocalAuthenticationService,
                 analyticsService: mockAnalyticsService,
                 topicsService: mockTopicsService,
-                chatService: mockChatService,
                 termsAndConditionsService: mockTermsAndConditionsService,
                 completionAction: { continuation.resume(returning: true) },
                 errorAction: { error in

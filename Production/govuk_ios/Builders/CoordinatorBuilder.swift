@@ -127,8 +127,7 @@ class CoordinatorBuilder: ServiceAccountCoordinatorBuilding {
         )
     }
 
-    func chat(
-        cancelOnboardingAction: @escaping () -> Void) -> TabItemCoordinator {
+    var chat: TabItemCoordinator {
         let navigationController = UINavigationController.chat
         return ChatCoordinator(
             navigationController: navigationController,
@@ -141,8 +140,7 @@ class CoordinatorBuilder: ServiceAccountCoordinatorBuilding {
             analyticsService: container.analyticsService.resolve(),
             chatService: container.chatService.resolve(),
             authenticationService: container.authenticationService(),
-            configService: container.appConfigService.resolve(),
-            cancelOnboardingAction: cancelOnboardingAction,
+            configService: container.appConfigService.resolve()
         )
     }
 
@@ -444,7 +442,6 @@ class CoordinatorBuilder: ServiceAccountCoordinatorBuilding {
                 localAuthenticationService: container.localAuthenticationService.resolve(),
                 analyticsService: container.analyticsService.resolve(),
                 topicsService: container.topicsService.resolve(),
-                chatService: container.chatService.resolve(),
                 termsAndConditionsService: container.termsAndConditionsService.resolve(),
                 completionAction: completionAction,
                 errorAction: errorAction
@@ -533,36 +530,6 @@ class CoordinatorBuilder: ServiceAccountCoordinatorBuilding {
             analyticsService: container.analyticsService.resolve(),
             viewControllerBuilder: ViewControllerBuilder(),
             urlOpener: UIApplication.shared
-        )
-    }
-
-    func chatInfoOnboarding(
-        cancelOnboardingAction: @escaping () -> Void,
-        setChatViewControllerAction: @escaping (Bool) -> Void
-    ) -> BaseCoordinator {
-        ChatInfoOnboardingCoordinator(
-            navigationController: UINavigationController(),
-            coordinatorBuilder: self,
-            viewControllerBuilder: ViewControllerBuilder(),
-            analyticsService: container.analyticsService.resolve(),
-            cancelOnboardingAction: cancelOnboardingAction,
-            setChatViewControllerAction: setChatViewControllerAction
-        )
-    }
-
-    func chatConsentOnboarding(
-        navigationController: UINavigationController,
-        cancelOnboardingAction: @escaping () -> Void,
-        completionAction: @escaping () -> Void
-    ) -> BaseCoordinator {
-        ChatConsentOnboardingCoordinator(
-            navigationController: navigationController,
-            viewControllerBuilder: ViewControllerBuilder(),
-            coordinatorBuilder: self,
-            analyticsService: container.analyticsService.resolve(),
-            chatService: container.chatService.resolve(),
-            cancelOnboardingAction: cancelOnboardingAction,
-            completionAction: completionAction
         )
     }
 

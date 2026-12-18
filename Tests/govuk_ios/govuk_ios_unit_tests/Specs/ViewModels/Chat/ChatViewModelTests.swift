@@ -31,6 +31,29 @@ struct ChatViewModelTests {
     }
 
     @Test
+    func askQuestion_success_scrollsToBottomWhenGeneratingAnswer() {
+        let mockChatService = MockChatService()
+        mockChatService._stubbedQuestionResult = .success(.pendingQuestion)
+        mockChatService._stubbedAnswerResults = [.success(.answeredAnswer)]
+        let sut = ChatViewModel(
+            chatService: mockChatService,
+            analyticsService: MockAnalyticsService(),
+            configService: MockAppConfigService(),
+            openURLAction: { _ in },
+            handleError: { _ in }
+        )
+        var lastCellTypesWhenScrolled: [ChatCellType?] = []
+        let cancellable = sut.$scrollToBottom.dropFirst().sink { scroll in
+            if scroll { lastCellTypesWhenScrolled.append(sut.cellModels.last?.type) }
+        }
+        sut.latestQuestion = "This is the question"
+        sut.askQuestion(.typed())
+        cancellable.cancel()
+
+        #expect(lastCellTypesWhenScrolled.contains(.pendingAnswer))
+    }
+
+    @Test
     func askQuestion_tracksAskAndResponseEvents() async {
         let mockChatService = MockChatService()
         let mockAnalyticsService = MockAnalyticsService()
@@ -456,6 +479,58 @@ struct ChatViewModelTests {
             #expect(mockAnalyticsService._trackedEvents.count == 1)
             #expect(mockAnalyticsService._trackedEvents.first?.params?["text"] as? String == "Privacy notice")
         }
+    }
+
+    @Test
+    func introPrivacyText_linksPrivacyNoticeToPrivacyNoticeURL() throws {
+        let mockChatService = MockChatService()
+        mockChatService._stubbedPrivacyNotice = URL(string: "https://example.com/chat-privacy")!
+        let sut = ChatViewModel(
+            chatService: mockChatService,
+            analyticsService: MockAnalyticsService(),
+            configService: MockAppConfigService(),
+            openURLAction: { _ in },
+            handleError: { _ in }
+        )
+
+        let text = sut.introPrivacyText
+        let linkedRuns = text.runs.filter { $0.link != nil }
+
+        #expect(String(text.characters) == String(localized: .Chat.introPrivacy))
+        #expect(linkedRuns.count == 1)
+        let run = try #require(linkedRuns.first)
+        #expect(String(text[run.range].characters) == "privacy notice")
+        #expect(run.link == URL(string: "https://example.com/chat-privacy")!)
+    }
+
+    @Test
+    func openPrivacyNoticeLink_opensPrivacyNoticeAndTracksEvent() {
+        let mockChatService = MockChatService()
+        mockChatService._stubbedPrivacyNotice = URL(string: "https://example.com/chat-privacy")!
+        let mockAnalyticsService = MockAnalyticsService()
+        var openedURL: URL?
+        let sut = ChatViewModel(
+            chatService: mockChatService,
+            analyticsService: mockAnalyticsService,
+            configService: MockAppConfigService(),
+            openURLAction: { openedURL = $0 },
+            handleError: { _ in }
+        )
+
+        sut.openPrivacyNoticeLink()
+
+        #expect(openedURL == URL(string: "https://example.com/chat-privacy")!)
+        #expect(mockAnalyticsService._trackedEvents.count == 1)
+        let event = mockAnalyticsService._trackedEvents.first
+        let expected = AppEvent.chatTermsLinkNavigation(
+            text: "privacy notice",
+            url: "https://example.com/chat-privacy"
+        )
+        #expect(event?.name == expected.name)
+        #expect(event?.params?["text"] as? String == "privacy notice")
+        #expect(event?.params?["type"] as? String == "ChatOnboardingLink")
+        #expect(event?.params?["url"] as? String == "https://example.com/chat-privacy")
+        #expect(event?.params?["section"] == nil)
     }
 
     @Test

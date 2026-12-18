@@ -9,7 +9,7 @@ extension ChatViewModel {
 
     func openPrivacyURL() {
         trackMenuTap(String(localized: .Chat.privacyMenuTitle))
-        openURLAction(chatService.privacyPolicy)
+        openURLAction(chatService.privacyNotice)
     }
 
     func trackScreen(screen: TrackableScreen) {

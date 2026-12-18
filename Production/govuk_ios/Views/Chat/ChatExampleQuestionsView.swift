@@ -5,12 +5,24 @@ struct ChatExampleQuestionsView: View {
     let askQuestion: (AskQuestionRequest) -> Void
 
     var body: some View {
-        VStack(alignment: .trailing, spacing: 12) {
+        VStack(alignment: .leading, spacing: 12) {
             Text(.Chat.exampleQuestionsTitle)
                 .font(.govUK.body)
                 .foregroundStyle(Color(UIColor.govUK.text.secondary))
-                .padding(.trailing, 16)
                 .accessibilityHidden(true)
+            exampleQuestionButtons
+                // The 1pt border is drawn centred on each chip's edge, so half of it is
+                // outside the chip and would be clipped by the scroll view.
+                .padding(.leading, 0.5)
+                .padding(.trailing, 44)
+        }
+        .onAppear {
+            viewModel.trackEcommerce()
+        }
+    }
+
+    private var exampleQuestionButtons: some View {
+        VStack(spacing: 12) {
             ForEach(
                 Array(viewModel.exampleQuestions.enumerated()), id: \.offset
             ) { index, question in
@@ -36,11 +48,6 @@ struct ChatExampleQuestionsView: View {
                         .accessibilityLabel(question.accessibilityLabel)
                 }
             }
-        }
-        .padding(.leading, 44)
-        .padding(.trailing, 1)
-        .onAppear {
-            viewModel.trackEcommerce()
         }
     }
 }
