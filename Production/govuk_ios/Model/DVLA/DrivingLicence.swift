@@ -32,6 +32,30 @@ struct DrivingLicence: Codable {
     }
 }
 
+extension DrivingLicence {
+    /// Returns the disqualification end date if it is still active as of
+    /// `now`, or `nil` if no active end date applies.
+    ///
+    /// Day boundaries are evaluated using `calendar.startOfDay(for:)` rather than
+    /// exact timestamps, so a disqualification ending on `now`'s calendar day is still
+    /// considered active. The original `disqualifiedUntil` value is returned
+    /// unchanged when active.
+    ///
+    /// - Returns:
+    ///   - The original `disqualifiedUntil` date if it is present and on or
+    ///     after the start of `now`'s day.
+    ///   - `nil` if `disqualifiedUntil` is `nil` or has already expired before `now`'s day.
+    func activeDisqualificationEndDate(
+        now: Date = .now,
+        calendar: Calendar = .dvla
+    ) -> Date? {
+        guard let date = disqualifiedUntil else { return nil }
+        let isActive = calendar.startOfDay(for: date).timeIntervalSinceReferenceDate >=
+        calendar.startOfDay(for: now).timeIntervalSinceReferenceDate
+        return isActive ? date : nil
+    }
+}
+
 enum CategoryType: String, Codable, Equatable {
     case full = "Full"
     case provisional = "Provisional"
