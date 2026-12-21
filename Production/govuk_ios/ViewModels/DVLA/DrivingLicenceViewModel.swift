@@ -82,13 +82,19 @@ class DrivingLicenceViewModel: ObservableObject {
         case .exchanged, .surrendered, .surrenderedVoluntarily, .surrenderedForMedicalReasons:
             viewState = .notice(licenceNotFoundNoticeState)
         case .disqualified:
-            viewState = .notice(licenceDisqualifiedNoticeState(
-                disqualifiedUntil: drivingLicence.disqualifiedUntil
-            ))
+            let kind = DisqualificationEvaluator.disqualificationKind(
+                statusQualifier: drivingLicence.statusQualifier,
+                disqualifiedUntil: drivingLicence.disqualifiedUntil,
+            )
+            if let kind {
+                viewState = .notice(licenceDisqualifiedNoticeState(for: kind))
+            } else {
+                viewState = .notice(licenceNotAvailableNoticeState)
+            }
         case .revoked,
-                .refused,
-                .refusedForMedicalReasons,
-                .unknown:
+             .refused,
+             .refusedForMedicalReasons,
+             .unknown:
             viewState = .notice(licenceNotAvailableNoticeState)
         case .revokedForMedicalReasons:
             viewState = .notice(licenceRevokedMedicalNoticeState)
