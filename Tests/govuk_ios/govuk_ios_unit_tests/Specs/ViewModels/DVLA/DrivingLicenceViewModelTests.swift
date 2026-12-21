@@ -364,10 +364,13 @@ extension DrivingLicenceViewModelTests {
 
     @Test
     func viewDidAppear_fetchLicenceSuccess_licenceStatusDisqualified_withDate_createsDisqualifiedNoticeWithDate() async throws {
-        let disqualifiedUntilDate = Date.arrange("17/12/2026")
+        let daysUntilExpiry = 30
+        let disqualifiedUntilDate = Date.arrange(daysFromNow: daysUntilExpiry)
         let mockDriverDetailsURLString = "https://dvla.gov.uk/driver-details"
         mockDvlaService._stubbedFetchDrivingLicenceResult = .success(
-            .arrange(licenceStatus: .disqualified, disqualifiedUntil: disqualifiedUntilDate)
+            .arrange(licenceStatus: .disqualified,
+                     statusQualifier: .untilTestPassed,
+                     disqualifiedUntil: disqualifiedUntilDate)
         )
         mockConfigService._dvlaUrls = .arrange(driverDetails: mockDriverDetailsURLString)
         let sut = makeSUT(openURLAction: { _ in })
@@ -381,15 +384,22 @@ extension DrivingLicenceViewModelTests {
         let unwrapped = try #require(noticeViewModel)
         #expect(unwrapped.title == String(localized: .DVLA.licenceDisqualifiedTitle))
         #expect(unwrapped.body == String(localized: .DVLA.licenceDisqualifiedBodyUTPWithDate))
-        #expect(unwrapped.dateLabel == String(localized: .DVLA.licenceDisqualifiedDateLabel))
-        #expect(unwrapped.formattedDate == DateFormatter.dvlaAccount.string(from: disqualifiedUntilDate))
-        #expect(unwrapped.buttonTitle == String(localized: .DVLA.licenceDisqualifiedButtonTitle))
+        #expect(unwrapped.dateRow?.label == String(localized: .DVLA.licenceDisqualifiedDateLabel))
+        #expect(unwrapped.dateRow?.formattedDate == DateFormatter.dvlaAccount.string(from: disqualifiedUntilDate))
+
+        guard case .link(let buttonTitle, _) = unwrapped.footer else {
+            Issue.record("Expected footer to be .link, got \(unwrapped.footer)")
+            return
+        }
+        #expect(buttonTitle == String(localized: .DVLA.licenceDisqualifiedButtonTitle))
     }
 
     @Test
     func viewDidAppear_fetchLicenceSuccess_licenceStatusDisqualified_withoutDate_createsDisqualifiedNoticeWithoutDate() async throws {
         mockDvlaService._stubbedFetchDrivingLicenceResult = .success(
-            .arrange(licenceStatus: .disqualified, disqualifiedUntil: nil)
+            .arrange(licenceStatus: .disqualified,
+                     statusQualifier: .untilExtendedTestPassed,
+                     disqualifiedUntil: nil)
         )
         let sut = makeSUT(openURLAction: { _ in })
 
@@ -401,7 +411,7 @@ extension DrivingLicenceViewModelTests {
         }
         let unwrapped = try #require(noticeViewModel)
         #expect(unwrapped.title == String(localized: .DVLA.licenceDisqualifiedTitle))
-        #expect(unwrapped.formattedDate == nil)
+        #expect(unwrapped.dateRow == nil)
     }
 
     @Test
@@ -409,7 +419,8 @@ extension DrivingLicenceViewModelTests {
         var openedURL: URL?
         let mockDriverDetailsURLString = "https://dvla.gov.uk/driver-details"
         mockDvlaService._stubbedFetchDrivingLicenceResult = .success(
-            .arrange(licenceStatus: .disqualified)
+            .arrange(licenceStatus: .disqualified,
+                     statusQualifier: .untilTestPassed)
         )
         mockConfigService._dvlaUrls = .arrange(driverDetails: mockDriverDetailsURLString)
         let sut = makeSUT(openURLAction: { openedURL = $0 })
@@ -421,7 +432,12 @@ extension DrivingLicenceViewModelTests {
             noticeViewModel = vm
         }
         let unwrapped = try #require(noticeViewModel)
-        unwrapped.action()
+
+        guard case .link(_, let action) = unwrapped.footer else {
+            Issue.record("Expected footer to be .link, got \(unwrapped.footer)")
+            return
+        }
+        action()
 
         #expect(openedURL?.absoluteString == mockDriverDetailsURLString)
         let trackedEvent = try #require(mockAnalyticsService._trackedEvents.first)
