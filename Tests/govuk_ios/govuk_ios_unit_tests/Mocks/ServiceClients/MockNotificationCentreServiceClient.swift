@@ -2,7 +2,14 @@
 
 class MockNotificationCentreServiceClient: NotificationCentreServiceClientInterface {
     var _fetchNotificationsResult: govuk_ios.NotificationResult!
+    // Set to hold the callback, so a test can finish the fetch later
+    var _holdFetchNotificationsCallback = false
+    var _heldFetchNotificationsCallback: ((govuk_ios.NotificationResult) -> Void)?
     func fetchNotifications(callback: @escaping (govuk_ios.NotificationResult) -> Void) {
+        if _holdFetchNotificationsCallback {
+            _heldFetchNotificationsCallback = callback
+            return
+        }
         callback(_fetchNotificationsResult)
     }
 

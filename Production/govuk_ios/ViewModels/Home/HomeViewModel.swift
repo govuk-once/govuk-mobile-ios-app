@@ -110,6 +110,17 @@ class HomeViewModel: ObservableObject {
         notificationCentreService.fetchNotifications { _ in }
     }
 
+    // Counts from notificationsUpdated are held in pendingUnreadCount, so the banner doesn't
+    // change while Home is on screen, even when dismissing a banner rebuilds the widgets.
+    // Home calls this as it appears, to show the latest count.
+    func updateWidgetsOnAppear() {
+        if let pending = pendingUnreadCount {
+            unreadMessageCount = pending
+            pendingUnreadCount = nil
+        }
+        updateWidgets()
+    }
+
     func updateWidgets() {
         widgets =
         bannerWidgets() +

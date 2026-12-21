@@ -632,6 +632,39 @@ class WelcomeOnboardingCoordinatorTests {
     }
 
     @Test
+    func start_signedIn_messagesEnabled_clearsNotificationsBeforeFetching() async {
+        let mockNotificationCentreService = MockNotificationCentreService()
+        let mockAuthenticationService = MockAuthenticationService()
+        mockAuthenticationService._stubbedIsSignedIn = true
+
+        await withCheckedContinuation { continuation in
+            mockNotificationCentreService._onFetchNotificationsCalled = {
+                continuation.resume()
+            }
+            let sut = WelcomeOnboardingCoordinator(
+                navigationController: MockNavigationController(),
+                authenticationService: mockAuthenticationService,
+                appConfigService: MockAppConfigService(),
+                userService: MockUserService(),
+                notificationService: MockNotificationService(),
+                termsAndConditionsService: MockTermsAndConditionsService(),
+                coordinatorBuilder: CoordinatorBuilder.mock,
+                viewControllerBuilder: MockViewControllerBuilder(),
+                analyticsService: MockAnalyticsService(),
+                deviceInformationProvider: MockDeviceInformationProvider(),
+                versionProvider: MockAppVersionProvider(),
+                notificationCentreService: mockNotificationCentreService,
+                completionAction: {}
+            )
+            sut.start(url: nil)
+        }
+
+        // Cleared before the fetch, so a failed fetch leaves nothing for Home to show
+        #expect(mockNotificationCentreService._clearCallCountWhenFetched == 1)
+        #expect(mockNotificationCentreService._clearCallCount == 1)
+    }
+
+    @Test
     func start_signedIn_messagesEnabled_completionCalledAfterFetch() async {
         let mockNotificationCentreService = MockNotificationCentreService()
         let mockAuthenticationService = MockAuthenticationService()
@@ -692,6 +725,7 @@ class WelcomeOnboardingCoordinatorTests {
 
         #expect(didComplete)
         #expect(mockNotificationCentreService._fetchNotificationsCalled == nil)
+        #expect(mockNotificationCentreService._clearCallCount == 0)
     }
 
     @Test

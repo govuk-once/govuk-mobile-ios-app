@@ -10,9 +10,11 @@ class MockNotificationCentreService: NotificationCentreServiceInterface {
     var _fetchNotificationsCalled: Bool?
     var _fetchNotificationsForceRefresh: Bool?
     var _onFetchNotificationsCalled: (() -> Void)?
+    var _clearCallCountWhenFetched: Int?
     func fetchNotifications(forceRefresh: Bool,
                             callback: @escaping (govuk_ios.NotificationResult) -> Void) {
         _fetchNotificationsCalled = true
+        _clearCallCountWhenFetched = _clearCallCount
         _fetchNotificationsForceRefresh = forceRefresh
         callback(_stubbedFetchNotificationsResult)
         _onFetchNotificationsCalled?()

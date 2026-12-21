@@ -29,6 +29,10 @@ class NotificationCentreService: NotificationCentreServiceInterface {
         notificationsUpdatedSubject.eraseToAnyPublisher()
     }
 
+    // Bumped by clear(), so a fetch that was in flight when the list was cleared (e.g. by a
+    // sign-out) can't put the previous user's notifications back, as on Android
+    private var generation = 0
+
     init(
         serviceClient: NotificationCentreServiceClientInterface,
         repository: NotificationCentreRepositoryInterface) {
@@ -40,8 +44,10 @@ class NotificationCentreService: NotificationCentreServiceInterface {
         let cached = forceRefresh ? [] : repository.fetchAll()
 
         if cached.isEmpty {
+            let requestGeneration = generation
             serviceClient.fetchNotifications { [weak self] in
-                if case let .success(notifications) = $0 {
+                if case let .success(notifications) = $0,
+                   self?.generation == requestGeneration {
                     self?.repository.store(notifications: notifications)
                     self?.notificationsUpdatedSubject.send(notifications)
                 }
@@ -90,6 +96,7 @@ class NotificationCentreService: NotificationCentreServiceInterface {
     }
 
     func clear() {
+        generation += 1
         repository.clear()
         notificationsUpdatedSubject.send([])
     }

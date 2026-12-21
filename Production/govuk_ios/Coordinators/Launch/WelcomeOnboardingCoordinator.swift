@@ -155,6 +155,9 @@ class WelcomeOnboardingCoordinator: BaseCoordinator {
             completionAction()
             return
         }
+        // Start from nothing, as Android does, so if this fetch fails Home shows no banner
+        // rather than the count from before re-authentication (NOT-664 AC04)
+        notificationCentreService.clear()
         notificationCentreService.fetchNotifications(forceRefresh: true) { [weak self] _ in
             self?.completionAction()
         }

@@ -280,4 +280,39 @@ final class NotificationCentreServiceTests {
 
         #expect(mockNotificationCentreRepository._clearCallCount == 1)
     }
+
+    @Test
+    func fetchNotifications_clearedWhileFetching_doesNotStoreOrPublish() {
+        mockNotificationCentreServiceClient._holdFetchNotificationsCallback = true
+        var published: [[govuk_ios.Notification]] = []
+        let cancellable = SUT.notificationsUpdated.sink { published.append($0) }
+        var result: NotificationResult?
+
+        SUT.fetchNotifications(forceRefresh: true) { result = $0 }
+        SUT.clear()
+        mockNotificationCentreServiceClient._heldFetchNotificationsCallback?(.success([.arrange(id: "1")]))
+
+        // Only the clear's empty list goes out: the previous user's notifications aren't put back
+        #expect(mockNotificationCentreRepository._storedNotifications == nil)
+        #expect(published.count == 1)
+        #expect(published.first?.isEmpty == true)
+        // The caller still gets its answer
+        #expect(result != nil)
+        _ = cancellable
+    }
+
+    @Test
+    func fetchNotifications_startedAfterClear_storesAndPublishes() {
+        mockNotificationCentreServiceClient._holdFetchNotificationsCallback = true
+        var published: [[govuk_ios.Notification]] = []
+        let cancellable = SUT.notificationsUpdated.sink { published.append($0) }
+
+        SUT.clear()
+        SUT.fetchNotifications(forceRefresh: true) { _ in }
+        mockNotificationCentreServiceClient._heldFetchNotificationsCallback?(.success([.arrange(id: "1")]))
+
+        #expect(mockNotificationCentreRepository._storedNotifications?.count == 1)
+        #expect(published.last?.count == 1)
+        _ = cancellable
+    }
 }
