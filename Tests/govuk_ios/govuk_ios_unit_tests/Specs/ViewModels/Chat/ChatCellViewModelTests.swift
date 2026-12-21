@@ -188,4 +188,26 @@ struct ChatCellViewModelTests {
 
         #expect(sut.backgroundColor == Color(UIColor.govUK.fills.surfaceChatAnswer))
     }
+
+    @Test
+    func offset_intro_isZero() {
+        let sut = ChatCellViewModel(
+            message: "test",
+            id: UUID().uuidString,
+            type: .intro
+        )
+
+        #expect(sut.offset == 0)
+    }
+
+    @Test
+    func offset_question_slidesIn() {
+        let sut = ChatCellViewModel(
+            message: "test",
+            id: UUID().uuidString,
+            type: .question
+        )
+
+        #expect(sut.offset == 16)
+    }
 }

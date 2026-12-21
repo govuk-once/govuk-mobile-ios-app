@@ -158,7 +158,7 @@ extension ChatCellViewModel {
       }
 
     var offset: CGFloat {
-        if type == .sending || type == .pendingAnswer {
+        if type == .sending || type == .pendingAnswer || type == .intro {
             0.0
         } else {
             16.0
