@@ -62,4 +62,43 @@ struct Date_ExtensionsTests {
         )!
         #expect(!modifiedDate.isThisMonth())
     }
+
+    private static var utcCalendar: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        return calendar
+    }
+
+    @Test(arguments: [-14, -1, 0, 1, 7, 30, 365])
+    func arrange_daysFromNow_offsetsFromBaseDate(days: Int) {
+        let baseDate = Date.arrange("15/06/2026")
+        let calendar = Self.utcCalendar
+
+        let result = Date.arrange(daysFromNow: days, from: baseDate, calendar: calendar)
+        let expected = calendar.date(byAdding: .day, value: days, to: baseDate)!
+
+        #expect(result == expected)
+    }
+
+    @Test
+    func arrange_daysFromNow_crossesYearBoundary() {
+        let yearEnd = Date.arrange("30/12/2026")
+        let result = Date.arrange(daysFromNow: 5, from: yearEnd, calendar: Self.utcCalendar)
+
+        #expect(result == Date.arrange("04/01/2027"))
+    }
+
+    @Test
+    func arrange_daysFromNow_acrossDSTTransition_preservesCalendarDay() {
+        var londonCalendar = Calendar(identifier: .gregorian)
+        londonCalendar.timeZone = TimeZone(identifier: "Europe/London")!
+        let beforeDST = londonCalendar.date(
+            from: DateComponents(year: 2026, month: 3, day: 28, hour: 12)
+        )!
+
+        let result = Date.arrange(daysFromNow: 1, from: beforeDST, calendar: londonCalendar)
+        let day = londonCalendar.component(.day, from: result)
+
+        #expect(day == 29)
+    }
 }
