@@ -11,7 +11,7 @@ final class MockBenefitsViewControllerBuilder: BenefitsViewControllerBuilding {
     var _receivedBenefitsSubtopicAction: ((DisplayableTopic) -> Void)?
     var _receivedBenefitsStepByStepAction: (([TopicDetailResponse.Content]) -> Void)?
     var _receivedBenefitsOpenAction: ((URL) -> Void)?
-    var _receivedBenefitsPaymentsService: BenefitsPaymentsServiceInterface?
+    var _receivedBenefitsService: BenefitsServiceInterface?
     var _receivedBenefitsPaymentHistoryAction: ((BenefitPaymentHistory) -> Void)?
 
     // swiftlint:disable:next function_parameter_count
@@ -23,13 +23,13 @@ final class MockBenefitsViewControllerBuilder: BenefitsViewControllerBuilding {
         subtopicAction: @escaping (DisplayableTopic) -> Void,
         stepByStepAction: @escaping ([TopicDetailResponse.Content]) -> Void,
         openAction: @escaping (URL) -> Void,
-        paymentsService: BenefitsPaymentsServiceInterface,
+        benefitsService: BenefitsServiceInterface,
         paymentHistoryAction: @escaping (BenefitPaymentHistory) -> Void
     ) -> UIViewController {
         _receivedBenefitsSubtopicAction = subtopicAction
         _receivedBenefitsStepByStepAction = stepByStepAction
         _receivedBenefitsOpenAction = openAction
-        _receivedBenefitsPaymentsService = paymentsService
+        _receivedBenefitsService = benefitsService
         _receivedBenefitsPaymentHistoryAction = paymentHistoryAction
         return _stubbedBenefitsContainerVC ?? UIViewController()
     }

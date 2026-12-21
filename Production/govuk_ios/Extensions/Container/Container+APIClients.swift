@@ -115,6 +115,18 @@ extension Container {
         }
     }
 
+    var dwpAPIClient: Factory<APIServiceClientInterface> {
+        Factory(self) {
+            APIServiceClient(
+                baseUrl: self.appEnvironmentService().flexBaseURL,
+                session: self.urlSession(),
+                requestBuilder: RequestBuilder(),
+                responseHandler: DWPResponseHandler(),
+                tokenProvider: self.authenticationService()
+            )
+        }
+    }
+
     var travelAPIClient: Factory<APIServiceClientInterface> {
             Factory(self) {
                 APIServiceClient(

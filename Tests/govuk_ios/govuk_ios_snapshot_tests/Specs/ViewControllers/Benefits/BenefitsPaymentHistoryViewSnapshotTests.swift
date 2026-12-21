@@ -40,7 +40,7 @@ class BenefitsPaymentHistoryViewSnapshotTests: SnapshotTestCase {
             BenefitsPaymentsQueryResponse.Payment(
                 benefitShortName: "JSA",
                 benefitName: "Jobseeker's Allowance",
-                awardAmount: 90.5,
+                amount: 90.5,
                 dueDate: "2026-01-01",
                 translatedDueDate: "Payment \($0)"
             )
@@ -50,6 +50,7 @@ class BenefitsPaymentHistoryViewSnapshotTests: SnapshotTestCase {
                 benefitName: "Jobseeker's Allowance",
                 benefitShortName: "JSA",
                 frequency: "Usually every 2 weeks",
+                guidanceURL: URL(string: "https://www.gov.uk/jobseekers-allowance"),
                 payments: payments
             ),
             openURLAction: { _ in },
@@ -86,7 +87,9 @@ class BenefitsPaymentHistoryViewSnapshotTests: SnapshotTestCase {
     ) async throws -> BenefitsPaymentHistoryViewModel {
         var paymentHistory: BenefitPaymentHistory?
         let containerViewModel = BenefitsContainerViewModel(
-            paymentsService: BenefitsPaymentsService(bundle: .main),
+            benefitsService: BenefitsService(
+                dwpServiceClient: MockDWPServiceClient.arranged
+            ),
             paymentHistoryAction: { paymentHistory = $0 }
         )
         await containerViewModel.loadBenefits()

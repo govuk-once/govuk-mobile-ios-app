@@ -91,6 +91,14 @@ extension Container {
         }
     }
 
+    var dwpServiceClient: Factory<DWPServiceClientInterface> {
+        Factory(self) {
+            DWPServiceClient(
+                apiServiceClient: self.dwpAPIClient()
+            )
+        }
+    }
+
     var travelServiceClient: Factory<TravelServiceClientInterface> {
         Factory(self) {
             TravelServiceClient(

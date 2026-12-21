@@ -22,7 +22,7 @@ struct ViewControllerBuilderBenefitsTests {
             subtopicAction: { _ in },
             stepByStepAction: { _ in },
             openAction: { _ in },
-            paymentsService: MockBenefitsPaymentsService(),
+            benefitsService: MockBenefitsService(),
             paymentHistoryAction: { _ in }
         )
 
@@ -43,6 +43,7 @@ struct ViewControllerBuilderBenefitsTests {
                 benefitName: "State Pension",
                 benefitShortName: "SP",
                 frequency: "Usually every 4 weeks",
+                guidanceURL: nil,
                 payments: [.arrange]
             ),
             openURLAction: { _ in },

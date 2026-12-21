@@ -142,8 +142,8 @@ struct BenefitsPaymentHistoryViewModelTests {
     }
 
     @Test
-    func guidanceSection_unknownBenefit_isEmpty() {
-        let sut = makeSubject(paymentCount: 1, shortName: "IB")
+    func guidanceSection_noGuidanceURL_isEmpty() {
+        let sut = makeSubject(paymentCount: 1, shortName: "IB", guidanceURL: nil)
 
         #expect(sut.guidanceSection.isEmpty)
     }
@@ -162,13 +162,14 @@ struct BenefitsPaymentHistoryViewModelTests {
         paymentCount: Int,
         shortName: String = "SP",
         frequency: String = "Usually every 4 weeks",
+        guidanceURL: URL? = URL(string: "https://www.gov.uk/new-state-pension"),
         openURLAction: @escaping (URL) -> Void = { _ in },
         dismissAction: @escaping () -> Void = { }
     ) -> BenefitsPaymentHistoryViewModel {
         let payments = (0..<paymentCount).map {
             BenefitsPaymentsQueryResponse.Payment.arrange(
                 benefitShortName: shortName,
-                awardAmount: 114.6,
+                amount: 114.6,
                 translatedDueDate: "Payment \($0 + 1)"
             )
         }
@@ -177,6 +178,7 @@ struct BenefitsPaymentHistoryViewModelTests {
                 benefitName: "State Pension",
                 benefitShortName: shortName,
                 frequency: frequency,
+                guidanceURL: guidanceURL,
                 payments: payments
             ),
             openURLAction: openURLAction,

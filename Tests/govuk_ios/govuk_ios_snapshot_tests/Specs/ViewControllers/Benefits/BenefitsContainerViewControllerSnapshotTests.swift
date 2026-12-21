@@ -36,7 +36,9 @@ class BenefitsContainerViewControllerSnapshotTests: SnapshotTestCase {
 
     private func makeSUT() async -> HostingViewController<BenefitsContainerView<EmptyView>> {
         let viewModel = BenefitsContainerViewModel(
-            paymentsService: BenefitsPaymentsService(bundle: .main),
+            benefitsService: BenefitsService(
+                dwpServiceClient: MockDWPServiceClient.arranged
+            ),
             paymentHistoryAction: { _ in },
             now: { self.fixedDate }
         )

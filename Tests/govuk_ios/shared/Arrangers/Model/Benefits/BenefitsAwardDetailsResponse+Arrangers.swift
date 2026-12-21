@@ -25,4 +25,19 @@ extension BenefitsAwardDetailsResponse.Payment {
             amountsPerBenefitCode: hasBenefitAmounts ? benefitAmounts : []
         )
     }
+
+    static var arrangeUpcoming: [Self] {
+        [
+            .arrange(benefitShortName: "DLA", benefitName: "Disability Living Allowance"),
+            .arrange(benefitShortName: "SP", benefitName: "State Pension"),
+            .arrange(benefitShortName: "ESA", benefitName: "Employment and Support Allowance"),
+            .arrange(benefitShortName: "CA", benefitName: "Carer's Allowance")
+        ]
+    }
+}
+
+extension BenefitsAwardDetailsResponse {
+    static func arrange(upcoming: [Payment] = Payment.arrangeUpcoming) -> Self {
+        .init(upcoming: .init(data: upcoming))
+    }
 }

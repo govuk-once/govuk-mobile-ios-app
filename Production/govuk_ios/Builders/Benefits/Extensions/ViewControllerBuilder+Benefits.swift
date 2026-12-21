@@ -14,7 +14,7 @@ protocol BenefitsViewControllerBuilding: AnyObject {
         subtopicAction: @escaping (DisplayableTopic) -> Void,
         stepByStepAction: @escaping ([TopicDetailResponse.Content]) -> Void,
         openAction: @escaping (URL) -> Void,
-        paymentsService: BenefitsPaymentsServiceInterface,
+        benefitsService: BenefitsServiceInterface,
         paymentHistoryAction: @escaping (BenefitPaymentHistory) -> Void
     ) -> UIViewController
 
@@ -45,7 +45,7 @@ extension ViewControllerBuilder: BenefitsViewControllerBuilding {
         subtopicAction: @escaping (DisplayableTopic) -> Void,
         stepByStepAction: @escaping ([TopicDetailResponse.Content]) -> Void,
         openAction: @escaping (URL) -> Void,
-        paymentsService: BenefitsPaymentsServiceInterface,
+        benefitsService: BenefitsServiceInterface,
         paymentHistoryAction: @escaping (BenefitPaymentHistory) -> Void
     ) -> UIViewController {
         let actions = TopicDetailViewModel.Actions(
@@ -63,7 +63,7 @@ extension ViewControllerBuilder: BenefitsViewControllerBuilding {
         )
 
         let viewModel = BenefitsContainerViewModel(
-            paymentsService: paymentsService,
+            benefitsService: benefitsService,
             paymentHistoryAction: paymentHistoryAction
         )
         let view = BenefitsContainerView(viewModel: viewModel) {
