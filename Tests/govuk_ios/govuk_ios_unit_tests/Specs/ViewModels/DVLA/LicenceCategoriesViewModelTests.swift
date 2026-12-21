@@ -152,6 +152,24 @@ struct LicenceCategoriesViewModelTests {
     }
 
     @Test
+    func hasAnyEntitlements_withNoEntitlements_returnsFalse() {
+        let sut = LicenceCategoriesViewModel(
+            entitledToDrive: [],
+            provisionallyEntitledToDrive: [],
+            actions: CategoriesActions(
+                didSelectAction: nil,
+                openURLAction: nil,
+                dismissAction: {}
+            ),
+            links: [],
+            analyticsService: MockAnalyticsService()
+        )
+
+        #expect(sut.hasAnyEntitlements == false)
+        #expect(sut.subheading == nil) // hide subheading when there are no entitlements to show
+    }
+
+    @Test
     func onLinkClick_tracksEventAndCallsOpenURLAction() throws {
         let mockAnalyticsService = MockAnalyticsService()
         let mockURL = try #require(URL(string: "https://www.gov.uk/driving-licence-categories"))

@@ -7,7 +7,7 @@ import SwiftUI
 final class ChatViewControllerSnapshotTests: SnapshotTestCase {
     func test_loadInNavigationController_newChat_light_rendersCorrectly() {
         VerifySnapshotInNavigationController(
-            view: newChatView,
+            view: newChatView(),
             mode: .light,
             navBarHidden: true
         )
@@ -15,7 +15,23 @@ final class ChatViewControllerSnapshotTests: SnapshotTestCase {
 
     func test_loadInNavigationController_newChat_dark_rendersCorrectly() {
         VerifySnapshotInNavigationController(
-            view: newChatView,
+            view: newChatView(),
+            mode: .dark,
+            navBarHidden: true
+        )
+    }
+
+    func test_loadInNavigationController_newChat_noExampleQuestions_light_rendersCorrectly() {
+        VerifySnapshotInNavigationController(
+            view: newChatView(exampleQuestions: nil),
+            mode: .light,
+            navBarHidden: true
+        )
+    }
+
+    func test_loadInNavigationController_newChat_noExampleQuestions_dark_rendersCorrectly() {
+        VerifySnapshotInNavigationController(
+            view: newChatView(exampleQuestions: nil),
             mode: .dark,
             navBarHidden: true
         )
@@ -277,13 +293,15 @@ final class ChatViewControllerSnapshotTests: SnapshotTestCase {
             .environment(\.isTesting, true)
     }
 
-    private var newChatView: some View {
-        let mockConfigService = MockAppConfigService()
-        mockConfigService._stubbedChatExampleQuestions = [
+    private func newChatView(
+        exampleQuestions: [String]? = [
             "First question",
             "Second question that is quite long and has a lot of text saying not a lot",
             "Third question"
         ]
+    ) -> some View {
+        let mockConfigService = MockAppConfigService()
+        mockConfigService._stubbedChatExampleQuestions = exampleQuestions
         let viewModel = ChatViewModel(
             chatService: MockChatService(),
             analyticsService: MockAnalyticsService(),

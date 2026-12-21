@@ -149,8 +149,10 @@ class MockCoordinatorBuilder: CoordinatorBuilder {
     }
 
     var _stubbedTopicCoordinator: MockBaseCoordinator?
+    var _receivedTopicDetailTopic: Topic?
     override func topicDetail(_ topic: Topic,
                               navigationController: UINavigationController) -> BaseCoordinator {
+        _receivedTopicDetailTopic = topic
         return _stubbedTopicCoordinator ?? MockBaseCoordinator()
     }
 

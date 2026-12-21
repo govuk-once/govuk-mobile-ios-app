@@ -144,9 +144,9 @@ struct DrivingLicenceViewModelTests {
 
     @Test
     func viewDidAppear_fetchLicenceFailure_licenceNotAvailable_createsNoticeViewModel() async throws {
-        let mockDriverDetailsURLString = "https://dvla.gov.uk/driver-details"
+        let mockDriverDetailsURLString = "https://driver-and-vehicles-account.service.gov.uk/"
         mockDvlaService._stubbedFetchDrivingLicenceResult = .failure(.notAvailable())
-        mockConfigService._dvlaUrls = .arrange(driverDetails: mockDriverDetailsURLString)
+        mockConfigService._dvlaUrls = .arrange(account: mockDriverDetailsURLString)
         let sut = makeSUT()
         await sut.viewDidAppear()
         var licenceNoticeViewModel: DrivingLicenceNoticeViewModel?
@@ -163,6 +163,81 @@ struct DrivingLicenceViewModelTests {
         #expect(trackedEvent.params?["url"] as? String == mockDriverDetailsURLString)
         #expect(trackedEvent.params?["section"] as? String == "Driving")
         #expect(trackedEvent.params?["type"] as? String == "Button")
+    }
+
+    @Test(arguments: [
+        LicenceStatusQualifier.photoLicenceInvitationSent,
+        LicenceStatusQualifier.forReassessmentOnly
+        ])
+        func viewDidAppear_fetchLicenceSuccess_unavailableStatusQualifier_createsNotAvailableNoticeViewModel(
+            statusQualifier: LicenceStatusQualifier
+        ) async throws {
+            let mockDriverDetailsURLString = "https://driver-and-vehicles-account.service.gov.uk/"
+            mockDvlaService._stubbedFetchDrivingLicenceResult = .success(
+                .arrange(licenceStatus: .valid, statusQualifier: statusQualifier)
+            )
+            mockConfigService._dvlaUrls = .arrange(account: mockDriverDetailsURLString)
+            let sut = makeSUT()
+
+            await sut.viewDidAppear()
+
+            var licenceNoticeViewModel: DrivingLicenceNoticeViewModel?
+            if case .notice(let notice) = sut.viewState {
+                licenceNoticeViewModel = notice
+            }
+            let unwrappedNotice = try #require(licenceNoticeViewModel)
+            #expect(unwrappedNotice.title == String(localized: .DVLA.licenceNotAvailableTitle))
+            #expect(unwrappedNotice.body == String(localized: .DVLA.licenceNotAvailableBody))
+
+            unwrappedNotice.action?.handler()
+            let trackedEvent = try #require(mockAnalyticsService._trackedEvents.first)
+            #expect(trackedEvent.name == "Navigation")
+            #expect(trackedEvent.params?["text"] as? String == String(localized: .DVLA.licenceNotAvailableButtonTitle))
+            #expect(trackedEvent.params?["url"] as? String == mockDriverDetailsURLString)
+            #expect(trackedEvent.params?["section"] as? String == "Driving")
+            #expect(trackedEvent.params?["type"] as? String == "Button")
+        }
+
+    // MARK: - Available / Non-Unavailable Status Qualifier Tests
+    @Test
+    func viewDidAppear_fetchLicenceSuccess_nilStatusQualifier_loadsLicence() async throws {
+        mockDvlaService._stubbedFetchDrivingLicenceResult = .success(
+            .arrange(licenceStatus: .valid, statusQualifier: nil)
+        )
+        let sut = makeSUT()
+
+        await sut.viewDidAppear()
+
+        var loadedState: DrivingLicenceViewModel.LoadedState?
+        if case .loaded(let state) = sut.viewState {
+            loadedState = state
+        }
+        #expect(loadedState != nil)
+    }
+
+    @Test(arguments: [
+        LicenceStatusQualifier.shortPeriodDisqualification,
+        .untilTestPassed,
+        .untilExtendedTestPassed,
+        .pendingSentence,
+        .forLife,
+        .unknown
+    ])
+    func viewDidAppear_fetchLicenceSuccess_nonUnavailableStatusQualifier_loadsLicence(
+        statusQualifier: LicenceStatusQualifier
+    ) async throws {
+        mockDvlaService._stubbedFetchDrivingLicenceResult = .success(
+            .arrange(licenceStatus: .valid, statusQualifier: statusQualifier)
+        )
+        let sut = makeSUT()
+
+        await sut.viewDidAppear()
+
+        var loadedState: DrivingLicenceViewModel.LoadedState?
+        if case .loaded(let state) = sut.viewState {
+            loadedState = state
+        }
+        #expect(loadedState != nil)
     }
 
     @Test

@@ -31,7 +31,7 @@ class ChatViewModel: ObservableObject {
     @Published var requestInFlight: Bool = false
     @Published var showValidationAlert: Bool = false
     @Published var showProgressView: Bool = false
-    @Published var showExampleQuestions: Bool = false
+    @Published private(set) var isTranscriptEmpty: Bool = false
 
     var absoluteRemainingCharacters: Int {
         abs(maxCharacters - latestQuestion.count)
@@ -74,7 +74,7 @@ class ChatViewModel: ObservableObject {
     func askQuestion(_ questionRequest: AskQuestionRequest,
                      completion: ((Bool) -> Void)? = nil) {
         guard !requestInFlight else { return }
-        showExampleQuestions = false
+        setTranscriptEmpty(false)
         let localQuestion = (questionRequest.question ?? latestQuestion)
             .trimmingCharacters(in: .whitespacesAndNewlines)
         guard !containsPII(localQuestion) else {
@@ -82,10 +82,7 @@ class ChatViewModel: ObservableObject {
             showValidationAlert = true
             return
         }
-        trackAskQuestionSubmission(type: questionRequest.type.rawValue)
-        clearFeedback()
-        errorText = nil
-        warningText = nil
+        askQuestionSetup(questionRequest: questionRequest)
         let currentQuestionModel = ChatCellViewModel(
             message: localQuestion,
             id: UUID().uuidString,
@@ -97,7 +94,9 @@ class ChatViewModel: ObservableObject {
             .loadingQuestion])
         scrollToBottom = true
         requestInFlight = true
-        chatService.askQuestion(localQuestion) { [weak self] result in
+        chatService.askQuestion(localQuestion,
+                                isSuggestedPrompt: questionRequest.type == .suggestion ? true : nil
+        ) { [weak self] result in
             self?.removeCellModel(.loadingQuestion)
             switch result {
             case .success(let pendingQuestion):
@@ -123,6 +122,12 @@ class ChatViewModel: ObservableObject {
                 }
             }
         }
+    }
+    private func askQuestionSetup(questionRequest: AskQuestionRequest) {
+        trackAskQuestionSubmission(type: questionRequest.type.rawValue)
+        clearFeedback()
+        errorText = nil
+        warningText = nil
     }
 
     private func pollForAnswer(_ question: PendingQuestion) {
@@ -191,7 +196,7 @@ class ChatViewModel: ObservableObject {
         chatService.clearHistory()
         appendIntroMessage(animate: true)
         scrollToTop = true
-        showExampleQuestions = exampleQuestionsPresent
+        setTranscriptEmpty(true)
     }
 
     func updateCharacterCount() {
@@ -253,7 +258,7 @@ extension ChatViewModel {
             cellModels.removeAll()
             appendIntroMessage(animate: true)
             shouldLoadHistory = false
-            showExampleQuestions = exampleQuestionsPresent
+            setTranscriptEmpty(true)
             return
         }
         requestInFlight = true
@@ -274,7 +279,7 @@ extension ChatViewModel {
                     chatService.clearHistory()
                     cellModels.removeAll()
                     appendIntroMessage(animate: true)
-                    showExampleQuestions = exampleQuestionsPresent
+                    setTranscriptEmpty(true)
                 } else {
                     processError(error)
                 }
@@ -316,19 +321,33 @@ extension ChatViewModel {
             )
             pollForAnswer(pendingQuestion)
         }
-        showExampleQuestions = shouldShowExampleQuestions(
-            pendingQuestion: history.pendingQuestion,
-            answers: answers
-        )
+        setTranscriptEmpty(history.pendingQuestion == nil && answers.isEmpty)
+    }
+}
+
+// MARK: Empty transcript elements
+enum ChatTranscriptElement {
+    case welcomeMessage
+    case exampleQuestions
+    case privacyNotice
+}
+
+extension ChatViewModel {
+    private func setTranscriptEmpty(_ isEmpty: Bool) {
+        withAnimation(.smooth) {
+            isTranscriptEmpty = isEmpty
+        }
     }
 
-    func shouldShowExampleQuestions(
-        pendingQuestion: PendingQuestion?,
-        answers: [AnsweredQuestion]
-    ) -> Bool {
-        guard pendingQuestion == nil else { return false }
-        guard answers.isEmpty else { return false }
-        return exampleQuestionsPresent
+    func elementsToBeAddedToChatTranscript(
+        isTextAreaFocused: Bool
+    ) -> Set<ChatTranscriptElement> {
+        guard isTranscriptEmpty, !isTextAreaFocused else { return [] }
+        var elements: Set<ChatTranscriptElement> = [.welcomeMessage, .privacyNotice]
+        if exampleQuestionsPresent {
+            elements.insert(.exampleQuestions)
+        }
+        return elements
     }
 }
 

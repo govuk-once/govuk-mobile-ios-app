@@ -117,16 +117,33 @@ struct ChatView: View {
         }
     }
 
+    private var transcriptElements: Set<ChatTranscriptElement> {
+        viewModel.elementsToBeAddedToChatTranscript(
+            isTextAreaFocused: !textAreaFocusedAnimationTrigger
+        )
+    }
+
     private var chatCellsView: some View {
         ForEach(viewModel.cellModels, id: \.id) { cellModel in
-            HStack {
-                if !cellModel.isAnswer {
-                    Spacer(minLength: cellModel.questionWidth)
+            if cellModel.type == .intro {
+                if transcriptElements.contains(.welcomeMessage) {
+                    chatCellView(cellModel)
+                        .transition(.opacity)
                 }
-                ChatCellView(viewModel: cellModel)
+            } else {
+                chatCellView(cellModel)
             }
-            .background(ChatScrollLayout.reader { .init(cells: [cellModel.id: $0]) })
         }
+    }
+
+    private func chatCellView(_ cellModel: ChatCellViewModel) -> some View {
+        HStack {
+            if !cellModel.isAnswer {
+                Spacer(minLength: cellModel.questionWidth)
+            }
+            ChatCellView(viewModel: cellModel)
+        }
+        .background(ChatScrollLayout.reader { .init(cells: [cellModel.id: $0]) })
     }
 
     private var chatCellsScrollViewReaderView: some View {
@@ -150,7 +167,7 @@ struct ChatView: View {
                     .accessibilityAddTraits(.isHeader)
                     .padding(.bottom, 4.0)
                 chatCellsView
-                chatExampleQuestionsView
+                chatExampleQuestionsAndPrivacyView
                 Text("")
                     .id(bottomID)
             }
@@ -204,23 +221,25 @@ struct ChatView: View {
     }
 
     @ViewBuilder
-    private var chatExampleQuestionsView: some View {
-        let showExampleQuestions = viewModel.showExampleQuestions &&
-        textAreaFocusedAnimationTrigger
-        if showExampleQuestions {
+    private var chatExampleQuestionsAndPrivacyView: some View {
+        let elements = transcriptElements
+        if elements.contains(.exampleQuestions) || elements.contains(.privacyNotice) {
             VStack(spacing: 16) {
-                ChatExampleQuestionsView(
-                    viewModel: viewModel.chatExampleQuestionsViewModel,
-                    askQuestion: askQuestion
-                )
-                ChatPrivacyNoticeView(
-                    text: viewModel.introPrivacyText,
-                    openPrivacyNotice: viewModel.openPrivacyNoticeLink
-                )
+                if elements.contains(.exampleQuestions) {
+                    ChatExampleQuestionsView(
+                        viewModel: viewModel.chatExampleQuestionsViewModel,
+                        askQuestion: askQuestion
+                    )
+                }
+                if elements.contains(.privacyNotice) {
+                    ChatPrivacyNoticeView(
+                        text: viewModel.introPrivacyText,
+                        openPrivacyNotice: viewModel.openPrivacyNoticeLink
+                    )
+                }
             }
             .transition(.opacity)
             .padding(.top, 4)
-            .animation(.easeInOut(duration: 0.2), value: viewModel.showExampleQuestions)
         }
     }
 

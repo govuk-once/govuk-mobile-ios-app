@@ -27,7 +27,7 @@ struct ChatViewModelTests {
         #expect(sut.cellModels.first?.type == .question)
         #expect(sut.cellModels.last?.type == .answer)
         #expect(sut.latestQuestion == "")
-        #expect(sut.showExampleQuestions == false)
+        #expect(sut.isTranscriptEmpty == false)
     }
 
     @Test
@@ -98,7 +98,7 @@ struct ChatViewModelTests {
         #expect(sut.cellModels.count == 1)
         #expect(sut.cellModels.first?.type == .question)
         #expect(chatError == .apiUnavailable)
-        #expect(sut.showExampleQuestions == false)
+        #expect(sut.isTranscriptEmpty == false)
     }
 
     @Test
@@ -119,7 +119,7 @@ struct ChatViewModelTests {
         sut.askQuestion(.typed())
 
         #expect(chatError == .authenticationError)
-        #expect(sut.showExampleQuestions == false)
+        #expect(sut.isTranscriptEmpty == false)
     }
 
     @Test
@@ -149,7 +149,7 @@ struct ChatViewModelTests {
         #expect(sut.showValidationAlert == true)
         #expect(!sut.latestQuestion.isEmpty)
         #expect(mockAnalyticsService._trackedEvents.count == 0)
-        #expect(sut.showExampleQuestions == false)
+        #expect(sut.isTranscriptEmpty == false)
     }
 
     @Test
@@ -177,7 +177,7 @@ struct ChatViewModelTests {
         #expect(sut.validationAlertDetails.title == "Personal data")
         #expect(sut.showValidationAlert == true)
         #expect(!sut.latestQuestion.isEmpty)
-        #expect(sut.showExampleQuestions == false)
+        #expect(sut.isTranscriptEmpty == false)
     }
     
     @Test
@@ -252,7 +252,7 @@ struct ChatViewModelTests {
         )
         sut.askQuestion(.suggestion(question: "First Question"))
         sut.newChat()
-        #expect(sut.showExampleQuestions == true)
+        #expect(sut.isTranscriptEmpty == true)
         sut.askQuestion(.suggestion(question: "Second Question"))
 
         #expect(mockChatService._receivedQuestions == ["First Question", "Second Question"])
@@ -330,7 +330,7 @@ struct ChatViewModelTests {
         #expect(sut.cellModels[3].type == .question)
         #expect(sut.cellModels[4].type == .answer)
         #expect(sut.cellModels[5].type == .question)
-        #expect(sut.showExampleQuestions == false)
+        #expect(sut.isTranscriptEmpty == false)
     }
 
     @Test
@@ -375,8 +375,10 @@ struct ChatViewModelTests {
         #expect(sut.cellModels.count == 1)
         #expect(chatError == nil)
         #expect(mockChatService.currentConversationId == nil)
+        #expect(sut.isTranscriptEmpty == true)
         // Example questions not present in config
-        #expect(sut.showExampleQuestions == false)
+        #expect(sut.elementsToBeAddedToChatTranscript(isTextAreaFocused: false) ==
+                [.welcomeMessage, .privacyNotice])
     }
 
     @Test
@@ -398,7 +400,7 @@ struct ChatViewModelTests {
     }
 
     @Test
-    func newChat_emptyExampleQuestions_doesntShowQuestions() {
+    func newChat_emptyExampleQuestions_showsWelcomeAndPrivacyOnly() {
         let configService = MockAppConfigService()
         configService._stubbedChatExampleQuestions = []
         let sut = ChatViewModel(
@@ -410,11 +412,12 @@ struct ChatViewModelTests {
         )
 
         sut.newChat()
-        #expect(sut.showExampleQuestions == false)
+        #expect(sut.elementsToBeAddedToChatTranscript(isTextAreaFocused: false) ==
+                [.welcomeMessage, .privacyNotice])
     }
 
     @Test
-    func newChat_nilExampleQuestions_doesntShowQuestions() {
+    func newChat_nilExampleQuestions_showsWelcomeAndPrivacyOnly() {
         let configService = MockAppConfigService()
         configService._stubbedChatExampleQuestions = nil
         let sut = ChatViewModel(
@@ -426,11 +429,12 @@ struct ChatViewModelTests {
         )
 
         sut.newChat()
-        #expect(sut.showExampleQuestions == false)
+        #expect(sut.elementsToBeAddedToChatTranscript(isTextAreaFocused: false) ==
+                [.welcomeMessage, .privacyNotice])
     }
 
     @Test
-    func newChat_exampleQuestions_showsQuestions() {
+    func newChat_exampleQuestions_showsAllElements() {
         let configService = MockAppConfigService()
         configService._stubbedChatExampleQuestions = ["First question"]
         let sut = ChatViewModel(
@@ -442,7 +446,68 @@ struct ChatViewModelTests {
         )
 
         sut.newChat()
-        #expect(sut.showExampleQuestions == true)
+        #expect(sut.elementsToBeAddedToChatTranscript(isTextAreaFocused: false) ==
+                [.welcomeMessage, .exampleQuestions, .privacyNotice])
+    }
+
+    @Test
+    func elementsToBeAddedToChatTranscript_textAreaFocused_returnsNone() {
+        let configService = MockAppConfigService()
+        configService._stubbedChatExampleQuestions = ["First question"]
+        let sut = ChatViewModel(
+            chatService: MockChatService(),
+            analyticsService: MockAnalyticsService(),
+            configService: configService,
+            openURLAction: { _ in },
+            handleError: { _ in }
+        )
+
+        sut.newChat()
+
+        #expect(sut.elementsToBeAddedToChatTranscript(isTextAreaFocused: true).isEmpty)
+    }
+
+    @Test
+    func elementsToBeAddedToChatTranscript_afterExampleQuestionSelected_returnsNone() {
+        let mockChatService = MockChatService()
+        mockChatService._stubbedQuestionResult = .success(.pendingQuestion)
+        mockChatService._stubbedAnswerResults = [.success(.answeredAnswer)]
+        let configService = MockAppConfigService()
+        configService._stubbedChatExampleQuestions = ["First question"]
+        let sut = ChatViewModel(
+            chatService: mockChatService,
+            analyticsService: MockAnalyticsService(),
+            configService: configService,
+            openURLAction: { _ in },
+            handleError: { _ in }
+        )
+        sut.newChat()
+
+        sut.askQuestion(.suggestion(question: "First question"))
+
+        #expect(sut.elementsToBeAddedToChatTranscript(isTextAreaFocused: false).isEmpty)
+    }
+
+    @Test
+    func elementsToBeAddedToChatTranscript_afterChatCleared_returnsElementsAgain() {
+        let mockChatService = MockChatService()
+        mockChatService._stubbedQuestionResult = .success(.pendingQuestion)
+        mockChatService._stubbedAnswerResults = [.success(.answeredAnswer)]
+        let sut = ChatViewModel(
+            chatService: mockChatService,
+            analyticsService: MockAnalyticsService(),
+            configService: MockAppConfigService(),
+            openURLAction: { _ in },
+            handleError: { _ in }
+        )
+        sut.latestQuestion = "This is the question"
+        sut.askQuestion(.typed())
+        #expect(sut.elementsToBeAddedToChatTranscript(isTextAreaFocused: false).isEmpty)
+
+        sut.newChat()
+
+        #expect(sut.elementsToBeAddedToChatTranscript(isTextAreaFocused: false) ==
+                [.welcomeMessage, .privacyNotice])
     }
 
     @Test
