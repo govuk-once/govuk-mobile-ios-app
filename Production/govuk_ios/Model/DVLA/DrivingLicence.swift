@@ -32,20 +32,6 @@ struct DrivingLicence: Codable {
     }
 }
 
-extension DrivingLicence {
-    func disqualificationKind(
-        now: Date = .now,
-        calendar: Calendar = .dvla
-    ) -> DisqualificationKind? {
-        DisqualificationEvaluator.disqualificationKind(
-            statusQualifier: statusQualifier,
-            disqualifiedUntil: disqualifiedUntil,
-            now: now,
-            calendar: calendar
-        )
-    }
-}
-
 enum CategoryType: String, Codable, Equatable {
     case full = "Full"
     case provisional = "Provisional"
