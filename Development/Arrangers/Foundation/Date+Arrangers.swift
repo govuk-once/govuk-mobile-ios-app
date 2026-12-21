@@ -35,4 +35,13 @@ extension Date {
         formatter.timeZone = TimeZone(secondsFromGMT: 0)
         return formatter.date(from: string)!
     }
+
+    /// Returns a date `daysFromNow` calendar days in the future or past from `now`.
+    public static func arrange(
+        daysFromNow: Int,
+        from now: Date = .now,
+        calendar: Calendar = .current
+    ) -> Date {
+        calendar.date(byAdding: .day, value: daysFromNow, to: now)!
+    }
 }
