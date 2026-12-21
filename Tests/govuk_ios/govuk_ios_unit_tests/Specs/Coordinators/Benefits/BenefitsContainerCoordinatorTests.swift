@@ -33,7 +33,7 @@ struct BenefitsContainerCoordinatorTests {
             analyticsService: MockAnalyticsService(),
             topicsService: MockTopicsService(),
             activityService: MockActivityService(context: coreData.viewContext),
-            paymentsService: MockBenefitsPaymentsService(),
+            benefitsService: MockBenefitsService(),
             topic: benefitsTopic
         )
         subject.start()
@@ -65,7 +65,7 @@ struct BenefitsContainerCoordinatorTests {
             analyticsService: MockAnalyticsService(),
             topicsService: MockTopicsService(),
             activityService: MockActivityService(context: coreData.viewContext),
-            paymentsService: MockBenefitsPaymentsService(),
+            benefitsService: MockBenefitsService(),
             topic: benefitsTopic
         )
         subject.start()
@@ -101,7 +101,7 @@ struct BenefitsContainerCoordinatorTests {
             analyticsService: MockAnalyticsService(),
             topicsService: MockTopicsService(),
             activityService: MockActivityService(context: coreData.viewContext),
-            paymentsService: MockBenefitsPaymentsService(),
+            benefitsService: MockBenefitsService(),
             topic: benefitsTopic
         )
         subject.start()
@@ -133,7 +133,7 @@ struct BenefitsContainerCoordinatorTests {
             analyticsService: MockAnalyticsService(),
             topicsService: MockTopicsService(),
             activityService: MockActivityService(context: coreData.viewContext),
-            paymentsService: MockBenefitsPaymentsService(),
+            benefitsService: MockBenefitsService(),
             topic: benefitsTopic
         )
         subject.start()
@@ -152,11 +152,12 @@ struct BenefitsContainerCoordinatorTests {
         let expectedViewController = UIViewController()
         mockViewControllerBuilder._stubbedBenefitsPaymentHistoryVC = expectedViewController
         let navigationController = MockNavigationController()
-        let mockPaymentsService = MockBenefitsPaymentsService()
+        let mockPaymentsService = MockBenefitsService()
         let paymentHistory = BenefitPaymentHistory(
             benefitName: "State Pension",
             benefitShortName: "SP",
             frequency: "Usually every 4 weeks",
+            guidanceURL: nil,
             payments: [.arrange]
         )
 
@@ -167,7 +168,7 @@ struct BenefitsContainerCoordinatorTests {
             analyticsService: MockAnalyticsService(),
             topicsService: MockTopicsService(),
             activityService: MockActivityService(context: coreData.viewContext),
-            paymentsService: mockPaymentsService,
+            benefitsService: mockPaymentsService,
             topic: Topic.arrange(context: coreData.viewContext, ref: "benefits")
         )
         let window = UIWindow(frame: UIScreen.main.bounds)
@@ -175,8 +176,8 @@ struct BenefitsContainerCoordinatorTests {
         window.makeKeyAndVisible()
         subject.start()
 
-        #expect(mockViewControllerBuilder._receivedBenefitsPaymentsService
-                as? MockBenefitsPaymentsService === mockPaymentsService)
+        #expect(mockViewControllerBuilder._receivedBenefitsService
+                as? MockBenefitsService === mockPaymentsService)
 
         mockViewControllerBuilder._receivedBenefitsPaymentHistoryAction?(paymentHistory)
 
@@ -203,7 +204,7 @@ struct BenefitsContainerCoordinatorTests {
             analyticsService: MockAnalyticsService(),
             topicsService: MockTopicsService(),
             activityService: MockActivityService(context: coreData.viewContext),
-            paymentsService: MockBenefitsPaymentsService(),
+            benefitsService: MockBenefitsService(),
             topic: Topic.arrange(context: coreData.viewContext, ref: "benefits")
         )
         subject.start()
@@ -212,6 +213,7 @@ struct BenefitsContainerCoordinatorTests {
                 benefitName: "State Pension",
                 benefitShortName: "SP",
                 frequency: "",
+                guidanceURL: nil,
                 payments: []
             )
         )
@@ -236,7 +238,7 @@ struct BenefitsContainerCoordinatorTests {
             analyticsService: MockAnalyticsService(),
             topicsService: MockTopicsService(),
             activityService: MockActivityService(context: coreData.viewContext),
-            paymentsService: MockBenefitsPaymentsService(),
+            benefitsService: MockBenefitsService(),
             topic: Topic.arrange(context: coreData.viewContext, ref: "benefits")
         )
         subject.start()
@@ -245,6 +247,7 @@ struct BenefitsContainerCoordinatorTests {
                 benefitName: "State Pension",
                 benefitShortName: "SP",
                 frequency: "",
+                guidanceURL: nil,
                 payments: []
             )
         )

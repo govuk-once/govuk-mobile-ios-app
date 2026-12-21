@@ -5,47 +5,45 @@ import Foundation
 final class BenefitsContainerViewModel: ObservableObject {
     @Published var selectedTab: BenefitsTab = .yourBenefits
     @Published var benefits: [BenefitsSummaryCard] = []
-    @Published var personalDetails: BenefitsPersonalDetails
+    @Published private(set) var personalDetails: BenefitsPersonalDetails?
+    @Published private(set) var isLoading = true
     private var paymentHistory: [BenefitsPaymentsQueryResponse.Payment] = []
-    private let paymentsService: BenefitsPaymentsServiceInterface
+    private var benefitTypes: [String: BenefitTypesResponse.BenefitType] = [:]
+    private let benefitsService: BenefitsServiceInterface
     private let paymentHistoryAction: (BenefitPaymentHistory) -> Void
     private let currentTimeAndDate: () -> Date
-    private static let isoDateFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd"
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.timeZone = TimeZone(secondsFromGMT: 0)
-        return formatter
-    }()
+    private static let isoDateFormatter = DateFormatter.dwpISODate
 
     init(
-        paymentsService: BenefitsPaymentsServiceInterface,
-        personalDetails: BenefitsPersonalDetails = .mock,
+        benefitsService: BenefitsServiceInterface,
         paymentHistoryAction: @escaping (BenefitPaymentHistory) -> Void,
         now: @escaping () -> Date = Date.init) {
-        self.paymentsService = paymentsService
-        self.personalDetails = personalDetails
+        self.benefitsService = benefitsService
         self.paymentHistoryAction = paymentHistoryAction
         self.currentTimeAndDate = now
-    }
-    var fullName: String {
-        personalDetails.fullName
     }
     var filteredBenefits: [BenefitsSummaryCard] {
         benefits.filter { $0.category == selectedTab }
     }
 
     func loadBenefits() async {
-        do {
-            async let upcoming = paymentsService.fetchUpcomingPayments()
-            async let history = paymentsService.fetchPaymentHistory()
-            let (upcomingPayments, historicalPayments) = try await (upcoming, history)
-            benefits = upcomingPayments.compactMap(makeSummaryCard)
-            paymentHistory = historicalPayments
-        } catch {
-            benefits = []
-            paymentHistory = []
-        }
+        async let types = try? benefitsService.fetchBenefitTypes()
+        async let details = try? benefitsService.fetchPersonalDetails()
+        async let upcoming = benefitsService.fetchUpcomingPayments()
+        async let history = benefitsService.fetchPaymentHistory()
+        benefitTypes = Dictionary(
+            (await types ?? []).map { ($0.code, $0) },
+            uniquingKeysWith: { first, _ in first }
+        )
+        let historicalPayments = (try? await history) ?? []
+        let upcomingCards = ((try? await upcoming) ?? []).compactMap(makeSummaryCard)
+        benefits = upcomingCards + makeLastPaymentCards(
+            from: historicalPayments,
+            excluding: Set(upcomingCards.map(\.shortName))
+        )
+        paymentHistory = historicalPayments
+        personalDetails = await details
+        isLoading = false
     }
 
     func showPaymentHistory(for benefit: BenefitsSummaryCard) {
@@ -57,6 +55,7 @@ final class BenefitsContainerViewModel: ObservableObject {
                 benefitName: benefit.title,
                 benefitShortName: benefit.shortName,
                 frequency: benefit.frequency,
+                guidanceURL: benefitTypes[benefit.shortName].flatMap { URL(string: $0.url) },
                 payments: payments
             )
         )
@@ -69,9 +68,7 @@ final class BenefitsContainerViewModel: ObservableObject {
         return BenefitsSummaryCard(
             title: benefit.benefitName,
             shortName: benefit.benefitShortName,
-            frequency: BenefitGuidance.frequency(
-                forBenefitName: benefit.benefitName
-            ),
+            frequency: frequency(forShortName: benefit.benefitShortName),
             amount: payment.amount.poundsAndPenceString,
             nextPaymentText: formatNextPayment(
                 dueDateString: payment.dueDate,
@@ -79,6 +76,35 @@ final class BenefitsContainerViewModel: ObservableObject {
             ),
             category: .yourBenefits
         )
+    }
+
+    private func frequency(forShortName shortName: String) -> String {
+        benefitTypes[shortName]?.frequency ?? ""
+    }
+
+    private func makeLastPaymentCards(
+        from payments: [BenefitsPaymentsQueryResponse.Payment],
+        excluding shortNames: Set<String>
+    ) -> [BenefitsSummaryCard] {
+        var shownShortNames = shortNames
+        let today = Self.isoDateFormatter.string(from: currentTimeAndDate())
+        return payments
+            .filter { $0.dueDate <= today }
+            .sorted { $0.dueDate > $1.dueDate }
+            .filter { shownShortNames.insert($0.benefitShortName).inserted }
+            .map { payment in
+                BenefitsSummaryCard(
+                    title: payment.benefitName,
+                    shortName: payment.benefitShortName,
+                    frequency: frequency(forShortName: payment.benefitShortName),
+                    amount: payment.amount.poundsAndPenceString,
+                    nextPaymentText: "Last payment " + formatNextPayment(
+                        dueDateString: payment.dueDate,
+                        translatedDueDate: payment.translatedDueDate
+                    ),
+                    category: .yourBenefits
+                )
+            }
     }
 
     private func formatNextPayment(

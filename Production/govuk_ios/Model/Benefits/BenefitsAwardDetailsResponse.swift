@@ -1,14 +1,10 @@
 import Foundation
 
 struct BenefitsAwardDetailsResponse: Decodable {
-    let data: AwardData
+    let upcoming: PaymentList
 
-    struct AwardData: Decodable {
-        let upcoming: PaymentList
-
-        enum CodingKeys: String, CodingKey {
-            case upcoming = "ame_upcoming"
-        }
+    enum CodingKeys: String, CodingKey {
+        case upcoming = "ame_upcoming"
     }
 
     struct PaymentList: Decodable {

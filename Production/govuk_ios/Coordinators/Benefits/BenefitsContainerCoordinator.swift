@@ -10,7 +10,7 @@ final class BenefitsContainerCoordinator: BaseCoordinator {
     private let analyticsService: AnalyticsServiceInterface
     private let topicsService: TopicsServiceInterface
     private let activityService: ActivityServiceInterface
-    private let paymentsService: BenefitsPaymentsServiceInterface
+    private let benefitsService: BenefitsServiceInterface
     private let topic: DisplayableTopic
 
     init(
@@ -20,7 +20,7 @@ final class BenefitsContainerCoordinator: BaseCoordinator {
         analyticsService: AnalyticsServiceInterface,
         topicsService: TopicsServiceInterface,
         activityService: ActivityServiceInterface,
-        paymentsService: BenefitsPaymentsServiceInterface,
+        benefitsService: BenefitsServiceInterface,
         topic: DisplayableTopic
     ) {
         self.viewControllerBuilder = viewControllerBuilder
@@ -28,7 +28,7 @@ final class BenefitsContainerCoordinator: BaseCoordinator {
         self.analyticsService = analyticsService
         self.topicsService = topicsService
         self.activityService = activityService
-        self.paymentsService = paymentsService
+        self.benefitsService = benefitsService
         self.topic = topic
         super.init(navigationController: navigationController)
     }
@@ -49,7 +49,7 @@ final class BenefitsContainerCoordinator: BaseCoordinator {
             openAction: { [weak self] url in
                 self?.presentWebView(url: url)
             },
-            paymentsService: paymentsService,
+            benefitsService: benefitsService,
             paymentHistoryAction: { [weak self] paymentHistory in
                 self?.presentPaymentHistory(paymentHistory)
             }

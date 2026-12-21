@@ -80,7 +80,7 @@ final class BenefitsPaymentHistoryViewModel: ObservableObject {
             PaymentRow(
                 id: "\(currentPageIndex)-\(index)",
                 date: payment.translatedDueDate,
-                amount: payment.awardAmount.poundsAndPenceString
+                amount: payment.amount.poundsAndPenceString
             )
         }
     }
@@ -136,9 +136,7 @@ final class BenefitsPaymentHistoryViewModel: ObservableObject {
     }
 
     var guidanceSection: [GroupedListSection] {
-        guard let url = BenefitGuidance.url(
-            forBenefitShortName: paymentHistory.benefitShortName
-        ) else { return [] }
+        guard let url = paymentHistory.guidanceURL else { return [] }
         let title = String(
             localized: .DWP.paymentHistoryGuidance(
                 benefitName: paymentHistory.benefitName,

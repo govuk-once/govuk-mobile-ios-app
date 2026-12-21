@@ -25,13 +25,18 @@ struct BenefitsContainerView<OtherBenefits: View>: View {
             }
         }
         .background(Color(UIColor.govUK.fills.surfaceBackground))
+        .task {
+            await viewModel.loadBenefits()
+        }
         .sheet(isPresented: $isShowingPersonalDetails) {
-            PersonalDetailsSheetView(
-                details: viewModel.personalDetails,
-                onDismiss: {
-                    isShowingPersonalDetails = false
-                }
-            )
+            if let personalDetails = viewModel.personalDetails {
+                PersonalDetailsSheetView(
+                    details: personalDetails,
+                    onDismiss: {
+                        isShowingPersonalDetails = false
+                    }
+                )
+            }
         }
     }
 
@@ -50,31 +55,42 @@ struct BenefitsContainerView<OtherBenefits: View>: View {
     private var benefitsList: some View {
         ScrollView {
             LazyVStack(spacing: 24) {
-                ForEach(viewModel.filteredBenefits) { benefit in
-                    BenefitsSummaryCardView(
-                        benefit: benefit,
-                        onMoreActions: { action in
-                            handleAction(action, for: benefit)
-                        },
-                        onPaymentHistory: {
-                            viewModel.showPaymentHistory(for: benefit)
-                        }
-                    )
-                }
-                UniversalCreditSignInCardView { }
-                PersonalDetailsCardView(
-                    fullName: viewModel.fullName,
-                    onViewPersonalDetails: {
-                        isShowingPersonalDetails = true
+                if viewModel.isLoading {
+                    loadingView
+                } else {
+                    ForEach(viewModel.filteredBenefits) { benefit in
+                        BenefitsSummaryCardView(
+                            benefit: benefit,
+                            onMoreActions: { action in
+                                handleAction(action, for: benefit)
+                            },
+                            onPaymentHistory: {
+                                viewModel.showPaymentHistory(for: benefit)
+                            }
+                        )
                     }
-                )
+                    UniversalCreditSignInCardView { }
+                    if let personalDetails = viewModel.personalDetails {
+                        PersonalDetailsCardView(
+                            fullName: personalDetails.fullName,
+                            onViewPersonalDetails: {
+                                isShowingPersonalDetails = true
+                            }
+                        )
+                    }
+                }
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
         }
-        .task {
-            await viewModel.loadBenefits()
-        }
+    }
+
+    private var loadingView: some View {
+        ProgressView()
+            .controlSize(.large)
+            .accessibilityLabel("Loading your benefits")
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 86)
     }
 
     private func handleAction(

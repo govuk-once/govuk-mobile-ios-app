@@ -7,17 +7,27 @@ struct BenefitsPersonalDetails: Equatable {
     let homeAddress: [String]
     let mobilePhone: String
     let emailAddress: String
+}
 
-    static let mock = BenefitsPersonalDetails(
-        fullName: "Sarah Philips",
-        dateOfBirth: "5 January 1978",
-        nationalInsuranceNumber: "AB 12 34 56 C",
-        homeAddress: [
-            "72 Guild Street",
-            "London",
-            "SE23 6FH"
-        ],
-        mobilePhone: "07700900457",
-        emailAddress: "sarah.philips@example.com"
-    )
+extension BenefitsPersonalDetails {
+    init(coreBio: BenefitsCoreBioResponse,
+         nino: BenefitsNINOResponse,
+         residency: BenefitsResidencyResponse,
+         citizenPreference: BenefitsCitizenPreferenceResponse) {
+        self.init(
+            fullName: [coreBio.firstName, coreBio.middleName, coreBio.lastName]
+                .filter { !$0.isEmpty }
+                .joined(separator: " "),
+            dateOfBirth: DateFormatter.dwpDisplayDate(fromISODate: coreBio.dob),
+            nationalInsuranceNumber: nino.identifier,
+            homeAddress: [
+                residency.addressLine1,
+                residency.addressLine2,
+                residency.postTown,
+                residency.postcode
+            ].filter { !$0.isEmpty },
+            mobilePhone: citizenPreference.mobileNumbers.first ?? "",
+            emailAddress: citizenPreference.emailAddresses.first ?? ""
+        )
+    }
 }

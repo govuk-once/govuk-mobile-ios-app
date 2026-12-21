@@ -359,9 +359,11 @@ extension Container {
         }.scope(.singleton)
     }
 
-    var benefitsPaymentsService: Factory<BenefitsPaymentsServiceInterface> {
+    var benefitsService: Factory<BenefitsServiceInterface> {
         Factory(self) {
-            BenefitsPaymentsService(bundle: .main)
+            BenefitsService(
+                dwpServiceClient: self.dwpServiceClient()
+            )
         }
     }
 }
