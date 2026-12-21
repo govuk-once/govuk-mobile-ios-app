@@ -45,7 +45,7 @@ extension DrivingLicence {
     ///   - The original `disqualifiedUntil` date if it is present and on or
     ///     after the start of `now`'s day.
     ///   - `nil` if `disqualifiedUntil` is `nil` or has already expired before `now`'s day.
-    func activeDisqualificationEndDate(
+    func endDateOfActiveDisqualification(
         now: Date = .now,
         calendar: Calendar = .dvla
     ) -> Date? {

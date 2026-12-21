@@ -4,7 +4,7 @@ import Testing
 @testable import govuk_ios
 
 @Suite
-struct DrivingLicenceActiveDisqualificationEndDateTests {
+struct DrivingLicenceEndDateOfActiveDisqualificationTests {
 
     // Tuesday, 7 July 2026 at 10:45:00 UTC+1
     private let referenceNow = Date(timeIntervalSince1970: 1783417500)
@@ -54,68 +54,68 @@ struct DrivingLicenceActiveDisqualificationEndDateTests {
         )
     }
 
-    // MARK: - activeDisqualificationEndDate
+    // MARK: - endDateOfActiveDisqualification
 
     @Test
-    func activeDisqualificationEndDate_nil_returnsNil() {
+    func endDateOfActiveDisqualification_nil_returnsNil() {
         let licence = makeLicence(disqualifiedUntil: nil)
-        #expect(licence.activeDisqualificationEndDate(now: referenceNow, calendar: londonCalendar) == nil)
+        #expect(licence.endDateOfActiveDisqualification(now: referenceNow, calendar: londonCalendar) == nil)
     }
 
     @Test
-    func activeDisqualificationEndDate_expiredYesterday_returnsNil() {
+    func endDateOfActiveDisqualification_expiredYesterday_returnsNil() {
         let endDate = makeDate(year: 2026, month: 7, day: 6, hour: 23, minute: 59, second: 59)
         let licence = makeLicence(disqualifiedUntil: endDate)
 
-        #expect(licence.activeDisqualificationEndDate(now: referenceNow, calendar: londonCalendar) == nil)
+        #expect(licence.endDateOfActiveDisqualification(now: referenceNow, calendar: londonCalendar) == nil)
     }
 
     @Test
-    func activeDisqualificationEndDate_expiredEarlierYear_returnsNil() {
+    func endDateOfActiveDisqualification_expiredEarlierYear_returnsNil() {
         let endDate = makeDate(year: 2025, month: 12, day: 31)
         let licence = makeLicence(disqualifiedUntil: endDate)
 
-        #expect(licence.activeDisqualificationEndDate(now: referenceNow, calendar: londonCalendar) == nil)
+        #expect(licence.endDateOfActiveDisqualification(now: referenceNow, calendar: londonCalendar) == nil)
     }
 
     @Test
-    func activeDisqualificationEndDate_endingTodayEarlierTimestamp_returnsOriginalDate() {
+    func endDateOfActiveDisqualification_endingTodayEarlierTimestamp_returnsOriginalDate() {
         let endDate = makeDate(year: 2026, month: 7, day: 7, hour: 0, minute: 0, second: 1)
         let licence = makeLicence(disqualifiedUntil: endDate)
 
-        let result = licence.activeDisqualificationEndDate(now: referenceNow, calendar: londonCalendar)
+        let result = licence.endDateOfActiveDisqualification(now: referenceNow, calendar: londonCalendar)
         #expect(result == endDate)
     }
 
     @Test
-    func activeDisqualificationEndDate_endingTodayExactStartOfDay_returnsOriginalDate() {
+    func endDateOfActiveDisqualification_endingTodayExactStartOfDay_returnsOriginalDate() {
         let endDate = londonCalendar.startOfDay(for: referenceNow)
         let licence = makeLicence(disqualifiedUntil: endDate)
 
-        let result = licence.activeDisqualificationEndDate(now: referenceNow, calendar: londonCalendar)
+        let result = licence.endDateOfActiveDisqualification(now: referenceNow, calendar: londonCalendar)
         #expect(result == endDate)
     }
 
     @Test
-    func activeDisqualificationEndDate_endingTodayLaterTimestamp_returnsOriginalDate() {
+    func endDateOfActiveDisqualification_endingTodayLaterTimestamp_returnsOriginalDate() {
         let endDate = makeDate(year: 2026, month: 7, day: 7, hour: 23, minute: 59, second: 59)
         let licence = makeLicence(disqualifiedUntil: endDate)
 
-        let result = licence.activeDisqualificationEndDate(now: referenceNow, calendar: londonCalendar)
+        let result = licence.endDateOfActiveDisqualification(now: referenceNow, calendar: londonCalendar)
         #expect(result == endDate)
     }
 
     @Test
-    func activeDisqualificationEndDate_endingTomorrow_returnsOriginalDate() {
+    func endDateOfActiveDisqualification_endingTomorrow_returnsOriginalDate() {
         let endDate = makeDate(year: 2026, month: 7, day: 8, hour: 0, minute: 0, second: 0)
         let licence = makeLicence(disqualifiedUntil: endDate)
 
-        let result = licence.activeDisqualificationEndDate(now: referenceNow, calendar: londonCalendar)
+        let result = licence.endDateOfActiveDisqualification(now: referenceNow, calendar: londonCalendar)
         #expect(result == endDate)
     }
 
     @Test
-    func activeDisqualificationEndDate_usesProvidedCalendarForDayBoundary() {
+    func endDateOfActiveDisqualification_usesProvidedCalendarForDayBoundary() {
         // 2026-07-07 00:30:00 UTC is 2026-07-06 23:30:00 UTC-1 (still previous day in UTC-1)
         let utcCalendar: Calendar = {
             var cal = Calendar(identifier: .gregorian)
@@ -132,7 +132,7 @@ struct DrivingLicenceActiveDisqualificationEndDateTests {
         let endDate = makeDate(year: 2026, month: 7, day: 7, hour: 0, minute: 30, timeZone: TimeZone(secondsFromGMT: 0)!)
         let licence = makeLicence(disqualifiedUntil: endDate)
 
-        #expect(licence.activeDisqualificationEndDate(now: now, calendar: utcCalendar) == endDate)
-        #expect(licence.activeDisqualificationEndDate(now: now, calendar: minusOneCalendar) == nil)
+        #expect(licence.endDateOfActiveDisqualification(now: now, calendar: utcCalendar) == endDate)
+        #expect(licence.endDateOfActiveDisqualification(now: now, calendar: minusOneCalendar) == nil)
     }
 }
