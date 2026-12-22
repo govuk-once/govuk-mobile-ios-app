@@ -27,10 +27,18 @@ struct RevokedForMedicalReasonsNoticeViewModel {
 }
 
 struct DisqualifiedNoticeViewModel {
+    struct DateRow {
+        let label: String
+        let formattedDate: String
+    }
+
+    enum Footer {
+        case link(title: String, action: () -> Void)
+        case statusText(String)
+    }
+
     let title: String
+    let dateRow: DateRow?
     let body: String
-    let dateLabel: String
-    let formattedDate: String?
-    let buttonTitle: String
-    let action: () -> Void
+    let footer: Footer
 }
