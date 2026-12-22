@@ -284,22 +284,89 @@ extension DrivingLicenceViewModel {
         return .revokedForMedicalReasons(viewModel)
     }
 
+    // swiftlint:disable:next function_body_length
     private func licenceDisqualifiedNoticeState(
-        disqualifiedUntil: Date?
+        for kind: DisqualificationKind
     ) -> DrivingLicenceNoticeState {
+        let title = String(localized: .DVLA.licenceDisqualifiedTitle)
+        let dateLabel = String(localized: .DVLA.licenceDisqualifiedDateLabel)
         let buttonTitle = String(localized: .DVLA.licenceDisqualifiedButtonTitle)
         let url = configService.dvlaUrls?.driverDetails ?? Constants.API.defaultDvlaDriverDetailsUrl
 
-        let viewModel = DisqualifiedNoticeViewModel(
-            title: String(localized: .DVLA.licenceDisqualifiedTitle),
-            body: String(localized: .DVLA.licenceDisqualifiedBodyUTPWithDate),
-            dateLabel: String(localized: .DVLA.licenceDisqualifiedDateLabel),
-            formattedDate: disqualifiedUntil.map { DateFormatter.dvlaAccount.string(from: $0) },
-            buttonTitle: buttonTitle,
+        let linkFooter: DisqualifiedNoticeViewModel.Footer = .link(
+            title: buttonTitle,
             action: { [weak self] in
                 self?.handleOpenURL(url: url, buttonTitle: buttonTitle)
             }
         )
+
+        func makeDateRow(_ date: Date) -> DisqualifiedNoticeViewModel.DateRow {
+            .init(
+                label: dateLabel,
+                formattedDate: DateFormatter.dvlaAccount.string(from: date)
+            )
+        }
+
+        let viewModel: DisqualifiedNoticeViewModel = switch kind {
+        case .fixedTerm(let until):
+            DisqualifiedNoticeViewModel(
+                title: title,
+                dateRow: makeDateRow(until),
+                body: String(localized: .DVLA.licenceDisqualifiedBodyFixedTerm),
+                footer: linkFooter
+            )
+        case .untilExtendedTestPassed(let until):
+            DisqualifiedNoticeViewModel(
+                title: title,
+                dateRow: makeDateRow(until),
+                body: String(localized: .DVLA.licenceDisqualifiedBodyUETPWithDate),
+                footer: linkFooter
+            )
+        case .untilExtendedTestPassedNoDate:
+            DisqualifiedNoticeViewModel(
+                title: title,
+                dateRow: nil,
+                body: String(localized: .DVLA.licenceDisqualifiedBodyUETPNoDate),
+                footer: linkFooter
+            )
+        case .untilTestPassed(let until):
+            DisqualifiedNoticeViewModel(
+                title: title,
+                dateRow: makeDateRow(until),
+                body: String(localized: .DVLA.licenceDisqualifiedBodyUTPWithDate),
+                footer: linkFooter
+            )
+        case .untilTestPassedNoDate:
+            DisqualifiedNoticeViewModel(
+                title: title,
+                dateRow: nil,
+                body: String(localized: .DVLA.licenceDisqualifiedBodyUTPNoDate),
+                footer: linkFooter
+            )
+        case .forLife:
+            DisqualifiedNoticeViewModel(
+                title: title,
+                dateRow: nil,
+                body: String(localized: .DVLA.licenceDisqualifiedBodyForLife),
+                footer: linkFooter
+            )
+        case .shortPeriod(let until, let daysRemaining):
+            DisqualifiedNoticeViewModel(
+                title: title,
+                dateRow: makeDateRow(until),
+                body: String(localized: .DVLA.licenceDisqualifiedBodyShortPeriod),
+                footer: .statusText(
+                    String(localized: .DVLA.licenceDisqualifiedDaysRemaining(daysRemaining))
+                )
+            )
+        case .pendingSentence:
+            DisqualifiedNoticeViewModel(
+                title: title,
+                dateRow: nil,
+                body: String(localized: .DVLA.licenceDisqualifiedBodyPendingSentence),
+                footer: linkFooter
+            )
+        }
 
         return .disqualified(viewModel)
     }
