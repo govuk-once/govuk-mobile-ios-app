@@ -284,6 +284,27 @@ extension DrivingLicenceViewModel {
         return .revokedForMedicalReasons(viewModel)
     }
 
+        /// Builds a disqualified ``DrivingLicenceNoticeState`` view model for the given disqualification kind.
+        ///
+        /// Resolves localized copy, optional formatted end-date rows (`DateFormatter.dvlaAccount`), and
+        /// footer content from `kind`:
+        /// - Link footers invoke `openURLAction` using `configService.dvlaUrls` with fallbacks to
+        ///   `Constants.API.defaultDvlaDisqualificationsUrl` (fixed-term, life, pending sentence) or
+        ///   `Constants.API.defaultDvlaDisqualificationUntilTestUrl` (extended/standard test cases).
+        /// - ``DisqualificationKind/shortPeriod(until:daysRemaining:)`` uses a status-text footer with
+        ///   the remaining days instead of a link.
+        ///
+        /// - Parameter kind: The disqualification variant to present.
+        /// - Returns: A ``DrivingLicenceNoticeState/disqualified(_:)`` state wrapping the constructed
+        ///   ``DisqualifiedNoticeViewModel``.
+        // swiftlint:disable:next function_body_length
+        private func licenceDisqualifiedNoticeState(
+            for kind: DisqualificationKind
+        ) -> DrivingLicenceNoticeState {
+        // swiftlint:disable:next function_body_length
+        private func licenceDisqualifiedNoticeState(
+            for kind: DisqualificationKind
+        ) -> DrivingLicenceNoticeState {
     // swiftlint:disable:next function_body_length
     private func licenceDisqualifiedNoticeState(
         for kind: DisqualificationKind
@@ -291,12 +312,22 @@ extension DrivingLicenceViewModel {
         let title = String(localized: .DVLA.licenceDisqualifiedTitle)
         let dateLabel = String(localized: .DVLA.licenceDisqualifiedDateLabel)
         let buttonTitle = String(localized: .DVLA.licenceDisqualifiedButtonTitle)
-        let url = configService.dvlaUrls?.driverDetails ?? Constants.API.defaultDvlaDriverDetailsUrl
+        let disqualificationsUrl = configService.dvlaUrls?.disqualifications
+        ?? Constants.API.defaultDvlaDisqualificationsUrl
+        let disqualificationUntilTestUrl = configService.dvlaUrls?.disqualificationUntilTest
+        ?? Constants.API.defaultDvlaDisqualificationUntilTestUrl
 
-        let linkFooter: DisqualifiedNoticeViewModel.Footer = .link(
+        let disqualificationsLinkFooter: DisqualifiedNoticeViewModel.Footer = .link(
             title: buttonTitle,
             action: { [weak self] in
-                self?.handleOpenURL(url: url, buttonTitle: buttonTitle)
+                self?.handleOpenURL(url: disqualificationsUrl, buttonTitle: buttonTitle)
+            }
+        )
+
+        let disqualificationUntilTestLinkFooter: DisqualifiedNoticeViewModel.Footer = .link(
+            title: buttonTitle,
+            action: { [weak self] in
+                self?.handleOpenURL(url: disqualificationUntilTestUrl, buttonTitle: buttonTitle)
             }
         )
 
@@ -313,42 +344,42 @@ extension DrivingLicenceViewModel {
                 title: title,
                 dateRow: makeDateRow(until),
                 body: String(localized: .DVLA.licenceDisqualifiedBodyFixedTerm),
-                footer: linkFooter
+                footer: disqualificationsLinkFooter
             )
         case .untilExtendedTestPassed(let until):
             DisqualifiedNoticeViewModel(
                 title: title,
                 dateRow: makeDateRow(until),
                 body: String(localized: .DVLA.licenceDisqualifiedBodyUETPWithDate),
-                footer: linkFooter
+                footer: disqualificationUntilTestLinkFooter
             )
         case .untilExtendedTestPassedNoDate:
             DisqualifiedNoticeViewModel(
                 title: title,
                 dateRow: nil,
                 body: String(localized: .DVLA.licenceDisqualifiedBodyUETPNoDate),
-                footer: linkFooter
+                footer: disqualificationUntilTestLinkFooter
             )
         case .untilTestPassed(let until):
             DisqualifiedNoticeViewModel(
                 title: title,
                 dateRow: makeDateRow(until),
                 body: String(localized: .DVLA.licenceDisqualifiedBodyUTPWithDate),
-                footer: linkFooter
+                footer: disqualificationUntilTestLinkFooter
             )
         case .untilTestPassedNoDate:
             DisqualifiedNoticeViewModel(
                 title: title,
                 dateRow: nil,
                 body: String(localized: .DVLA.licenceDisqualifiedBodyUTPNoDate),
-                footer: linkFooter
+                footer: disqualificationUntilTestLinkFooter
             )
         case .forLife:
             DisqualifiedNoticeViewModel(
                 title: title,
                 dateRow: nil,
                 body: String(localized: .DVLA.licenceDisqualifiedBodyForLife),
-                footer: linkFooter
+                footer: disqualificationsLinkFooter
             )
         case .shortPeriod(let until, let daysRemaining):
             DisqualifiedNoticeViewModel(
@@ -364,7 +395,7 @@ extension DrivingLicenceViewModel {
                 title: title,
                 dateRow: nil,
                 body: String(localized: .DVLA.licenceDisqualifiedBodyPendingSentence),
-                footer: linkFooter
+                footer: disqualificationsLinkFooter
             )
         }
 
