@@ -72,7 +72,7 @@ import SwiftUI
                 viewModel: DisqualifiedNoticeViewModel(
                     title: "Disqualified from driving",
                     dateRow: nil,
-                    body:   """
+                    body: """
                             Undated note \
                             \n
                             Read only status text in footer.
