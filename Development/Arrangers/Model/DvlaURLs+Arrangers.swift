@@ -33,6 +33,9 @@ extension DvlaURLs {
         reapplyForLicenceHealthCondition: String = "https://www.gov.uk/reapply-driving-licence-health-condition",
         endorsements: String =
             "https://driver-and-vehicles-account.service.gov.uk/driver_details?locale=en#Endorsements",
+        disqualifications: String = "https://www.gov.uk/driving-disqualifications",
+        disqualificationUntilTest: String =
+                "https://www.gov.uk/driving-disqualifications/disqualification-until-test-pass-or-extended-test-pass"
     ) -> DvlaURLs {
         DvlaURLs(
             addVehicle: URL(string: addVehicle)!,
@@ -61,6 +64,8 @@ extension DvlaURLs {
             addCategoriesToLicence: URL(string: addCategoriesToLicence)!,
             reapplyForLicenceHealthCondition: URL(string: reapplyForLicenceHealthCondition)!,
             endorsements: URL(string: endorsements)!,
+            disqualifications: URL(string: disqualifications)!,
+            disqualificationUntilTest: URL(string: disqualificationUntilTest)!
         )
     }
 }
