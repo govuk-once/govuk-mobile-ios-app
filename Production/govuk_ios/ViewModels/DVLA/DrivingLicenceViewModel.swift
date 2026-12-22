@@ -284,28 +284,20 @@ extension DrivingLicenceViewModel {
         return .revokedForMedicalReasons(viewModel)
     }
 
-        /// Builds a disqualified ``DrivingLicenceNoticeState`` view model for the given disqualification kind.
-        ///
-        /// Resolves localized copy, optional formatted end-date rows (`DateFormatter.dvlaAccount`), and
-        /// footer content from `kind`:
-        /// - Link footers invoke `openURLAction` using `configService.dvlaUrls` with fallbacks to
-        ///   `Constants.API.defaultDvlaDisqualificationsUrl` (fixed-term, life, pending sentence) or
-        ///   `Constants.API.defaultDvlaDisqualificationUntilTestUrl` (extended/standard test cases).
-        /// - ``DisqualificationKind/shortPeriod(until:daysRemaining:)`` uses a status-text footer with
-        ///   the remaining days instead of a link.
-        ///
-        /// - Parameter kind: The disqualification variant to present.
-        /// - Returns: A ``DrivingLicenceNoticeState/disqualified(_:)`` state wrapping the constructed
-        ///   ``DisqualifiedNoticeViewModel``.
-        // swiftlint:disable:next function_body_length
-        private func licenceDisqualifiedNoticeState(
-            for kind: DisqualificationKind
-        ) -> DrivingLicenceNoticeState {
-        // swiftlint:disable:next function_body_length
-        private func licenceDisqualifiedNoticeState(
-            for kind: DisqualificationKind
-        ) -> DrivingLicenceNoticeState {
-    // swiftlint:disable:next function_body_length
+    // swiftlint:disable function_body_length
+    /// Builds a disqualified ``DrivingLicenceNoticeState`` view model for the given disqualification kind.
+    ///
+    /// Resolves localized copy, optional formatted end-date rows (`DateFormatter.dvlaAccount`), and
+    /// footer content from `kind`:
+    /// - Link footers invoke `openURLAction` using `configService.dvlaUrls` with fallbacks to
+    ///   `Constants.API.defaultDvlaDisqualificationsUrl` (fixed-term, life, pending sentence) or
+    ///   `Constants.API.defaultDvlaDisqualificationUntilTestUrl` (extended/standard test cases).
+    /// - ``DisqualificationKind/shortPeriod(until:daysRemaining:)`` uses a status-text footer with
+    ///   the remaining days instead of a link.
+    ///
+    /// - Parameter kind: The disqualification variant to present.
+    /// - Returns: A ``DrivingLicenceNoticeState/disqualified(_:)`` state wrapping the constructed
+    ///   ``DisqualifiedNoticeViewModel``.
     private func licenceDisqualifiedNoticeState(
         for kind: DisqualificationKind
     ) -> DrivingLicenceNoticeState {
@@ -327,7 +319,8 @@ extension DrivingLicenceViewModel {
         let disqualificationUntilTestLinkFooter: DisqualifiedNoticeViewModel.Footer = .link(
             title: buttonTitle,
             action: { [weak self] in
-                self?.handleOpenURL(url: disqualificationUntilTestUrl, buttonTitle: buttonTitle)
+                self?.handleOpenURL(url: disqualificationUntilTestUrl,
+                                    buttonTitle: buttonTitle)
             }
         )
 
@@ -398,7 +391,7 @@ extension DrivingLicenceViewModel {
                 footer: disqualificationsLinkFooter
             )
         }
-
         return .disqualified(viewModel)
     }
+    // swiftlint:enable function_body_length
 }
