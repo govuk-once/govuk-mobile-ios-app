@@ -74,6 +74,14 @@ extension Constants.API {
         return components.url!
     }()
 
+    public static let defaultDvlaDisqualificationsUrl: URL = URL(
+        string: "https://www.gov.uk/driving-disqualifications"
+    )!
+
+    public static let defaultDvlaDisqualificationUntilTestUrl: URL = URL(
+        string: "https://www.gov.uk/driving-disqualifications/disqualification-until-test-pass-or-extended-test-pass"
+    )!
+
     public static let defaultDvlaSoldVehicleUrl: URL = URL(
         string: "https://www.gov.uk/sold-bought-vehicle"
     )!
