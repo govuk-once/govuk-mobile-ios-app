@@ -47,13 +47,13 @@ struct UnreadMessagesBannerWidgetView: View {
             UnreadMessagesBannerWidgetView(
                 viewModel: UnreadMessagesBannerWidgetViewModel(
                     messageCount: 1,
-                    multipleMessagesAction: {}
+                    multipleMessagesAction: { /* no-op */ }
                 )
             )
             UnreadMessagesBannerWidgetView(
                 viewModel: UnreadMessagesBannerWidgetViewModel(
                     messageCount: 3,
-                    multipleMessagesAction: {}
+                    multipleMessagesAction: { /* no-op */ }
                 )
             )
         }.padding(24)

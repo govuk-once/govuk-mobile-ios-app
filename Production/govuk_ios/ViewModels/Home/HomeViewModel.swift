@@ -107,7 +107,7 @@ class HomeViewModel: ObservableObject {
 
     func refreshIfStale() {
         guard configService.isFeatureEnabled(key: .messages) else { return }
-        notificationCentreService.fetchNotifications { _ in }
+        notificationCentreService.fetchNotificationsInBackground()
     }
 
     // Counts from notificationsUpdated are held in pendingUnreadCount, so the banner doesn't

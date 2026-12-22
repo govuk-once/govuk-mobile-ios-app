@@ -18,6 +18,10 @@ extension NotificationCentreServiceInterface {
     func fetchNotifications(callback: @escaping ((NotificationResult) -> Void)) {
         fetchNotifications(forceRefresh: false, callback: callback)
     }
+
+    func fetchNotificationsInBackground() {
+        fetchNotifications(forceRefresh: false, callback: { /* no-op */ _ in })
+    }
 }
 
 class NotificationCentreService: NotificationCentreServiceInterface {
