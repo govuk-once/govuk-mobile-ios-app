@@ -396,7 +396,7 @@ struct HomeViewModelTests {
 
     @MainActor
     @Test
-    func updateWidgetsOnAppear_appliesPendingUnreadCount_fromPublisher() async {
+    func notificationsUpdated_immediatelyRebuildsWidgets() async {
         let coreData = await CoreDataRepository.arrangeAndLoad
         let mockNotificationCentreService = MockNotificationCentreService()
         mockNotificationCentreService._stubbedCachedNotifications = []
@@ -446,24 +446,13 @@ struct HomeViewModelTests {
 
         await Task.yield()
 
-        // Held until Home next appears, so the banner doesn't appear on its own
-        let noBannerUntilUpdate = subject.widgets.first { $0.content is UnreadMessagesBannerWidgetView }
-        #expect(noBannerUntilUpdate == nil)
-
-        // Still held when the widgets are rebuilt with Home on screen, e.g. a banner is dismissed
-        subject.updateWidgets()
-        let noBannerWhileOnScreen = subject.widgets.first { $0.content is UnreadMessagesBannerWidgetView }
-        #expect(noBannerWhileOnScreen == nil)
-
-        subject.updateWidgetsOnAppear()
-
         let bannerAfterUpdate = subject.widgets.first { $0.content is UnreadMessagesBannerWidgetView }
         #expect(bannerAfterUpdate != nil)
     }
 
     @MainActor
     @Test
-    func updateWidgetsOnAppear_appliesPendingUnreadCount_removesBannerWhenAllRead() async {
+    func notificationsUpdated_allRead_removesBanner() async {
         let coreData = await CoreDataRepository.arrangeAndLoad
         let unread = Notification(
             id: "1",
@@ -523,8 +512,6 @@ struct HomeViewModelTests {
 
         await Task.yield()
 
-        subject.updateWidgetsOnAppear()
-
         let bannerAfterUpdate = subject.widgets.first { $0.content is UnreadMessagesBannerWidgetView }
         #expect(bannerAfterUpdate == nil)
     }
@@ -552,7 +539,7 @@ struct HomeViewModelTests {
 
     @MainActor
     @Test
-    func dismissingAnAlert_keepsTheHeldUnreadCount_untilHomeAppearsAgain() async throws {
+    func dismissingAnAlert_rebuildsRemainingAlerts() async throws {
         let coreData = await CoreDataRepository.arrangeAndLoad
         let configService = MockAppConfigService()
         configService._stubbedEmergencyBanners = Self.nationalAndLocalAlerts
@@ -565,24 +552,11 @@ struct HomeViewModelTests {
             coreData: coreData
         )
 
-        // Everything is read elsewhere while Home is on screen, so the new count is held
-        mockNotificationCentreService._stubbedCachedNotifications = []
-        mockNotificationCentreService.sendNotificationsUpdated([])
-        await Task.yield()
-
-        // Dismissing an alert rebuilds the widgets with Home still on screen
         let alert = try #require(subject.widgets.first { $0.content is EmergencyBannerWidgetView }?.content as? EmergencyBannerWidgetView)
         alert.viewModel.dismiss()
 
         let alertIds = subject.widgets.compactMap { ($0.content as? EmergencyBannerWidgetView)?.viewModel.id }
         #expect(alertIds == ["local"])
-        let bannerWhileOnScreen = subject.widgets.first { $0.content is UnreadMessagesBannerWidgetView }?.content as? UnreadMessagesBannerWidgetView
-        #expect(bannerWhileOnScreen?.viewModel.messageCount == 1)
-
-        subject.updateWidgetsOnAppear()
-
-        let bannerAfterAppearing = subject.widgets.first { $0.content is UnreadMessagesBannerWidgetView }
-        #expect(bannerAfterAppearing == nil)
     }
 
     private static let nationalAndLocalAlerts: [EmergencyBanner] = [
@@ -653,7 +627,7 @@ struct HomeViewModelTests {
 
     @MainActor
     @Test
-    func updateWidgetsOnAppear_afterNotificationsCleared_removesBanner() async {
+    func notificationsCleared_removesBanner() async {
         let coreData = await CoreDataRepository.arrangeAndLoad
         let unread = Notification(
             id: "1",
@@ -703,8 +677,6 @@ struct HomeViewModelTests {
         mockNotificationCentreService.sendNotificationsUpdated([])
 
         await Task.yield()
-
-        subject.updateWidgetsOnAppear()
 
         let bannerAfterClear = subject.widgets.first { $0.content is UnreadMessagesBannerWidgetView }
         #expect(bannerAfterClear == nil)

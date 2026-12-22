@@ -7,7 +7,7 @@ struct UnreadMessagesBannerWidgetView: View {
     var body: some View {
         let badgeColour = Color(UIColor.govUK.fills.msgUnread)
         let iconColour = Color(UIColor.govUK.text.primary)
-        Button(action: viewModel.tapAction) {
+        Button(action: viewModel.action) {
             HStack(alignment: .center, spacing: 0) {
                 Image(systemName: "tray.badge.fill")
                     .symbolRenderingMode(.palette)
@@ -47,13 +47,13 @@ struct UnreadMessagesBannerWidgetView: View {
             UnreadMessagesBannerWidgetView(
                 viewModel: UnreadMessagesBannerWidgetViewModel(
                     messageCount: 1,
-                    multipleMessagesAction: { /* no-op */ }
+                    action: { /* no-op */ }
                 )
             )
             UnreadMessagesBannerWidgetView(
                 viewModel: UnreadMessagesBannerWidgetViewModel(
                     messageCount: 3,
-                    multipleMessagesAction: { /* no-op */ }
+                    action: { /* no-op */ }
                 )
             )
         }.padding(24)

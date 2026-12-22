@@ -78,9 +78,7 @@ class SettingsCoordinator: TabItemCoordinator {
     }
 
     func navigateToNotificationCentre() {
-        if let existingCoordinator = childCoordinators
-            .compactMap({ $0 as? NotificationCentreCoordinator })
-            .first {
+        if let existingCoordinator = child(ofType: NotificationCentreCoordinator.self) {
             existingCoordinator.popToList()
             return
         }
@@ -88,9 +86,7 @@ class SettingsCoordinator: TabItemCoordinator {
     }
 
     func navigateToNotificationCentreDetail(id: String) {
-        if let existingCoordinator = childCoordinators
-            .compactMap({ $0 as? NotificationCentreCoordinator })
-            .first {
+        if let existingCoordinator = child(ofType: NotificationCentreCoordinator.self) {
             existingCoordinator.navigateToDetail(for: id)
             return
         }

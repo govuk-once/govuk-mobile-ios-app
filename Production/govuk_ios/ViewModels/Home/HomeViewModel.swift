@@ -28,9 +28,7 @@ class HomeViewModel: ObservableObject {
 
     @Published var homeContentScrollToTop: Bool = false
     @Published var widgets: [HomepageWidget] = []
-    @Published private var unreadMessageCount: Int = 0
 
-    private var pendingUnreadCount: Int?
     private var cancellables = Set<AnyCancellable>()
 
     private var bannersECommerceItems = [HomeCommerceItem]()
@@ -85,21 +83,16 @@ class HomeViewModel: ObservableObject {
         self.chatService = chatService
         self.notificationCentreService = notificationCentreService
 
-        setupUnreadCount()
+        setupNotificationsUpdated()
         updateWidgets()
     }
 
-    private func setupUnreadCount() {
+    private func setupNotificationsUpdated() {
         guard configService.isFeatureEnabled(key: .messages) else { return }
-
-        unreadMessageCount = notificationCentreService.cachedNotifications()
-            .count(where: { $0.isUnread })
-
         notificationCentreService.notificationsUpdated
-            .sink { [weak self] notifications in
-                let count = notifications.count(where: { $0.isUnread })
+            .sink { [weak self] _ in
                 Task { @MainActor [weak self] in
-                    self?.pendingUnreadCount = count
+                    self?.updateWidgets()
                 }
             }
             .store(in: &cancellables)
@@ -110,14 +103,7 @@ class HomeViewModel: ObservableObject {
         notificationCentreService.fetchNotificationsInBackground()
     }
 
-    // Counts from notificationsUpdated are held in pendingUnreadCount, so the banner doesn't
-    // change while Home is on screen, even when dismissing a banner rebuilds the widgets.
-    // Home calls this as it appears, to show the latest count.
     func updateWidgetsOnAppear() {
-        if let pending = pendingUnreadCount {
-            unreadMessageCount = pending
-            pendingUnreadCount = nil
-        }
         updateWidgets()
     }
 
@@ -144,23 +130,19 @@ class HomeViewModel: ObservableObject {
 
     private var notificationBannerWidget: HomepageWidget? {
         guard configService.isFeatureEnabled(key: .messages) else { return nil }
-        guard unreadMessageCount > 0 else { return nil }
+        let unread = notificationCentreService.cachedNotifications().filter(\.isUnread)
+        guard !unread.isEmpty else { return nil }
 
-        let singleMessageAction: (() -> Void)?
-        if unreadMessageCount == 1,
-           let id = notificationCentreService.cachedNotifications()
-               .first(where: { $0.isUnread })?.id {
-            singleMessageAction = { [weak self] in
-                self?.notificationCentreDetailAction?(id)
-            }
+        let action: () -> Void
+        if unread.count == 1, let id = unread.first?.id {
+            action = { [weak self] in self?.notificationCentreDetailAction?(id) }
         } else {
-            singleMessageAction = nil
+            action = notificationCentreAction
         }
 
         let viewModel = UnreadMessagesBannerWidgetViewModel(
-            messageCount: unreadMessageCount,
-            multipleMessagesAction: notificationCentreAction,
-            singleMessageAction: singleMessageAction
+            messageCount: unread.count,
+            action: action
         )
         return HomepageWidget(
             content: UnreadMessagesBannerWidgetView(viewModel: viewModel)

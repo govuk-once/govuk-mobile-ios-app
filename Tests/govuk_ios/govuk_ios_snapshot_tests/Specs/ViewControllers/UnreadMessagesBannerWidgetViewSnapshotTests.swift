@@ -54,7 +54,7 @@ class UnreadMessagesBannerWidgetViewSnapshotTests: SnapshotTestCase {
     private var singleMessageView: some View {
         let viewModel = UnreadMessagesBannerWidgetViewModel(
             messageCount: 1,
-            multipleMessagesAction: {}
+            action: { /* no-op */ }
         )
         return UnreadMessagesBannerWidgetView(viewModel: viewModel)
             .padding(24)
@@ -63,7 +63,7 @@ class UnreadMessagesBannerWidgetViewSnapshotTests: SnapshotTestCase {
     private var twoMessagesView: some View {
         let viewModel = UnreadMessagesBannerWidgetViewModel(
             messageCount: 2,
-            multipleMessagesAction: {}
+            action: { /* no-op */ }
         )
         return UnreadMessagesBannerWidgetView(viewModel: viewModel)
             .padding(24)
@@ -72,7 +72,7 @@ class UnreadMessagesBannerWidgetViewSnapshotTests: SnapshotTestCase {
     private var multipleMessagesView: some View {
         let viewModel = UnreadMessagesBannerWidgetViewModel(
             messageCount: 5,
-            multipleMessagesAction: {}
+            action: { /* no-op */ }
         )
         return UnreadMessagesBannerWidgetView(viewModel: viewModel)
             .padding(24)

@@ -33,9 +33,7 @@ class NotificationCentreService: NotificationCentreServiceInterface {
         notificationsUpdatedSubject.eraseToAnyPublisher()
     }
 
-    // Bumped by clear(), so a fetch that was in flight when the list was cleared (e.g. by a
-    // sign-out) can't put the previous user's notifications back, as on Android
-    private var generation = 0
+    private var fetchTask: Task<Void, Never>?
 
     init(
         serviceClient: NotificationCentreServiceClientInterface,
@@ -48,14 +46,22 @@ class NotificationCentreService: NotificationCentreServiceInterface {
         let cached = forceRefresh ? [] : repository.fetchAll()
 
         if cached.isEmpty {
-            let requestGeneration = generation
-            serviceClient.fetchNotifications { [weak self] in
-                if case let .success(notifications) = $0,
-                   self?.generation == requestGeneration {
+            fetchTask?.cancel()
+            fetchTask = Task { [weak self] in
+                let result: NotificationResult = await withCheckedContinuation { continuation in
+                    guard let self else {
+                        continuation.resume(returning: .success([]))
+                        return
+                    }
+                    serviceClient.fetchNotifications { result in
+                        continuation.resume(returning: result)
+                    }
+                }
+                if case let .success(notifications) = result, !Task.isCancelled {
                     self?.repository.store(notifications: notifications)
                     self?.notificationsUpdatedSubject.send(notifications)
                 }
-                callback($0)
+                callback(result)
             }
         } else {
             callback(.success(cached))
@@ -100,7 +106,8 @@ class NotificationCentreService: NotificationCentreServiceInterface {
     }
 
     func clear() {
-        generation += 1
+        fetchTask?.cancel()
+        fetchTask = nil
         repository.clear()
         notificationsUpdatedSubject.send([])
     }
