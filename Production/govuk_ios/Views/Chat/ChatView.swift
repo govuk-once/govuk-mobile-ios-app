@@ -1,9 +1,11 @@
 import SwiftUI
 import GovKit
 import GovKitUI
+import Lottie
 
 
 struct ChatView: View {
+    @Environment(\.colorScheme) var colorScheme
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
     @StateObject private var viewModel: ChatViewModel
     private let voiceOverFocusService: VoiceOverFocusServiceInterface
@@ -17,6 +19,9 @@ struct ChatView: View {
     @State private var scrollState = ChatScrollState()
     private let introDuration = 0.5
     private let transitionDuration = 0.3
+    @State private var showAnimation = true
+    @State private var showText = false
+    @State private var headerHasStarted = false
 
     init(viewModel: ChatViewModel,
          voiceOverFocusService: VoiceOverFocusServiceInterface) {
@@ -116,6 +121,38 @@ struct ChatView: View {
                 .accessibilityFocused($textAreaAccessibilityFocused)
         }
     }
+    
+    private var headerAnimationTitleView: some View {
+        ZStack {
+            LottieView(animation: .named(viewModel.animation(
+                for: colorScheme)))
+            .animationSpeed(1.5)
+            .playing(loopMode: .playOnce)
+            .animationDidFinish { finished in
+                guard finished else { return }
+                withAnimation(.easeOut(duration: 0.5)) {
+                    showAnimation = false
+                }
+                withAnimation(.easeIn(duration: 0.5)) {
+                    showText = true
+                }
+            }
+            .frame(height: 60)
+            .aspectRatio(contentMode: .fit)
+            .opacity(showAnimation ? 1 : 0)
+            
+            Text(.Chat.chatHeader)
+                .font(.govUK.title2Bold)
+                .foregroundStyle(Color(UIColor.govUK.text.primary))
+                .multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
+                .opacity(showText ? 1 : 0)
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: 60)
+        .accessibilityAddTraits(.isHeader)
+        .offset(y: -8.0)
+    }
 
     private var chatCellsView: some View {
         ForEach(viewModel.cellModels, id: \.id) { cellModel in
@@ -141,14 +178,9 @@ struct ChatView: View {
             VStack {
                 Rectangle()
                     .fill(Color.clear)
-                    .frame(height: 16)
+                    .frame(height: 0)
                     .id(topID)
-                Text(.Chat.chatHeader)
-                    .font(.govUK.title2Bold)
-                    .foregroundStyle(Color(UIColor.govUK.text.primary))
-                    .multilineTextAlignment(.center)
-                    .accessibilityAddTraits(.isHeader)
-                    .padding(.bottom, 4.0)
+                headerAnimationTitleView
                 chatCellsView
                 chatExampleQuestionsView
                 Text("")

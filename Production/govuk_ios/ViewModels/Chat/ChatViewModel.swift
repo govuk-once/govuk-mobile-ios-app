@@ -384,3 +384,12 @@ extension ChatViewModel {
         cellModels.removeAll(where: { $0.id == model.id })
     }
 }
+
+// MARK: animation
+extension ChatViewModel {
+    func animation(for scheme: ColorScheme) -> String {
+        scheme == .light ?
+        "chat_header_light" :
+        "chat_header_dark"
+    }
+}
