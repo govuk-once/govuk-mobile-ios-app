@@ -1,5 +1,6 @@
 import Foundation
 
+/// Represents the notice state for a driving licence lookup.
 enum DrivingLicenceNoticeState {
     case notFound(NotFoundNoticeViewModel)
     case notAvailable(NotAvailableNoticeViewModel)
@@ -26,14 +27,19 @@ struct RevokedForMedicalReasonsNoticeViewModel {
     let action: () -> Void
 }
 
+/// View model backing a licence disqualification notice card.
 struct DisqualifiedNoticeViewModel {
+    /// Formatted end-date row displayed above the notice body when applicable.
     struct DateRow {
         let label: String
         let formattedDate: String
     }
 
+    /// Bottom action or status area for the notice.
     enum Footer {
+        /// Interactive link footer that invokes a URL-handling action.
         case link(title: String, action: () -> Void)
+        /// Non-interactive status copy (for example: remaining disqualification days).
         case statusText(String)
     }
 
