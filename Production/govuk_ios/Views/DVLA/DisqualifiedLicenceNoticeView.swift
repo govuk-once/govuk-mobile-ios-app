@@ -12,12 +12,11 @@ struct DisqualifiedLicenceNoticeView: View {
     var body: some View {
         VStack(spacing: 0) {
             DrivingLicenceNoticeHeader(title: viewModel.title, style: .inverted)
-            VStack(alignment: .leading,
-                   spacing: paragraphSpacing) {
-                if let formattedDate = viewModel.formattedDate {
+            VStack(alignment: .leading, spacing: paragraphSpacing) {
+                if let dateRow = viewModel.dateRow {
                     DrivingLicenceNoticeDateRow(
-                        label: viewModel.dateLabel,
-                        formattedDate: formattedDate
+                        label: dateRow.label,
+                        formattedDate: dateRow.formattedDate
                     )
                 }
                 BodyText(viewModel.body)
@@ -28,51 +27,64 @@ struct DisqualifiedLicenceNoticeView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             Divider()
                 .padding(.horizontal, Layout.horizontalPadding)
+            footerView
+        }
+    }
+
+    @ViewBuilder
+    private var footerView: some View {
+        switch viewModel.footer {
+        case .link(let title, let action):
             DrivingLicenceNoticeActionButton(
-                title: viewModel.buttonTitle,
-                action: viewModel.action
+                title: title,
+                action: action
             )
+        case .statusText(let text):
+            BodyText(text)
+                .foregroundStyle(Color(uiColor: .govUK.text.primary))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Layout.horizontalPadding)
+                .padding(.vertical, 18)
         }
     }
 }
 
 #if DEBUG
-#Preview("Disqualified - with date") {
+import SwiftUI
+
+#Preview("With date row & action link") {
     DisqualifiedLicenceNoticeView(
         viewModel: DisqualifiedNoticeViewModel(
-            title: "Disqualified",
+            title: "Disqualified from driving",
+            dateRow: .init(
+                label: "Until",
+                formattedDate: "14 October 2027"
+            ),
             body: """
-                You cannot drive until your ban ends. \
-                When it does, you must get a new \
-                provisional licence then pass a \
-                driving test to get a full licence.
-
-                You can apply for a provisional licence \
-                8 weeks or less before your ban ends.
-                """,
-            dateLabel: "Until",
-            formattedDate: "24 April 2026",
-            buttonTitle: "Driving disqualifications",
-            action: {}
+                  You cannot drive while disqualified. Check when your \
+                  disqualification ends before reapplying for a licence.
+                  """,
+            footer: .link(
+                title: "Check your disqualification details",
+                action: {}
+            )
         )
     )
+    .padding(.vertical)
 }
 
-#Preview("Disqualified - without date") {
+#Preview("Without date row & status text") {
     DisqualifiedLicenceNoticeView(
         viewModel: DisqualifiedNoticeViewModel(
-            title: "Disqualified",
+            title: "Disqualified from driving",
+            dateRow: nil,
             body: """
-                You cannot drive until you get a new \
-                provisional licence. You must then \
-                pass a driving test to get a \
-                full licence.
-                """,
-            dateLabel: "Disqualified until",
-            formattedDate: nil,
-            buttonTitle: "Driving disqualifications",
-            action: {}
+            Your driving licence has been disqualified by a court. \
+            A return date is not currently available.
+            """,
+            footer: .statusText("No further action is required online at this time.")
         )
     )
+    .padding(.vertical)
 }
 #endif
