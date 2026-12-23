@@ -28,7 +28,7 @@ struct CoordinatorBuilderTests {
     @Test
     func home_returnsExpectedResult() {
         let subject = CoordinatorBuilder(container: Container())
-        let coordinator = subject.home
+        let coordinator = subject.home(settingsMessageCentreListAction: nil)
 
         #expect(coordinator is HomeCoordinator)
     }

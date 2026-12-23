@@ -2,6 +2,7 @@ import Foundation
 import UIKit
 import GovKit
 
+// swiftlint:disable:next type_body_length
 class HomeCoordinator: TabItemCoordinator {
     private let coordinatorBuilder: CoordinatorBuilder
     private let viewControllerBuilder: ViewControllerBuilder
@@ -18,7 +19,10 @@ class HomeCoordinator: TabItemCoordinator {
     private let localAuthorityService: LocalAuthorityServiceInterface
     private let userDefaultsService: UserDefaultsServiceInterface
     private let chatService: ChatServiceInterface
+    private let notificationCentreService: NotificationCentreServiceInterface
     private let versionProvider: AppVersionProvider
+    private let settingsMessageCentreListAction: (() -> Void)?
+    private let settingsMessageCentreDetailAction: ((String) -> Void)?
 
     var isEnabled: Bool {
         true
@@ -39,7 +43,10 @@ class HomeCoordinator: TabItemCoordinator {
          localAuthorityService: LocalAuthorityServiceInterface,
          userDefaultsService: UserDefaultsServiceInterface,
          chatService: ChatServiceInterface,
-         versionProvider: AppVersionProvider
+         notificationCentreService: NotificationCentreServiceInterface,
+         versionProvider: AppVersionProvider,
+         settingsMessageCentreListAction: (() -> Void)? = nil,
+         settingsMessageCentreDetailAction: ((String) -> Void)? = nil
     ) {
         self.coordinatorBuilder = coordinatorBuilder
         self.viewControllerBuilder = viewControllerBuilder
@@ -55,7 +62,10 @@ class HomeCoordinator: TabItemCoordinator {
         self.localAuthorityService = localAuthorityService
         self.userDefaultsService = userDefaultsService
         self.chatService = chatService
+        self.notificationCentreService = notificationCentreService
         self.versionProvider = versionProvider
+        self.settingsMessageCentreListAction = settingsMessageCentreListAction
+        self.settingsMessageCentreDetailAction = settingsMessageCentreDetailAction
         super.init(navigationController: navigationController)
     }
 
@@ -69,11 +79,14 @@ class HomeCoordinator: TabItemCoordinator {
             activityService: activityService,
             topicsWidgetViewModel: topicWidgetViewModel,
             localAuthorityService: localAuthorityService,
-            chatService: chatService
+            chatService: chatService,
+            notificationCentreService: notificationCentreService
         )
 
         let actions = ViewControllerBuilder.HomeActions(
             notificationsAction: notificationsAction,
+            notificationCentreAction: startNotificationCentreCoordinator,
+            notificationCentreDetailAction: startNotificationCentreDetailCoordinator,
             recentActivityAction: startRecentActivityCoordinator,
             localAuthorityAction: presentLocalAuthorityCoordinator,
             editLocalAuthorityAction: presentEditLocalAuthorityCoordinator,
@@ -187,6 +200,20 @@ class HomeCoordinator: TabItemCoordinator {
                 text: String(localized: .Home.notificationWidgetTitle)
             )
             self.notificationService.requestPermissions { _ in self.start(url: nil) }
+        }
+    }
+
+    private var startNotificationCentreCoordinator: () -> Void {
+        return { [weak self] in
+            self?.trackWidgetNavigation(text: String(localized: .Settings.messagesTitle))
+            self?.settingsMessageCentreListAction?()
+        }
+    }
+
+    private var startNotificationCentreDetailCoordinator: (String) -> Void {
+        return { [weak self] id in
+            self?.trackWidgetNavigation(text: String(localized: .Settings.messagesTitle))
+            self?.settingsMessageCentreDetailAction?(id)
         }
     }
 

@@ -13,4 +13,16 @@ class MockNotificationCentreCoordinator: NotificationCentreCoordinator {
     override func start(url _: URL?) {
         _startCalled = true
     }
+
+    var _navigateToDetailCalled = false
+    var _receivedNavigateToDetailId: String?
+    override func navigateToDetail(for notificationId: String) {
+        _navigateToDetailCalled = true
+        _receivedNavigateToDetailId = notificationId
+    }
+
+    var _popToListCalled = false
+    override func popToList() {
+        _popToListCalled = true
+    }
 }

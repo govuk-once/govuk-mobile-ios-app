@@ -1,16 +1,39 @@
+import Combine
+
 protocol NotificationCentreServiceInterface {
-    func fetchNotifications(callback: @escaping ((NotificationResult) -> Void))
+    func fetchNotifications(forceRefresh: Bool, callback: @escaping ((NotificationResult) -> Void))
     func fetchNotification(with id: String,
                            callback: @escaping (SingleNotificationResult) -> Void)
+    func cachedNotifications() -> [Notification]
 
     func markUnread(with id: String)
     func markRead(with id: String)
     func delete(with id: String)
+    func clear()
+
+    var notificationsUpdated: AnyPublisher<[Notification], Never> { get }
+}
+
+extension NotificationCentreServiceInterface {
+    func fetchNotifications(callback: @escaping ((NotificationResult) -> Void)) {
+        fetchNotifications(forceRefresh: false, callback: callback)
+    }
+
+    func fetchNotificationsInBackground() {
+        fetchNotifications(forceRefresh: false, callback: { /* no-op */ _ in })
+    }
 }
 
 class NotificationCentreService: NotificationCentreServiceInterface {
     let serviceClient: NotificationCentreServiceClientInterface
     let repository: NotificationCentreRepositoryInterface
+
+    private let notificationsUpdatedSubject = PassthroughSubject<[Notification], Never>()
+    var notificationsUpdated: AnyPublisher<[Notification], Never> {
+        notificationsUpdatedSubject.eraseToAnyPublisher()
+    }
+
+    private var fetchTask: Task<Void, Never>?
 
     init(
         serviceClient: NotificationCentreServiceClientInterface,
@@ -19,15 +42,26 @@ class NotificationCentreService: NotificationCentreServiceInterface {
         self.repository = repository
     }
 
-    func fetchNotifications(callback: @escaping (NotificationResult) -> Void) {
-        let cached = repository.fetchAll()
+    func fetchNotifications(forceRefresh: Bool, callback: @escaping (NotificationResult) -> Void) {
+        let cached = forceRefresh ? [] : repository.fetchAll()
 
-        if cached.isEmpty == true {
-            serviceClient.fetchNotifications { [weak self] in
-                if case let .success(notifications) = $0 {
-                    self?.repository.store(notifications: notifications)
+        if cached.isEmpty {
+            fetchTask?.cancel()
+            fetchTask = Task { [weak self] in
+                let result: NotificationResult = await withCheckedContinuation { continuation in
+                    guard let self else {
+                        continuation.resume(returning: .success([]))
+                        return
+                    }
+                    serviceClient.fetchNotifications { result in
+                        continuation.resume(returning: result)
+                    }
                 }
-                callback($0)
+                if case let .success(notifications) = result, !Task.isCancelled {
+                    self?.repository.store(notifications: notifications)
+                    self?.notificationsUpdatedSubject.send(notifications)
+                }
+                callback(result)
             }
         } else {
             callback(.success(cached))
@@ -48,6 +82,7 @@ class NotificationCentreService: NotificationCentreServiceInterface {
         serviceClient.updateNotification(status: .unread, for: id) {
             /* No-op */
         }
+        notificationsUpdatedSubject.send(repository.fetchAll())
     }
 
     func markRead(with id: String) {
@@ -55,6 +90,7 @@ class NotificationCentreService: NotificationCentreServiceInterface {
         serviceClient.updateNotification(status: .read, for: id) {
             /* No-op */
         }
+        notificationsUpdatedSubject.send(repository.fetchAll())
     }
 
     func delete(with id: String) {
@@ -62,5 +98,17 @@ class NotificationCentreService: NotificationCentreServiceInterface {
         serviceClient.deleteNotification(with: id) {
             /* No-op */
         }
+        notificationsUpdatedSubject.send(repository.fetchAll())
+    }
+
+    func cachedNotifications() -> [Notification] {
+        repository.fetchAllLastKnown()
+    }
+
+    func clear() {
+        fetchTask?.cancel()
+        fetchTask = nil
+        repository.clear()
+        notificationsUpdatedSubject.send([])
     }
 }

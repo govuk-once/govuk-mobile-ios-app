@@ -110,4 +110,58 @@ class NotificationCentreRepositoryTests {
 
         #expect(stored.isUnread)
     }
+
+    @Test
+    func fetchAllLastKnown_neverStored_returnsEmpty() {
+        let result = SUT.fetchAllLastKnown()
+
+        #expect(result.isEmpty)
+    }
+
+    @Test
+    func fetchAllLastKnown_afterExpiry_stillReturnsData() {
+        let testObjs: [govuk_ios.Notification] = [.arrange(id: "1"), .arrange(id: "2")]
+
+        mockDateProvider._mockDate = dateForTest.addingTimeInterval(-600)
+        SUT.store(notifications: testObjs)
+
+        mockDateProvider._mockDate = Date()
+
+        let result = SUT.fetchAllLastKnown()
+
+        #expect(result.count == testObjs.count)
+    }
+
+    @Test
+    func clear_removesStoredNotifications() {
+        SUT.store(notifications: [.arrange(id: "1")])
+
+        SUT.clear()
+
+        #expect(SUT.fetchAllLastKnown().isEmpty)
+    }
+
+    // MARK: - isCacheExpired
+
+    @Test
+    func isCacheExpired_neverStored_returnsFalse() {
+        #expect(SUT.isCacheExpired() == false)
+    }
+
+    @Test
+    func isCacheExpired_notExpired_returnsFalse() {
+        SUT.store(notifications: [.arrange(id: "1")])
+
+        #expect(SUT.isCacheExpired() == false)
+    }
+
+    @Test
+    func isCacheExpired_expired_returnsTrue() {
+        mockDateProvider._mockDate = dateForTest.addingTimeInterval(-600)
+        SUT.store(notifications: [.arrange(id: "1")])
+
+        mockDateProvider._mockDate = Date()
+
+        #expect(SUT.isCacheExpired() == true)
+    }
 }

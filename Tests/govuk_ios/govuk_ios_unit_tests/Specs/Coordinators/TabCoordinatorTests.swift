@@ -341,4 +341,152 @@ struct TabCoordinatorTests {
         settingsCoordinator.finish()
         #expect(subject.childCoordinators.count == 2)
     }
+
+    @Test
+    func navigateToNotificationCentreInSettings_withoutFailure() {
+        let mockAnalyticsService = MockAnalyticsService()
+        let mockCoordinatorBuilder = MockCoordinatorBuilder.mock
+
+        let mockHomeCoordinator = MockBaseCoordinator()
+        mockCoordinatorBuilder._stubbedHomeCoordinator = mockHomeCoordinator
+
+        let mockChatCoordinator = MockBaseCoordinator()
+        mockCoordinatorBuilder._stubbedChatCoordinator = mockChatCoordinator
+
+        let mockSettingsCoordinator = MockBaseCoordinator()
+        mockCoordinatorBuilder._stubbedSettingsCoordinator = mockSettingsCoordinator
+
+        let navigationController = UINavigationController()
+        let subject = TabCoordinator(
+            coordinatorBuilder: mockCoordinatorBuilder,
+            navigationController: navigationController,
+            analyticsService: mockAnalyticsService
+        )
+
+        subject.start(url: nil)
+
+        subject.navigateToNotificationCentreInSettings()
+
+        #expect(navigationController.viewControllers.count == 1)
+    }
+
+    @Test
+    func navigateToNotificationCentreInSettings_withSettingsCoordinator_selectsSettingsTab() throws {
+        let mockAnalyticsService = MockAnalyticsService()
+        let mockCoordinatorBuilder = MockCoordinatorBuilder.mock
+
+        let mockHomeCoordinator = MockBaseCoordinator()
+        mockCoordinatorBuilder._stubbedHomeCoordinator = mockHomeCoordinator
+
+        let mockChatCoordinator = MockBaseCoordinator()
+        mockCoordinatorBuilder._stubbedChatCoordinator = mockChatCoordinator
+
+        let mockAuthenticationService = MockAuthenticationService()
+        mockAuthenticationService._stubbedIsSignedIn = false
+
+        let settingsCoordinator = SettingsCoordinator(
+            navigationController: MockNavigationController(),
+            viewControllerBuilder: MockViewControllerBuilder(),
+            deeplinkStore: DeeplinkDataStore(routes: [], root: UIViewController()),
+            analyticsService: MockAnalyticsService(),
+            coordinatorBuilder: mockCoordinatorBuilder,
+            deviceInformationProvider: MockDeviceInformationProvider(),
+            authenticationService: mockAuthenticationService,
+            notificationService: MockNotificationService(),
+            localAuthenticationService: MockLocalAuthenticationService(),
+            appConfigService: MockAppConfigService(),
+            userService: MockUserService(),
+            notificationCentreService: MockNotificationCentreService()
+        )
+        mockCoordinatorBuilder._stubbedSettingsCoordinator = settingsCoordinator
+
+        let navigationController = UINavigationController()
+        let subject = TabCoordinator(
+            coordinatorBuilder: mockCoordinatorBuilder,
+            navigationController: navigationController,
+            analyticsService: mockAnalyticsService
+        )
+
+        subject.start(url: nil)
+        let tabController = try #require(navigationController.viewControllers.first as? UITabBarController)
+        #expect(tabController.selectedIndex == 0)
+
+        subject.navigateToNotificationCentreInSettings()
+
+        #expect(tabController.selectedIndex == 2)
+    }
+
+    @Test
+    func navigateToNotificationCentreDetailInSettings_withoutFailure() {
+        let mockAnalyticsService = MockAnalyticsService()
+        let mockCoordinatorBuilder = MockCoordinatorBuilder.mock
+
+        let mockHomeCoordinator = MockBaseCoordinator()
+        mockCoordinatorBuilder._stubbedHomeCoordinator = mockHomeCoordinator
+
+        let mockChatCoordinator = MockBaseCoordinator()
+        mockCoordinatorBuilder._stubbedChatCoordinator = mockChatCoordinator
+
+        let mockSettingsCoordinator = MockBaseCoordinator()
+        mockCoordinatorBuilder._stubbedSettingsCoordinator = mockSettingsCoordinator
+
+        let navigationController = UINavigationController()
+        let subject = TabCoordinator(
+            coordinatorBuilder: mockCoordinatorBuilder,
+            navigationController: navigationController,
+            analyticsService: mockAnalyticsService
+        )
+
+        subject.start(url: nil)
+
+        subject.navigateToNotificationCentreDetailInSettings(id: "test-id")
+
+        #expect(navigationController.viewControllers.count == 1)
+    }
+
+    @Test
+    func navigateToNotificationCentreDetailInSettings_withSettingsCoordinator_selectsSettingsTab() throws {
+        let mockAnalyticsService = MockAnalyticsService()
+        let mockCoordinatorBuilder = MockCoordinatorBuilder.mock
+
+        let mockHomeCoordinator = MockBaseCoordinator()
+        mockCoordinatorBuilder._stubbedHomeCoordinator = mockHomeCoordinator
+
+        let mockChatCoordinator = MockBaseCoordinator()
+        mockCoordinatorBuilder._stubbedChatCoordinator = mockChatCoordinator
+
+        let mockAuthenticationService = MockAuthenticationService()
+        mockAuthenticationService._stubbedIsSignedIn = false
+
+        let settingsCoordinator = SettingsCoordinator(
+            navigationController: MockNavigationController(),
+            viewControllerBuilder: MockViewControllerBuilder(),
+            deeplinkStore: DeeplinkDataStore(routes: [], root: UIViewController()),
+            analyticsService: MockAnalyticsService(),
+            coordinatorBuilder: mockCoordinatorBuilder,
+            deviceInformationProvider: MockDeviceInformationProvider(),
+            authenticationService: mockAuthenticationService,
+            notificationService: MockNotificationService(),
+            localAuthenticationService: MockLocalAuthenticationService(),
+            appConfigService: MockAppConfigService(),
+            userService: MockUserService(),
+            notificationCentreService: MockNotificationCentreService()
+        )
+        mockCoordinatorBuilder._stubbedSettingsCoordinator = settingsCoordinator
+
+        let navigationController = UINavigationController()
+        let subject = TabCoordinator(
+            coordinatorBuilder: mockCoordinatorBuilder,
+            navigationController: navigationController,
+            analyticsService: mockAnalyticsService
+        )
+
+        subject.start(url: nil)
+        let tabController = try #require(navigationController.viewControllers.first as? UITabBarController)
+        #expect(tabController.selectedIndex == 0)
+
+        subject.navigateToNotificationCentreDetailInSettings(id: "notification-123")
+
+        #expect(tabController.selectedIndex == 2)
+    }
 }

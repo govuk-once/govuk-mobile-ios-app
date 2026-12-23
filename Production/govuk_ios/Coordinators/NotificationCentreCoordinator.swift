@@ -7,6 +7,7 @@ class NotificationCentreCoordinator: BaseCoordinator {
     private let analyticsService: AnalyticsServiceInterface
     private let coordinatorBuilder: CoordinatorBuilder
     private let urlOpener: URLOpener
+    private weak var notificationListViewController: UIViewController?
 
     init(navigationController: UINavigationController,
          viewControllerBuilder: ViewControllerBuilder,
@@ -30,8 +31,20 @@ class NotificationCentreCoordinator: BaseCoordinator {
                 },
                 notificationService: notificationCentreService,
                 analyticsService: analyticsService)
-
+        notificationListViewController = viewController
         self.push(viewController, animated: true)
+    }
+
+    func popToList() {
+        guard let listVC = notificationListViewController else { return }
+        root.popToViewController(listVC, animated: true)
+    }
+
+    func navigateToDetail(for notificationId: String) {
+        if let listVC = notificationListViewController {
+            root.popToViewController(listVC, animated: false)
+        }
+        showDetail(for: notificationId)
     }
 
     open func showDetail(for notificationId: String) {

@@ -201,6 +201,14 @@ class BaseCoordinator: NSObject,
         parentCoordinator?.childDidFinish(self)
     }
 
+    /// Returns the first active child coordinator of the specified type, if one exists.
+    ///
+    /// - Parameter type: The concrete `BaseCoordinator` subclass to search for.
+    /// - Returns: The first matching child, or `nil` if none is found.
+    func child<T: BaseCoordinator>(ofType type: T.Type) -> T? {
+        childCoordinators.compactMap({ $0 as? T }).first
+    }
+
     /// Removes a completed child coordinator from memory.
     ///
     /// Called by a terminating child coordinator's ``finish()`` invocation to prune the child

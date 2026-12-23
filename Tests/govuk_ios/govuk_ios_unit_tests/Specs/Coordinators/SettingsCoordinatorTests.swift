@@ -219,6 +219,85 @@ struct SettingsCoordinatorTests {
     }
 
     @Test
+    func navigateToNotificationCentreDetail_whenCoordinatorAlreadyActive_navigatesToDetailWithoutRecreatingList() {
+        let mockViewControllerBuilder = MockViewControllerBuilder()
+        mockViewControllerBuilder._stubbedSettingsViewController = UIViewController()
+        let mockCoordinatorBuilder = MockCoordinatorBuilder.mock
+        let mockNotificationCentreCoordinator = MockNotificationCentreCoordinator(
+            navigationController: UINavigationController(),
+            viewControllerBuilder: MockViewControllerBuilder(),
+            notificationCentreService: MockNotificationCentreService(),
+            analyticsService: MockAnalyticsService(),
+            coordinatorBuilder: mockCoordinatorBuilder,
+            urlOpener: MockURLOpener()
+        )
+        mockCoordinatorBuilder._stubbedNotificationCentreCoordinator = mockNotificationCentreCoordinator
+        let navigationController = UINavigationController()
+        let subject = SettingsCoordinator(
+            navigationController: navigationController,
+            viewControllerBuilder: mockViewControllerBuilder,
+            deeplinkStore: DeeplinkDataStore(routes: [], root: UIViewController()),
+            analyticsService: MockAnalyticsService(),
+            coordinatorBuilder: mockCoordinatorBuilder,
+            deviceInformationProvider: MockDeviceInformationProvider(),
+            authenticationService: MockAuthenticationService(),
+            notificationService: MockNotificationService(),
+            localAuthenticationService: MockLocalAuthenticationService(),
+            appConfigService: MockAppConfigService(),
+            userService: MockUserService(),
+            notificationCentreService: MockNotificationCentreService()
+        )
+        subject.start(url: nil)
+        subject.navigateToNotificationCentreDetail(id: "first")
+        mockNotificationCentreCoordinator._startCalled = false
+
+        subject.navigateToNotificationCentreDetail(id: "second")
+
+        #expect(!mockNotificationCentreCoordinator._startCalled)
+        #expect(mockNotificationCentreCoordinator._navigateToDetailCalled)
+        #expect(mockNotificationCentreCoordinator._receivedNavigateToDetailId == "second")
+    }
+
+    @Test
+    func navigateToNotificationCentre_whenCoordinatorAlreadyActive_popsToListWithoutRestarting() {
+        let mockViewControllerBuilder = MockViewControllerBuilder()
+        mockViewControllerBuilder._stubbedSettingsViewController = UIViewController()
+        let mockCoordinatorBuilder = MockCoordinatorBuilder.mock
+        let mockNotificationCentreCoordinator = MockNotificationCentreCoordinator(
+            navigationController: UINavigationController(),
+            viewControllerBuilder: MockViewControllerBuilder(),
+            notificationCentreService: MockNotificationCentreService(),
+            analyticsService: MockAnalyticsService(),
+            coordinatorBuilder: mockCoordinatorBuilder,
+            urlOpener: MockURLOpener()
+        )
+        mockCoordinatorBuilder._stubbedNotificationCentreCoordinator = mockNotificationCentreCoordinator
+        let navigationController = UINavigationController()
+        let subject = SettingsCoordinator(
+            navigationController: navigationController,
+            viewControllerBuilder: mockViewControllerBuilder,
+            deeplinkStore: DeeplinkDataStore(routes: [], root: UIViewController()),
+            analyticsService: MockAnalyticsService(),
+            coordinatorBuilder: mockCoordinatorBuilder,
+            deviceInformationProvider: MockDeviceInformationProvider(),
+            authenticationService: MockAuthenticationService(),
+            notificationService: MockNotificationService(),
+            localAuthenticationService: MockLocalAuthenticationService(),
+            appConfigService: MockAppConfigService(),
+            userService: MockUserService(),
+            notificationCentreService: MockNotificationCentreService()
+        )
+        subject.start(url: nil)
+        subject.navigateToNotificationCentre()
+        mockNotificationCentreCoordinator._startCalled = false
+
+        subject.navigateToNotificationCentre()
+
+        #expect(!mockNotificationCentreCoordinator._startCalled)
+        #expect(mockNotificationCentreCoordinator._popToListCalled)
+    }
+
+    @Test
     func selectingMessages_startsNotificationCentre() {
         let mockViewControllerBuilder = MockViewControllerBuilder()
         let expectedViewController = UIViewController()

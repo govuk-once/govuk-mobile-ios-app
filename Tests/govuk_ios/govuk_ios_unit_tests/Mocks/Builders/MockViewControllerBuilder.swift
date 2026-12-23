@@ -31,9 +31,11 @@ extension ViewControllerBuilder {
                 activityService: MockActivityService(context: coreData.viewContext),
                 localAuthorityService: MockLocalAuthorityService(),
                 chatService: MockChatService(),
+                notificationCentreService: MockNotificationCentreService(),
                 localAuthorityAction: { },
                 editLocalAuthorityAction: { },
                 notificationsAction: { },
+                notificationCentreAction: { },
                 recentActivityAction: { },
                 openURLAction: { _ in },
                 openAction: { _ in }

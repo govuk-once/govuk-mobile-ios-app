@@ -30,7 +30,6 @@ class BannerBuilder {
     }
 
     func bannerWidgets() -> [HomepageWidget] {
-        bannersECommerceItems = []
         return emergencyBannersWidgets +
         promoBannerWidgets +
         chatBannerWidgets

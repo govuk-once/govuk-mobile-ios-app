@@ -1,9 +1,10 @@
+import Combine
 import Foundation
 import Testing
 
 @testable import govuk_ios
 
-@Suite
+@Suite(.serialized)
 final class NotificationCentreServiceTests {
     var mockNotificationCentreServiceClient: MockNotificationCentreServiceClient!
     var mockNotificationCentreRepository: MockNotificationCentreRepository!
@@ -170,5 +171,154 @@ final class NotificationCentreServiceTests {
         #expect(mockNotificationCentreRepository._didDeleteNotificationId == "3")
 
         #expect(mockNotificationCentreServiceClient._didDeleteNotificationId == "3")
+    }
+
+    // MARK: - Force refresh
+
+    @Test
+    func fetchNotifications_forceRefresh_bypassesCache_makesApiCall() async throws {
+        mockNotificationCentreRepository._fetchAllResponse = [.arrange(id: "1")]
+        let fetched: [govuk_ios.Notification] = [.arrange(id: "2")]
+        mockNotificationCentreServiceClient._fetchNotificationsResult = .success(fetched)
+
+        let result = await withCheckedContinuation { continuation in
+            SUT.fetchNotifications(forceRefresh: true) {
+                continuation.resume(returning: $0)
+            }
+        }
+
+        let response = try #require(try? result.get())
+        #expect(response.count == fetched.count)
+    }
+
+    // MARK: - Publisher
+
+    @Test
+    func fetchNotifications_success_callsPublisher() async throws {
+        let fetched: [govuk_ios.Notification] = [.arrange(id: "1"), .arrange(id: "2")]
+        mockNotificationCentreRepository._fetchAllResponse = []
+        mockNotificationCentreServiceClient._fetchNotificationsResult = .success(fetched)
+
+        var receivedNotifications: [govuk_ios.Notification]?
+        let cancellable = SUT.notificationsUpdated.sink { receivedNotifications = $0 }
+
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            SUT.fetchNotifications(forceRefresh: false) { _ in continuation.resume() }
+        }
+
+        #expect(receivedNotifications?.count == fetched.count)
+        _ = cancellable
+    }
+
+    @Test
+    func markRead_callsPublisher() {
+        mockNotificationCentreRepository._fetchAllResponse = [.arrange(id: "1")]
+
+        var receivedNotifications: [govuk_ios.Notification]?
+        let cancellable = SUT.notificationsUpdated.sink { receivedNotifications = $0 }
+
+        SUT.markRead(with: "1")
+
+        #expect(receivedNotifications != nil)
+        _ = cancellable
+    }
+
+    @Test
+    func markUnread_callsPublisher() {
+        mockNotificationCentreRepository._fetchAllResponse = [.arrange(id: "1")]
+
+        var receivedNotifications: [govuk_ios.Notification]?
+        let cancellable = SUT.notificationsUpdated.sink { receivedNotifications = $0 }
+
+        SUT.markUnread(with: "1")
+
+        #expect(receivedNotifications != nil)
+        _ = cancellable
+    }
+
+    @Test
+    func delete_firesPublisher() {
+        mockNotificationCentreRepository._fetchAllResponse = [.arrange(id: "1")]
+
+        var receivedNotifications: [govuk_ios.Notification]?
+        let cancellable = SUT.notificationsUpdated.sink { receivedNotifications = $0 }
+
+        SUT.delete(with: "1")
+
+        #expect(receivedNotifications != nil)
+        _ = cancellable
+    }
+
+    @Test
+    func clear_firesPublisher_withEmptyArray() {
+        var receivedNotifications: [govuk_ios.Notification]?
+        let cancellable = SUT.notificationsUpdated.sink { receivedNotifications = $0 }
+
+        SUT.clear()
+
+        #expect(receivedNotifications?.isEmpty == true)
+        _ = cancellable
+    }
+
+    // MARK: - Cached notifications
+
+    @Test
+    func cachedNotifications_delegatesToFetchAllLastKnown() {
+        let notifications: [govuk_ios.Notification] = [.arrange(id: "1"), .arrange(id: "2")]
+        mockNotificationCentreRepository._fetchAllLastKnownResponse = notifications
+
+        let result = SUT.cachedNotifications()
+
+        #expect(result.count == notifications.count)
+    }
+
+    // MARK: - Clear
+
+    @Test
+    func clear_callsRepositoryClear() {
+        SUT.clear()
+
+        #expect(mockNotificationCentreRepository._clearCallCount == 1)
+    }
+
+    @Test
+    func fetchNotifications_clearedWhileFetching_doesNotStoreOrPublish() async {
+        mockNotificationCentreServiceClient._holdFetchNotificationsCallback = true
+        var published: [[govuk_ios.Notification]] = []
+        let cancellable = SUT.notificationsUpdated.sink { published.append($0) }
+
+        async let result: NotificationResult = withCheckedContinuation { continuation in
+            SUT.fetchNotifications(forceRefresh: true) { continuation.resume(returning: $0) }
+        }
+        await mockNotificationCentreServiceClient.waitForHeldCallback()
+        SUT.clear()
+        mockNotificationCentreServiceClient._heldFetchNotificationsCallback?(.success([.arrange(id: "1")]))
+
+        _ = await result
+
+        #expect(mockNotificationCentreRepository._storedNotifications == nil)
+        #expect(published.count == 1)
+        #expect(published.first?.isEmpty == true)
+        _ = cancellable
+    }
+
+    @Test
+    func fetchNotifications_startedAfterClear_storesAndPublishes() async {
+        mockNotificationCentreServiceClient._holdFetchNotificationsCallback = true
+        var published: [[govuk_ios.Notification]] = []
+        let cancellable = SUT.notificationsUpdated.sink { published.append($0) }
+
+        SUT.clear()
+        async let result: NotificationResult = withCheckedContinuation { continuation in
+            SUT.fetchNotifications(forceRefresh: true) { continuation.resume(returning: $0) }
+        }
+        await mockNotificationCentreServiceClient.waitForHeldCallback()
+        mockNotificationCentreServiceClient._heldFetchNotificationsCallback?(.success([.arrange(id: "1")]))
+
+        _ = await result
+
+        #expect(mockNotificationCentreRepository._storedNotifications?.count == 1)
+        #expect(published.last?.count == 1)
+        _ = cancellable
     }
 }
