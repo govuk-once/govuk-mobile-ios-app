@@ -22,6 +22,9 @@ struct ChatView: View {
     @State private var showAnimation = true
     @State private var showText = false
     @State private var headerHasStarted = false
+    private var isUITesting: Bool {
+        ProcessInfo.processInfo.arguments.contains("UI_TESTING")
+    }
 
     init(viewModel: ChatViewModel,
          voiceOverFocusService: VoiceOverFocusServiceInterface) {
@@ -139,14 +142,14 @@ struct ChatView: View {
             }
             .frame(height: 60)
             .aspectRatio(contentMode: .fit)
-            .opacity(showAnimation ? 1 : 0)
+            .opacity(isUITesting ? 0 : showAnimation ? 1 : 0)
             
             Text(.Chat.chatHeader)
                 .font(.govUK.title2Bold)
                 .foregroundStyle(Color(UIColor.govUK.text.primary))
                 .multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
-                .opacity(showText ? 1 : 0)
+                .opacity(isUITesting ? 1: showText ? 1 : 0)
         }
         .frame(maxWidth: .infinity)
         .frame(height: 60)
