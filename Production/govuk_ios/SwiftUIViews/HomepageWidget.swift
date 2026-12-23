@@ -1,12 +1,15 @@
 import SwiftUI
 
-struct HomepageWidget: View,
-                       Identifiable {
+struct HomepageWidget: View {
     let content: any View
-    let id = UUID().uuidString
+    let scrollTrackingIdentifier: String
 
-    init(content: any View) {
+    init(
+        content: any View,
+        scrollTrackingIdentifier: String
+    ) {
         self.content = content
+        self.scrollTrackingIdentifier = scrollTrackingIdentifier
     }
 
     var body: some View {

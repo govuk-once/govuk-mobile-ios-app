@@ -65,7 +65,8 @@ class BannerBuilder {
             return HomepageWidget(
                 content: EmergencyBannerWidgetView(
                     viewModel: viewModel
-                )
+                ),
+                scrollTrackingIdentifier: viewModel.title ?? String(viewModel.body.prefix(15))
             )
         }
     }
@@ -105,7 +106,8 @@ class BannerBuilder {
         return HomepageWidget(
             content: PromoBannerWidgetView(
                 viewModel: viewModel
-            )
+            ),
+            scrollTrackingIdentifier: viewModel.title
         )
     }
 
@@ -139,7 +141,8 @@ class BannerBuilder {
             HomepageWidget(
                 content: PromoBannerWidgetView(
                     viewModel: viewModel
-                )
+                ),
+                scrollTrackingIdentifier: viewModel.title
             )
         ]
     }

@@ -4,6 +4,8 @@ import GovKit
 struct QuarterlySurveyWidgetViewModel {
     private let analyticsService: AnalyticsServiceInterface
 
+    let title = String(localized: .Home.quarterlySurveyWidgetTitle)
+
     init( analyticsService: AnalyticsServiceInterface) {
         self.analyticsService = analyticsService
     }

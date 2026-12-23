@@ -58,7 +58,7 @@ struct StoredLocalAuthorityWidgetView: View {
 
     private var headerSection: some View {
         HStack {
-            Text(.LocalAuthority.localServicesTitle)
+            Text(viewModel.title)
                 .font(Font.govUK.title3Semibold)
                 .foregroundColor(
                     Color(
