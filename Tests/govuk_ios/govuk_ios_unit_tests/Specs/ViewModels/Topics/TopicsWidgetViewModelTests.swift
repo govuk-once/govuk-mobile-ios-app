@@ -186,7 +186,7 @@ class TopicsWidgetViewModelTests {
             topicAction: { _ in },
             dismissEditAction: { }
         )
-        #expect(sut.widgetTitle == "Topics")
+        #expect(sut.title == "Topics")
     }
 
     @Test

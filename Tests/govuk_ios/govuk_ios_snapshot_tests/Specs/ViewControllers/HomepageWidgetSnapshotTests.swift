@@ -35,7 +35,8 @@ final class HomepageWidgetSnapshotTests: SnapshotTestCase {
         let view = HomepageWidget(
             content: TopicsWidgetView(
             viewModel: viewModel
-            )
+            ),
+            scrollTrackingIdentifier: "widget"
         ).frame(width: 400,height: 250)
         return HostingViewController(rootView: view)
     }
