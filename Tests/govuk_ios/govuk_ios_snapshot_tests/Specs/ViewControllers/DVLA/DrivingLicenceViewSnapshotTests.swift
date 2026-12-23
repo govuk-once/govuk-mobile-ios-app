@@ -143,14 +143,20 @@ import GovKit
     }
 
     func test_licenceDisqualifiedNoticeView_withDate_light_rendersCorrectly() {
-        let noticeState = DrivingLicenceNoticeState.disqualified(DisqualifiedNoticeViewModel(
-            title: String(localized: .DVLA.licenceDisqualifiedTitle),
-            body: String(localized: .DVLA.licenceDisqualifiedBodyUTPWithDate),
-            dateLabel: String(localized: .DVLA.licenceDisqualifiedDateLabel),
-            formattedDate: "17 December 2026",
-            buttonTitle: String(localized: .DVLA.licenceDisqualifiedButtonTitle),
-            action: {}
-        ))
+        let noticeState = DrivingLicenceNoticeState.disqualified(
+            DisqualifiedNoticeViewModel(
+                title: String(localized: .DVLA.licenceDisqualifiedTitle),
+                dateRow: .init(
+                    label: String(localized: .DVLA.licenceDisqualifiedDateLabel),
+                    formattedDate: "17 December 2026"
+                ),
+                body: String(localized: .DVLA.licenceDisqualifiedBodyUTPWithDate),
+                footer: .link(
+                    title: String(localized: .DVLA.licenceDisqualifiedButtonTitle),
+                    action: {}
+                )
+            )
+        )
         let viewModel = MockDrivingLicenceViewModel(viewState: .notice(noticeState))
         let view = DrivingLicenceView(viewModel: viewModel)
         let hostingViewController = HostingViewController(rootView: view)
@@ -162,14 +168,20 @@ import GovKit
     }
 
     func test_licenceDisqualifiedNoticeView_withDate_dark_rendersCorrectly() {
-        let noticeState = DrivingLicenceNoticeState.disqualified(DisqualifiedNoticeViewModel(
-            title: String(localized: .DVLA.licenceDisqualifiedTitle),
-            body: String(localized: .DVLA.licenceDisqualifiedBodyUTPWithDate),
-            dateLabel: String(localized: .DVLA.licenceDisqualifiedDateLabel),
-            formattedDate: "17 December 2026",
-            buttonTitle: String(localized: .DVLA.licenceDisqualifiedButtonTitle),
-            action: {}
-        ))
+        let noticeState = DrivingLicenceNoticeState.disqualified(
+            DisqualifiedNoticeViewModel(
+                title: String(localized: .DVLA.licenceDisqualifiedTitle),
+                dateRow: .init(
+                    label: String(localized: .DVLA.licenceDisqualifiedDateLabel),
+                    formattedDate: "17 December 2026"
+                ),
+                body: String(localized: .DVLA.licenceDisqualifiedBodyUTPWithDate),
+                footer: .link(
+                    title: String(localized: .DVLA.licenceDisqualifiedButtonTitle),
+                    action: {}
+                )
+            )
+        )
         let viewModel = MockDrivingLicenceViewModel(viewState: .notice(noticeState))
         let view = DrivingLicenceView(viewModel: viewModel)
         let hostingViewController = HostingViewController(rootView: view)
@@ -181,14 +193,17 @@ import GovKit
     }
 
     func test_licenceDisqualifiedNoticeView_withoutDate_light_rendersCorrectly() {
-        let noticeState = DrivingLicenceNoticeState.disqualified(DisqualifiedNoticeViewModel(
-            title: String(localized: .DVLA.licenceDisqualifiedTitle),
-            body: String(localized: .DVLA.licenceDisqualifiedBodyUTPWithDate),
-            dateLabel: String(localized: .DVLA.licenceDisqualifiedDateLabel),
-            formattedDate: nil,
-            buttonTitle: String(localized: .DVLA.licenceDisqualifiedButtonTitle),
-            action: {}
-        ))
+        let noticeState = DrivingLicenceNoticeState.disqualified(
+            DisqualifiedNoticeViewModel(
+                title: String(localized: .DVLA.licenceDisqualifiedTitle),
+                dateRow: nil,
+                body: String(localized: .DVLA.licenceDisqualifiedBodyUTPWithDate),
+                footer: .link(
+                    title: String(localized: .DVLA.licenceDisqualifiedButtonTitle),
+                    action: {}
+                )
+            )
+        )
         let viewModel = MockDrivingLicenceViewModel(viewState: .notice(noticeState))
         let view = DrivingLicenceView(viewModel: viewModel)
         let hostingViewController = HostingViewController(rootView: view)
@@ -200,14 +215,17 @@ import GovKit
     }
 
     func test_licenceDisqualifiedNoticeView_withoutDate_dark_rendersCorrectly() {
-        let noticeState = DrivingLicenceNoticeState.disqualified(DisqualifiedNoticeViewModel(
-            title: String(localized: .DVLA.licenceDisqualifiedTitle),
-            body: String(localized: .DVLA.licenceDisqualifiedBodyUTPWithDate),
-            dateLabel: String(localized: .DVLA.licenceDisqualifiedDateLabel),
-            formattedDate: nil,
-            buttonTitle: String(localized: .DVLA.licenceDisqualifiedButtonTitle),
-            action: {}
-        ))
+        let noticeState = DrivingLicenceNoticeState.disqualified(
+            DisqualifiedNoticeViewModel(
+                title: String(localized: .DVLA.licenceDisqualifiedTitle),
+                dateRow: nil,
+                body: String(localized: .DVLA.licenceDisqualifiedBodyUTPWithDate),
+                footer: .link(
+                    title: String(localized: .DVLA.licenceDisqualifiedButtonTitle),
+                    action: {}
+                )
+            )
+        )
         let viewModel = MockDrivingLicenceViewModel(viewState: .notice(noticeState))
         let view = DrivingLicenceView(viewModel: viewModel)
         let hostingViewController = HostingViewController(rootView: view)
