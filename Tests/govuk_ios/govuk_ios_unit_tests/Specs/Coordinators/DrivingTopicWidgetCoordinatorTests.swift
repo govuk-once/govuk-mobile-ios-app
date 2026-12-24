@@ -165,5 +165,35 @@ struct DrivingTopicWidgetCoordinatorTests {
         mockWidgetViewBuilder._receivedVehicleDetailAction?(1)
         #expect(mockVehicleDetailCoordinator._startCalled == true)
     }
+
+    @Test
+    func makeWidget_openInAppURLAction_startsSafariCoordinator() throws {
+        let drivingTopic = Topic.arrange(
+            context: coreDataRepository.viewContext,
+            ref: "driving-transport"
+        )
+        mockConfigService.features = [.dvla]
+        let mockCoordinatorBuilder = MockDVLACoordinatorBuilder()
+        let mockSafariCoordinator = MockBaseCoordinator()
+        mockCoordinatorBuilder._stubbedSafariCoordinator = mockSafariCoordinator
+        let expectedURL = try #require(URL(string: "https://dvla.gov.uk/disqualifications"))
+
+        let sut = DrivingTopicWidgetCoordinator(
+            navigationController: UINavigationController(),
+            analyticsService: mockAnalyticsService,
+            configService: mockConfigService,
+            userService: mockUserService,
+            dvlaService: mockDvlaService,
+            coordinatorBuilder: mockCoordinatorBuilder,
+            widgetViewBuilder: mockWidgetViewBuilder,
+            urlOpener: MockURLOpener()
+        )
+        let _ = sut.makeWidget(for: drivingTopic)
+        mockWidgetViewBuilder._receivedOpenInAppURLAction?(expectedURL)
+
+        #expect(mockSafariCoordinator._startCalled == true)
+        #expect(mockCoordinatorBuilder._receivedSafariURL == expectedURL)
+        #expect(mockCoordinatorBuilder._receivedSafariFullScreen == true)
+    }
 }
 

@@ -130,6 +130,7 @@ struct DVLAAccountWidgetViewModelTests {
                 },
                 vehicleDetailAction: { _ in },
                 openURLAction: { _ in },
+                openInAppURLAction: { _ in },
                 vehicleCheckAction: {},
                 categoriesAction: { _ in },
             )
@@ -226,6 +227,7 @@ extension DVLAAccountWidgetActions {
             linkAction: {},
             vehicleDetailAction: { _ in },
             openURLAction: { _ in },
+            openInAppURLAction: { _ in },
             vehicleCheckAction: {},
             categoriesAction: { _ in }
         )

@@ -6,6 +6,7 @@ struct DVLAAccountWidgetActions {
     let linkAction: () -> Void
     let vehicleDetailAction: (Int) -> Void
     let openURLAction: (URL) -> Void
+    let openInAppURLAction: (URL) -> Void
     let vehicleCheckAction: () -> Void
     let categoriesAction: ([Entitlement]) -> Void
 }
@@ -91,7 +92,7 @@ class DVLAAccountWidgetViewModel: ObservableObject {
                 dvlaService: dvlaService,
                 configService: configService,
                 categoriesAction: actions.categoriesAction,
-                openURLAction: actions.openURLAction
+                openURLAction: actions.openInAppURLAction
             )
             let accountSummaryViewModel = DVLAAccountSummaryViewModel(
                 vehiclesViewModel: vehiclesViewModel,

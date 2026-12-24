@@ -130,6 +130,9 @@ struct DVLAAccountWidgetView: View {
                 openURLAction: { _ in
                     /* no-op */
                 },
+                openInAppURLAction: { _ in
+                    /* no-op */
+                },
                 vehicleCheckAction: {
                     /* no-op */
                 },
