@@ -10,7 +10,7 @@ struct TopicsWidgetView: View {
         VStack(spacing: 16) {
             SectionHeaderLabelView(
                 model: SectionHeaderLabelViewModel(
-                    title: viewModel.widgetTitle,
+                    title: viewModel.title,
                     button: .init(
                         localisedTitle: viewModel.editButtonTitle,
                         localisedAccessibilityLabel: viewModel.editButtonAccessibilityLabel,
@@ -65,7 +65,7 @@ struct TopicsWidgetView: View {
     private var topicPicker: some View {
         Picker(
             selection: $viewModel.selectedTab,
-            label: Text(viewModel.widgetTitle)) {
+            label: Text(viewModel.title)) {
                 Text(viewModel.personalisedTopicsPickerTitle)
                     .foregroundColor(
                         Color(UIColor.govUK.text.primary)

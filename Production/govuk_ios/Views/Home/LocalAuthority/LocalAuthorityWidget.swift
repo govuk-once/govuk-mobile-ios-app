@@ -13,7 +13,7 @@ struct LocalAuthorityWidget: View {
         VStack(spacing: 16) {
             SectionHeaderLabelView(
                 model: SectionHeaderLabelViewModel(
-                    title: viewModel.title,
+                    title: viewModel.title
                 )
             )
 

@@ -100,7 +100,8 @@ class HomeViewModel: ObservableObject {
         return HomepageWidget(
             content: TopicsWidgetView(
                 viewModel: self.topicsWidgetViewModel
-            )
+            ),
+            scrollTrackingIdentifier: self.topicsWidgetViewModel.title
         )
     }
 
@@ -123,7 +124,8 @@ class HomeViewModel: ObservableObject {
             viewModel: viewModel
         )
         return HomepageWidget(
-            content: view
+            content: view,
+            scrollTrackingIdentifier: viewModel.title
         )
     }
 
@@ -138,7 +140,8 @@ class HomeViewModel: ObservableObject {
             viewModel: viewModel
         )
         return HomepageWidget(
-            content: view
+            content: view,
+            scrollTrackingIdentifier: viewModel.title
         )
     }
 
@@ -155,7 +158,8 @@ class HomeViewModel: ObservableObject {
         )
         let view = RecentActivityWidgetView(viewModel: viewModel)
         return HomepageWidget(
-            content: view
+            content: view,
+            scrollTrackingIdentifier: viewModel.title
         )
     }
 
@@ -170,7 +174,8 @@ class HomeViewModel: ObservableObject {
             viewModel: viewModel
         )
         return HomepageWidget(
-            content: view
+            content: view,
+            scrollTrackingIdentifier: viewModel.title
         )
     }
 
@@ -195,4 +200,18 @@ class HomeViewModel: ObservableObject {
     func editTopics() {
         topicsWidgetViewModel.isEditingTopics = true
     }
+
+    func trackWidgetVisible(text: String, type: WidgetType) {
+        let event = AppEvent.function(
+            text: text,
+            type: type.rawValue,
+            section: "Home",
+            action: "user_scroll"
+        )
+        analyticsService.track(event: event)
+    }
+}
+
+enum WidgetType: String {
+    case header, crown
 }

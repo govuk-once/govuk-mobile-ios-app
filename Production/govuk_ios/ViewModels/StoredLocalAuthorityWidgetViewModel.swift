@@ -10,6 +10,7 @@ class StoredLocalAuthorityWidgetViewModel {
     private let openEditViewAction: () -> Void
     let localAuthorities: [LocalAuthorityItem]
 
+    let title = String(localized: .LocalAuthority.localServicesTitle)
     let removeLocalAuthorityButtonTitle = String(
         localized: .LocalAuthority.removeLocalAuthorityButtonTitle
     )

@@ -47,7 +47,7 @@ final class TopicsWidgetViewModel: ObservableObject {
     let personalisedTopicsPickerTitle = String(localized: .Home.personalisedTopicsPickerTitle)
     let allTopicsPickerTitle = String(localized: .Home.allTopicsPickerTitle)
     let emptyStateTitle = String(localized: .Home.topicsEmptyStateTitle)
-    let widgetTitle = String(localized: .Home.topicsWidgetTitle)
+    let title = String(localized: .Home.topicsWidgetTitle)
 
     init(topicsService: TopicsServiceInterface,
          analyticsService: AnalyticsServiceInterface,

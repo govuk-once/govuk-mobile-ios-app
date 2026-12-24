@@ -6,7 +6,7 @@ struct QuarterlySurveyWidgetView: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            Text(.Home.quarterlySurveyWidgetTitle)
+            Text(viewModel.title)
                 .font(.govUK.body)
                 .multilineTextAlignment(.center)
                 .foregroundColor(
