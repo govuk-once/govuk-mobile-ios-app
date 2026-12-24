@@ -4,6 +4,7 @@ import GovKit
 struct DrivingLicenceNoticeDateRow: View {
     let label: String
     let formattedDate: String
+    var accessibilityPrefix: LocalizedStringResource?
 
     var body: some View {
         (BodyText(verbatim: label).rawText
@@ -14,6 +15,13 @@ struct DrivingLicenceNoticeDateRow: View {
         .foregroundStyle(
             Color(uiColor: .govUK.text.primary)
         )
+        .accessibilityLabel(accessibilityText)
+    }
+
+    private var accessibilityText: Text {
+        let base = Text(verbatim: "\(label) \(formattedDate)")
+        guard let accessibilityPrefix else { return base }
+        return Text(accessibilityPrefix) + Text(verbatim: " ") + base
     }
 }
 
@@ -21,7 +29,8 @@ struct DrivingLicenceNoticeDateRow: View {
 #Preview {
     DrivingLicenceNoticeDateRow(
         label: "Until",
-        formattedDate: "24 April 2026"
+        formattedDate: "24 April 2026",
+        accessibilityPrefix: .DVLA.voiceOverPrefixDisqualified
     )
 }
 #endif
