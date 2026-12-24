@@ -138,6 +138,7 @@ struct DrivingLicenceViewModelTests {
         #expect(trackedEvent.name == "Navigation")
         #expect(trackedEvent.params?["text"] as? String == expectedButtonTitle)
         #expect(trackedEvent.params?["url"] as? String == mockDriverDetailsURLString)
+        #expect(trackedEvent.params?["external"] as? Bool == true)
         #expect(trackedEvent.params?["section"] as? String == "Driving")
         #expect(trackedEvent.params?["type"] as? String == "Button")
     }
@@ -162,6 +163,7 @@ struct DrivingLicenceViewModelTests {
         #expect(trackedEvent.name == "Navigation")
         #expect(trackedEvent.params?["text"] as? String == String(localized: .DVLA.licenceNotAvailableButtonTitle))
         #expect(trackedEvent.params?["url"] as? String == mockDriverDetailsURLString)
+        #expect(trackedEvent.params?["external"] as? Bool == false)
         #expect(trackedEvent.params?["section"] as? String == "Driving")
         #expect(trackedEvent.params?["type"] as? String == "Button")
     }
@@ -195,6 +197,7 @@ struct DrivingLicenceViewModelTests {
             #expect(trackedEvent.name == "Navigation")
             #expect(trackedEvent.params?["text"] as? String == String(localized: .DVLA.licenceNotAvailableButtonTitle))
             #expect(trackedEvent.params?["url"] as? String == mockDriverDetailsURLString)
+            #expect(trackedEvent.params?["external"] as? Bool == false)
             #expect(trackedEvent.params?["section"] as? String == "Driving")
             #expect(trackedEvent.params?["type"] as? String == "Button")
         }
@@ -358,6 +361,7 @@ extension DrivingLicenceViewModelTests {
         #expect(trackedEvent.name == "Navigation")
         #expect(trackedEvent.params?["text"] as? String == expectedButtonTitle)
         #expect(trackedEvent.params?["url"] as? String == expectedURL.absoluteString)
+        #expect(trackedEvent.params?["external"] as? Bool == false)
         #expect(trackedEvent.params?["section"] as? String == "Driving")
         #expect(trackedEvent.params?["type"] as? String == "Button")
     }
@@ -417,12 +421,12 @@ extension DrivingLicenceViewModelTests {
     @Test
     func viewDidAppear_fetchLicenceSuccess_licenceStatusDisqualified_buttonAction_tracksNavigationEvent() async throws {
         var openedURL: URL?
-        let mockDriverDetailsURLString = "https://dvla.gov.uk/driver-details"
+        let linkURLString = "https://www.gov.uk/driving-disqualifications/disqualification-until-test-pass-or-extended-test-pass"
         mockDvlaService._stubbedFetchDrivingLicenceResult = .success(
             .arrange(licenceStatus: .disqualified,
                      statusQualifier: .untilTestPassed)
         )
-        mockConfigService._dvlaUrls = .arrange(driverDetails: mockDriverDetailsURLString)
+        mockConfigService._dvlaUrls = .arrange()
         let sut = makeSUT(openURLAction: { openedURL = $0 })
 
         await sut.viewDidAppear()
@@ -439,11 +443,12 @@ extension DrivingLicenceViewModelTests {
         }
         action()
 
-        #expect(openedURL?.absoluteString == mockDriverDetailsURLString)
+        #expect(openedURL?.absoluteString == linkURLString)
         let trackedEvent = try #require(mockAnalyticsService._trackedEvents.first)
         #expect(trackedEvent.name == "Navigation")
         #expect(trackedEvent.params?["text"] as? String == String(localized: .DVLA.licenceDisqualifiedButtonTitle))
-        #expect(trackedEvent.params?["url"] as? String == mockDriverDetailsURLString)
+        #expect(trackedEvent.params?["url"] as? String == linkURLString)
+        #expect(trackedEvent.params?["external"] as? Bool == false)
         #expect(trackedEvent.params?["section"] as? String == "Driving")
         #expect(trackedEvent.params?["type"] as? String == "Button")
     }
