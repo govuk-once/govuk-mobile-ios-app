@@ -21,8 +21,15 @@ protocol ServiceAccountCoordinatorBuilding {
 
 
 @MainActor
+protocol SafariCoordinatorBuilding {
+    func safari(navigationController: UINavigationController,
+                url: URL,
+                fullScreen: Bool) -> BaseCoordinator
+}
+
+@MainActor
 // swiftlint:disable:next type_body_length
-class CoordinatorBuilder: ServiceAccountCoordinatorBuilding {
+class CoordinatorBuilder: ServiceAccountCoordinatorBuilding, SafariCoordinatorBuilding {
     let container: Container
 
     init(container: Container) {
