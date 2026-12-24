@@ -13,7 +13,9 @@ final class DrivingTopicWidgetCoordinator: BaseCoordinator,
     private let widgetViewBuilder: WidgetViewBuilder
     private let analyticsService: AnalyticsServiceInterface
     private let configService: AppConfigServiceInterface
-    private let coordinatorBuilder: DVLACoordinatorBuilding & ServiceAccountCoordinatorBuilding
+    private let coordinatorBuilder: DVLACoordinatorBuilding &
+                                    ServiceAccountCoordinatorBuilding &
+                                    SafariCoordinatorBuilding
     private let urlOpener: URLOpener
 
     init(navigationController: UINavigationController,
@@ -21,7 +23,9 @@ final class DrivingTopicWidgetCoordinator: BaseCoordinator,
          configService: AppConfigServiceInterface,
          userService: UserServiceInterface,
          dvlaService: DVLAServiceInterface,
-         coordinatorBuilder: DVLACoordinatorBuilding & ServiceAccountCoordinatorBuilding,
+         coordinatorBuilder: DVLACoordinatorBuilding &
+                            ServiceAccountCoordinatorBuilding &
+                            SafariCoordinatorBuilding,
          widgetViewBuilder: WidgetViewBuilder,
          urlOpener: URLOpener) {
         self.dvlaService = dvlaService
@@ -52,6 +56,9 @@ final class DrivingTopicWidgetCoordinator: BaseCoordinator,
             },
             openURLAction: { [weak self] url in
                 self?.urlOpener.openIfPossible(url)
+            },
+            openInAppURLAction: { [weak self] url in
+                self?.presentWebView(url: url)
             },
             vehicleCheckAction: { [weak self] in
                 self?.startVehicleCheck()
@@ -106,5 +113,14 @@ final class DrivingTopicWidgetCoordinator: BaseCoordinator,
             entitlements: entitlements
         )
         start(coordinator)
+    }
+
+    private func presentWebView(url: URL) {
+        let coordinator = coordinatorBuilder.safari(
+            navigationController: root,
+            url: url,
+            fullScreen: true
+        )
+        start(coordinator, url: url)
     }
 }
