@@ -16,7 +16,8 @@ struct DisqualifiedLicenceNoticeView: View {
                 if let dateRow = viewModel.dateRow {
                     DrivingLicenceNoticeDateRow(
                         label: dateRow.label,
-                        formattedDate: dateRow.formattedDate
+                        formattedDate: dateRow.formattedDate,
+                        accessibilityPrefix: .DVLA.voiceOverPrefixDisqualified
                     )
                 }
                 BodyText(viewModel.body)

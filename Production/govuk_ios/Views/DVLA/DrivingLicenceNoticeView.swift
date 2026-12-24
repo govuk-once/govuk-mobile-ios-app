@@ -145,6 +145,13 @@ struct DrivingLicenceNoticeActionButton: View {
             .padding(.horizontal, Layout.horizontalPadding)
             .padding(.vertical, 18)
         }
+        .accessibilityLabel(
+            Text(title) +
+            Text(verbatim: ", ") +
+            Text(.DVLA.voiceOverOpensInWebBrowser)
+        )
+        .accessibilityRemoveTraits(.isButton)
+        .accessibilityAddTraits(.isLink)
     }
 }
 
