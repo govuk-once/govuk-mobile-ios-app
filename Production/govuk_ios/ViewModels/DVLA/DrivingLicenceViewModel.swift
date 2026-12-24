@@ -135,8 +135,8 @@ class DrivingLicenceViewModel: ObservableObject {
         }
     }
 
-    private func handleOpenURL(url: URL, buttonTitle: String) {
-        trackOpenURLAction(url: url, buttonTitle: buttonTitle)
+    private func handleOpenURL(url: URL, buttonTitle: String, external: Bool) {
+        trackOpenURLAction(url: url, buttonTitle: buttonTitle, external: external)
         openURLAction(url)
     }
 
@@ -148,10 +148,10 @@ class DrivingLicenceViewModel: ObservableObject {
         categoriesAction(entitlements)
     }
 
-    private func trackOpenURLAction(url: URL, buttonTitle: String) {
+    private func trackOpenURLAction(url: URL, buttonTitle: String, external: Bool) {
         let event = AppEvent.buttonNavigation(
             text: buttonTitle,
-            external: true,
+            external: external,
             url: url.absoluteString,
             section: "Driving"
         )
@@ -180,7 +180,9 @@ class DrivingLicenceViewModel: ObservableObject {
         let licenceSummaryViewModel = makeLicenceSummaryViewModel(for: drivingLicence)
         let drivingRecordViewModel = DrivingRecordViewModel(
             dvlaURLs: configService.dvlaUrls,
-            openURLAction: handleOpenURL(url:buttonTitle:)
+            openURLAction: { [weak self] url, buttonTitle in
+                self?.handleOpenURL(url: url, buttonTitle: buttonTitle, external: true)
+            }
         )
         let licenceCategoriesSectionViewModel = LicenceCategoriesSectionViewModel(
             action: { [weak self] buttonTitle in
@@ -204,7 +206,7 @@ class DrivingLicenceViewModel: ObservableObject {
             drivingLicence: drivingLicence,
             statusBuilder: LicenceStatusViewModelBuilder(urls: configService.dvlaUrls),
             openURLAction: { [weak self] url, buttonTitle in
-                self?.handleOpenURL(url: url, buttonTitle: buttonTitle)
+                self?.handleOpenURL(url: url, buttonTitle: buttonTitle, external: true)
             },
             menuSelectionAction: { [weak self] url in
                 self?.openURLAction(url)
@@ -229,7 +231,7 @@ class DrivingLicenceViewModel: ObservableObject {
             title: String(localized: .DVLA.licenceSummaryErrorTitle),
             markdownBody: errorBody,
             openURLAction: { [weak self] url in
-                self?.handleOpenURL(url: url, buttonTitle: buttonTitle)
+                self?.handleOpenURL(url: url, buttonTitle: buttonTitle, external: true)
             }
         )
     }
@@ -256,7 +258,7 @@ extension DrivingLicenceViewModel {
             body: String(localized: .DVLA.licenceNotAvailableBody),
             buttonTitle: buttonTitle,
             action: { [weak self] in
-                self?.handleOpenURL(url: url, buttonTitle: buttonTitle)
+                self?.handleOpenURL(url: url, buttonTitle: buttonTitle, external: false)
             }
         )
 
@@ -277,7 +279,7 @@ extension DrivingLicenceViewModel {
             body: body,
             buttonTitle: buttonTitle,
             action: { [weak self] in
-                self?.handleOpenURL(url: url, buttonTitle: buttonTitle)
+                self?.handleOpenURL(url: url, buttonTitle: buttonTitle, external: false)
             }
         )
 
@@ -312,7 +314,9 @@ extension DrivingLicenceViewModel {
         let disqualificationsLinkFooter: DisqualifiedNoticeViewModel.Footer = .link(
             title: buttonTitle,
             action: { [weak self] in
-                self?.handleOpenURL(url: disqualificationsUrl, buttonTitle: buttonTitle)
+                self?.handleOpenURL(url: disqualificationsUrl,
+                                    buttonTitle: buttonTitle,
+                                    external: false)
             }
         )
 
@@ -320,7 +324,8 @@ extension DrivingLicenceViewModel {
             title: buttonTitle,
             action: { [weak self] in
                 self?.handleOpenURL(url: disqualificationUntilTestUrl,
-                                    buttonTitle: buttonTitle)
+                                    buttonTitle: buttonTitle,
+                                    external: false)
             }
         )
 
