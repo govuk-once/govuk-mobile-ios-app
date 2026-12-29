@@ -138,12 +138,12 @@ enum LicenceStatusQualifier: String, Codable, Equatable {
 /// - `disqualifiedUntil` date
 ///
 enum DisqualificationKind: Equatable {
-    case fixedTerm(until: Date)                       // #1
-    case untilExtendedTestPassed(until: Date)         // #2
-    case untilExtendedTestPassedNoDate                // #3
-    case untilTestPassed(until: Date)                 // #4
-    case untilTestPassedNoDate                        // #5
-    case forLife                                      // #6
-    case shortPeriod(until: Date, daysRemaining: Int) // #7
-    case pendingSentence                              // #8
+    case fixedTerm(until: Date)
+    case untilExtendedTestPassed(until: Date)
+    case untilExtendedTestPassedNoDate
+    case untilTestPassed(until: Date)
+    case untilTestPassedNoDate
+    case forLife
+    case shortPeriod(until: Date, daysRemaining: Int)
+    case pendingSentence
 }
