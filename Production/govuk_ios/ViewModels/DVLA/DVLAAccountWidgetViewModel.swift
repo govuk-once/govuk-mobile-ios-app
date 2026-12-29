@@ -92,8 +92,8 @@ class DVLAAccountWidgetViewModel: ObservableObject {
                 dvlaService: dvlaService,
                 configService: configService,
                 categoriesAction: actions.categoriesAction,
-                // TODO: GOVUKAPP-4520 - Confirm whether notice-state links should open in-app or externally;
-                // swap openInAppURLAction for openURLAction here to revert to external browser.
+                // GOVUKAPP-4520 - swap openInAppURLAction for openURLAction here to
+                //                 open links in external browser.
                 openURLAction: actions.openInAppURLAction
             )
             let accountSummaryViewModel = DVLAAccountSummaryViewModel(
