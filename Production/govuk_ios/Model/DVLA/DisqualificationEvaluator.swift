@@ -43,8 +43,12 @@ enum DisqualificationEvaluator {
         }
     }
 
-    /// Returns a representative `(statusQualifier, disqualifiedUntil)` pair that
-    /// produces `kind` when evaluated at `now` using `calendar`.
+    /// Returns representative `DisqualificationInputs` that evaluate to `kind` at `now`
+    /// using `calendar`.
+    ///
+    /// - Note: Date-bearing cases pass their `until` date through unchanged, so round-trip
+    ///   evaluation only reproduces `kind` when `until` is active as of `now` (and, for
+    ///   `.shortPeriod`, matches `daysRemaining` whole days from `now` in `calendar`).
     static func inputs(
         for kind: DisqualificationKind,
         now: Date = .now,
@@ -76,8 +80,21 @@ enum DisqualificationEvaluator {
         }
     }
 
-    /// Returns `disqualifiedUntil` if it is active as of `now` (inclusive of `now`'s calendar day),
-    /// or `nil` if absent or already expired before `now`'s day.
+    /// Returns the end date of a disqualification if it is still active as of `now`.
+    /// Returns `nil` if `disqualifiedUntil` is `nil` or the disqualification is no longer active.
+    ///
+    /// A disqualification is considered active when:
+    /// - `disqualifiedUntil` is non-`nil`.
+    /// - `disqualifiedUntil` is today or in the future, according to `calendar`.
+    ///
+    /// Time-of-day components are ignored, so it remains active for the entire day of
+    ///   `disqualifiedUntil` and becomes inactive at the start of the following day.
+    ///
+    /// - Parameters:
+    ///   - disqualifiedUntil: The date the disqualification ends, if any.
+    ///   - now: The reference date to evaluate against. Defaults to `.now`.
+    ///   - calendar: The calendar defining day boundaries. Defaults to `.dvla`.
+    /// - Returns: The original `disqualifiedUntil` date if it is still active; otherwise, `nil`.
     static func endDateOfActiveDisqualification(
         disqualifiedUntil: Date?,
         now: Date = .now,
@@ -91,6 +108,7 @@ enum DisqualificationEvaluator {
     }
 }
 
+/// Raw licence fields used to evaluate a `DisqualificationKind`.
 struct DisqualificationInputs: Equatable {
     let statusQualifier: LicenceStatusQualifier?
     let disqualifiedUntil: Date?
