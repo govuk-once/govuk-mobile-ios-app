@@ -171,7 +171,9 @@ struct DrivingLicenceNoticeActionButton: View {
                 and restrictions that apply to you
                 """,
             buttonTitle: "Driver and vehicles account",
-            action: {}
+            action: {
+                /* no-op */
+            }
         ))
     )
 }
@@ -185,7 +187,9 @@ struct DrivingLicenceNoticeActionButton: View {
                 information on whether you can apply for a new licence.
                 """,
             buttonTitle: "Check if you can reapply",
-            action: {}
+            action: {
+                /* no-op */
+            }
         ))
     )
 }

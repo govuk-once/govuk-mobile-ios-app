@@ -28,7 +28,9 @@ import SwiftUI
                   """,
                     footer: .link(
                         title: "Check your disqualification details",
-                        action: {}
+                        action: {
+                            /* no-op */
+                        }
                     )
                 )
             )
@@ -62,7 +64,9 @@ import SwiftUI
                     """,
                     footer: .link(
                         title: "Check your disqualification details",
-                        action: {}
+                        action: {
+                            /* no-op */
+                        }
                     )
                 )
             )
@@ -99,7 +103,9 @@ import SwiftUI
                   """,
             footer: .link(
                 title: "Check your disqualification details",
-                action: {}
+                action: {
+                    /* no-op */
+                }
             )
         )
     )
