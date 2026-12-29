@@ -145,7 +145,7 @@ struct DrivingLicenceViewModelTests {
 
     @Test
     func viewDidAppear_fetchLicenceFailure_licenceNotAvailable_createsNoticeViewModel() async throws {
-        let mockDriverDetailsURLString = "https://driver-and-vehicles-account.service.gov.uk/"
+        let mockDriverDetailsURLString = "https://www.gov.uk/driver-details"
         mockDvlaService._stubbedFetchDrivingLicenceResult = .failure(.notAvailable())
         mockConfigService._dvlaUrls = .arrange(account: mockDriverDetailsURLString)
         let sut = makeSUT()
@@ -175,7 +175,7 @@ struct DrivingLicenceViewModelTests {
         func viewDidAppear_fetchLicenceSuccess_unavailableStatusQualifier_createsNotAvailableNoticeViewModel(
             statusQualifier: LicenceStatusQualifier
         ) async throws {
-            let mockDriverDetailsURLString = "https://driver-and-vehicles-account.service.gov.uk/"
+            let mockDriverDetailsURLString = "https://www.gov.uk/driver-details"
             mockDvlaService._stubbedFetchDrivingLicenceResult = .success(
                 .arrange(licenceStatus: .valid, statusQualifier: statusQualifier)
             )
