@@ -24,6 +24,15 @@ class DrivingLicenceViewModel: ObservableObject {
     private let openURLAction: (URL) -> Void
     private let categoriesAction: ([Entitlement]) -> Void
 
+    private var noticeStateFactory: DrivingLicenceNoticeStateFactory {
+        DrivingLicenceNoticeStateFactory(
+            dvlaURLs: configService.dvlaUrls,
+            openURLAction: { [weak self] url, buttonTitle, external in
+                self?.handleOpenURL(url: url, buttonTitle: buttonTitle, external: external)
+            }
+        )
+    }
+
     init(viewState: ViewState = .loading,
          analyticsService: AnalyticsServiceInterface,
          dvlaService: DVLAServiceInterface,
@@ -71,7 +80,7 @@ class DrivingLicenceViewModel: ObservableObject {
     /// 2. Evaluates `licenceStatus` to load the licence or display the matching notice state.
     private func handleSuccessfulFetch(of drivingLicence: DrivingLicence) {
         if hasUnavailableStatusQualifier(for: drivingLicence) {
-            viewState = .notice(licenceNotAvailableNoticeState)
+            viewState = .notice(noticeStateFactory.notAvailable)
             hasLoadedLicence = true
             return
         }
@@ -80,24 +89,24 @@ class DrivingLicenceViewModel: ObservableObject {
         case .valid, .expired:
             viewState = .loaded(makeLoadedState(for: drivingLicence))
         case .exchanged, .surrendered, .surrenderedVoluntarily, .surrenderedForMedicalReasons:
-            viewState = .notice(licenceNotFoundNoticeState)
+            viewState = .notice(noticeStateFactory.notFound)
         case .disqualified:
             let kind = DisqualificationEvaluator.disqualificationKind(
                 statusQualifier: drivingLicence.statusQualifier,
                 disqualifiedUntil: drivingLicence.disqualifiedUntil,
             )
             if let kind {
-                viewState = .notice(licenceDisqualifiedNoticeState(for: kind))
+                viewState = .notice(noticeStateFactory.disqualified(for: kind))
             } else {
-                viewState = .notice(licenceNotAvailableNoticeState)
+                viewState = .notice(noticeStateFactory.notAvailable)
             }
         case .revoked,
              .refused,
              .refusedForMedicalReasons,
              .unknown:
-            viewState = .notice(licenceNotAvailableNoticeState)
+            viewState = .notice(noticeStateFactory.notAvailable)
         case .revokedForMedicalReasons:
-            viewState = .notice(licenceRevokedMedicalNoticeState)
+            viewState = .notice(noticeStateFactory.revokedMedical)
         }
         hasLoadedLicence = true
     }
@@ -106,10 +115,10 @@ class DrivingLicenceViewModel: ObservableObject {
         switch error {
         case .notFound:
             hasLoadedLicence = true
-            viewState = .notice(licenceNotFoundNoticeState)
+            viewState = .notice(noticeStateFactory.notFound)
         case .notAvailable:
             hasLoadedLicence = true
-            viewState = .notice(licenceNotAvailableNoticeState)
+            viewState = .notice(noticeStateFactory.notAvailable)
         case .networkUnavailable, .serviceUnavailable, .unrecognisedAPIError, .decodingError:
             viewState = .error(drivingLicenceErrorViewModel)
         }
@@ -224,8 +233,9 @@ class DrivingLicenceViewModel: ObservableObject {
         let buttonTitle = String(localized: .DVLA.licenceSummaryErrorButtonTitle)
         let errorBody = String(
             localized: .DVLA.licenceSummaryErrorBody(
-            buttonTitle: buttonTitle,
-            url: url.absoluteString)
+                buttonTitle: buttonTitle,
+                url: url.absoluteString
+            )
         )
         return InlineActionErrorViewModel(
             title: String(localized: .DVLA.licenceSummaryErrorTitle),
@@ -235,168 +245,4 @@ class DrivingLicenceViewModel: ObservableObject {
             }
         )
     }
-}
-
-// MARK: - DrivingLicenceNoticeState factory methods
-
-extension DrivingLicenceViewModel {
-    private var licenceNotFoundNoticeState: DrivingLicenceNoticeState {
-        let viewModel = NotFoundNoticeViewModel(
-            title: String(localized: .DVLA.licenceNotFoundTitle),
-            body: String(localized: .DVLA.licenceNotFoundBody)
-        )
-
-        return .notFound(viewModel)
-    }
-
-    private var licenceNotAvailableNoticeState: DrivingLicenceNoticeState {
-        let buttonTitle = String(localized: .DVLA.licenceNotAvailableButtonTitle)
-        let url = configService.dvlaUrls?.driverDetails ?? Constants.API.defaultDvlaDriverDetailsUrl
-
-        let viewModel = NotAvailableNoticeViewModel(
-            title: String(localized: .DVLA.licenceNotAvailableTitle),
-            body: String(localized: .DVLA.licenceNotAvailableBody),
-            buttonTitle: buttonTitle,
-            action: { [weak self] in
-                self?.handleOpenURL(url: url, buttonTitle: buttonTitle, external: false)
-            }
-        )
-
-        return .notAvailable(viewModel)
-    }
-
-    private var licenceRevokedMedicalNoticeState: DrivingLicenceNoticeState {
-        let buttonTitle = String(localized: .DVLA.licenceCheckIfYouCanReapplyButtonTitle)
-        let url = configService.dvlaUrls?.reapplyForLicenceHealthCondition
-                    ?? Constants.API.defaultLicenceHealthConditionURL
-        let body = [
-            String(localized: .DVLA.licenceHasBeenCancelledByDVLA),
-            String(localized: .DVLA.licenceCheckWebsiteIfYouCanReapply)
-        ].joined(separator: "\n\n")
-
-        let viewModel = RevokedForMedicalReasonsNoticeViewModel(
-            title: String(localized: .DVLA.revokedTitle),
-            body: body,
-            buttonTitle: buttonTitle,
-            action: { [weak self] in
-                self?.handleOpenURL(url: url, buttonTitle: buttonTitle, external: false)
-            }
-        )
-
-        return .revokedForMedicalReasons(viewModel)
-    }
-
-    // swiftlint:disable function_body_length
-    /// Builds a disqualified ``DrivingLicenceNoticeState`` view model for the given disqualification kind.
-    ///
-    /// Resolves localized copy, optional formatted end-date rows (`DateFormatter.dvlaAccount`), and
-    /// footer content from `kind`:
-    /// - Link footers invoke `openURLAction` using `configService.dvlaUrls` with fallbacks to
-    ///   `Constants.API.defaultDvlaDisqualificationsUrl` (fixed-term, life, pending sentence) or
-    ///   `Constants.API.defaultDvlaDisqualificationUntilTestUrl` (extended/standard test cases).
-    /// - ``DisqualificationKind/shortPeriod(until:daysRemaining:)`` uses a status-text footer with
-    ///   the remaining days instead of a link.
-    ///
-    /// - Parameter kind: The disqualification variant to present.
-    /// - Returns: A ``DrivingLicenceNoticeState/disqualified(_:)`` state wrapping the constructed
-    ///   ``DisqualifiedNoticeViewModel``.
-    private func licenceDisqualifiedNoticeState(
-        for kind: DisqualificationKind
-    ) -> DrivingLicenceNoticeState {
-        let title = String(localized: .DVLA.licenceDisqualifiedTitle)
-        let dateLabel = String(localized: .DVLA.licenceDisqualifiedDateLabel)
-        let buttonTitle = String(localized: .DVLA.licenceDisqualifiedButtonTitle)
-        let disqualificationsUrl = configService.dvlaUrls?.disqualifications
-        ?? Constants.API.defaultDvlaDisqualificationsUrl
-        let disqualificationUntilTestUrl = configService.dvlaUrls?.disqualificationUntilTest
-        ?? Constants.API.defaultDvlaDisqualificationUntilTestUrl
-
-        let disqualificationsLinkFooter: DisqualifiedNoticeViewModel.Footer = .link(
-            title: buttonTitle,
-            action: { [weak self] in
-                self?.handleOpenURL(url: disqualificationsUrl,
-                                    buttonTitle: buttonTitle,
-                                    external: false)
-            }
-        )
-
-        let disqualificationUntilTestLinkFooter: DisqualifiedNoticeViewModel.Footer = .link(
-            title: buttonTitle,
-            action: { [weak self] in
-                self?.handleOpenURL(url: disqualificationUntilTestUrl,
-                                    buttonTitle: buttonTitle,
-                                    external: false)
-            }
-        )
-
-        func makeDateRow(_ date: Date) -> DisqualifiedNoticeViewModel.DateRow {
-            .init(
-                label: dateLabel,
-                formattedDate: DateFormatter.dvlaAccount.string(from: date)
-            )
-        }
-
-        let viewModel: DisqualifiedNoticeViewModel = switch kind {
-        case .fixedTerm(let until):
-            DisqualifiedNoticeViewModel(
-                title: title,
-                dateRow: makeDateRow(until),
-                body: String(localized: .DVLA.licenceDisqualifiedBodyFixedTerm),
-                footer: disqualificationsLinkFooter
-            )
-        case .untilExtendedTestPassed(let until):
-            DisqualifiedNoticeViewModel(
-                title: title,
-                dateRow: makeDateRow(until),
-                body: String(localized: .DVLA.licenceDisqualifiedBodyUETPWithDate),
-                footer: disqualificationUntilTestLinkFooter
-            )
-        case .untilExtendedTestPassedNoDate:
-            DisqualifiedNoticeViewModel(
-                title: title,
-                dateRow: nil,
-                body: String(localized: .DVLA.licenceDisqualifiedBodyUETPNoDate),
-                footer: disqualificationUntilTestLinkFooter
-            )
-        case .untilTestPassed(let until):
-            DisqualifiedNoticeViewModel(
-                title: title,
-                dateRow: makeDateRow(until),
-                body: String(localized: .DVLA.licenceDisqualifiedBodyUTPWithDate),
-                footer: disqualificationUntilTestLinkFooter
-            )
-        case .untilTestPassedNoDate:
-            DisqualifiedNoticeViewModel(
-                title: title,
-                dateRow: nil,
-                body: String(localized: .DVLA.licenceDisqualifiedBodyUTPNoDate),
-                footer: disqualificationUntilTestLinkFooter
-            )
-        case .forLife:
-            DisqualifiedNoticeViewModel(
-                title: title,
-                dateRow: nil,
-                body: String(localized: .DVLA.licenceDisqualifiedBodyForLife),
-                footer: disqualificationsLinkFooter
-            )
-        case .shortPeriod(let until, let daysRemaining):
-            DisqualifiedNoticeViewModel(
-                title: title,
-                dateRow: makeDateRow(until),
-                body: String(localized: .DVLA.licenceDisqualifiedBodyShortPeriod),
-                footer: .statusText(
-                    String(localized: .DVLA.licenceDisqualifiedDaysRemaining(daysRemaining))
-                )
-            )
-        case .pendingSentence:
-            DisqualifiedNoticeViewModel(
-                title: title,
-                dateRow: nil,
-                body: String(localized: .DVLA.licenceDisqualifiedBodyPendingSentence),
-                footer: disqualificationsLinkFooter
-            )
-        }
-        return .disqualified(viewModel)
-    }
-    // swiftlint:enable function_body_length
 }
