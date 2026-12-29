@@ -1,6 +1,39 @@
 {
   "sourceLanguage" : "en-GB",
   "strings" : {
+    "benefitCardNoUpcomingPayments" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No upcoming payments"
+          }
+        }
+      }
+    },
+    "benefitCardToBeConfirmed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To be confirmed"
+          }
+        }
+      }
+    },
+    "benefitCardToBeConfirmedDetail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your amount will show 3 working days before payment."
+          }
+        }
+      }
+    },
     "dwpAccountLinkCardSubtitle" : {
       "extractionState" : "manual",
       "localizations" : {

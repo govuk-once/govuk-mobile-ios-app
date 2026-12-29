@@ -1,8 +1,7 @@
 import Foundation
 
 protocol BenefitsServiceInterface {
-    func fetchUpcomingPayments() async throws -> [BenefitsAwardDetailsResponse.Payment]
-    func fetchPaymentHistory() async throws -> [BenefitsPaymentsQueryResponse.Payment]
+    func fetchPayments(scenario: String?) async throws -> [BenefitsPaymentsQueryResponse.Payment]
     func fetchBenefitTypes() async throws -> [BenefitTypesResponse.BenefitType]
     func fetchPersonalDetails() async throws -> BenefitsPersonalDetails
 }
@@ -14,12 +13,8 @@ struct BenefitsService: BenefitsServiceInterface {
         self.dwpServiceClient = dwpServiceClient
     }
 
-    func fetchUpcomingPayments() async throws -> [BenefitsAwardDetailsResponse.Payment] {
-        try await dwpServiceClient.fetchAwardDetails().get().upcoming.data
-    }
-
-    func fetchPaymentHistory() async throws -> [BenefitsPaymentsQueryResponse.Payment] {
-        try await dwpServiceClient.fetchPaymentsQuery().get().payments
+    func fetchPayments(scenario: String?) async throws -> [BenefitsPaymentsQueryResponse.Payment] {
+        try await dwpServiceClient.fetchPaymentsQuery(scenario: scenario).get().payments
     }
 
     func fetchBenefitTypes() async throws -> [BenefitTypesResponse.BenefitType] {

@@ -10,12 +10,14 @@ extension BenefitsPaymentsQueryResponse.Payment {
     static func arrange(benefitShortName: String = "SP",
                         benefitName: String = "State Pension",
                         amount: Decimal = 500,
+                        status: String = "ISS",
                         dueDate: String = "2026-10-11",
                         translatedDueDate: String = "11 October 2026") -> Self {
         .init(
             benefitShortName: benefitShortName,
             benefitName: benefitName,
             amount: amount,
+            status: status,
             dueDate: dueDate,
             translatedDueDate: translatedDueDate
         )
@@ -50,8 +52,20 @@ extension BenefitsPaymentsQueryResponse.Payment {
     }
 }
 
+extension BenefitsPaymentsQueryResponse.Payment {
+    static var arrangeUpcoming: [Self] {
+        [
+            .arrange(benefitShortName: "DLA", benefitName: "Disability Living Allowance",
+                     dueDate: "2026-12-14", translatedDueDate: "14 December 2026"),
+            .arrange(status: "PEN", dueDate: "2026-12-20", translatedDueDate: "20 December 2026"),
+            .arrange(benefitShortName: "ESA", benefitName: "Employment and Support Allowance",
+                     dueDate: "2027-01-05", translatedDueDate: "5 January 2027")
+        ]
+    }
+}
+
 extension BenefitsPaymentsQueryResponse {
-    static func arrange(payments: [Payment] = Payment.arrangeHistory) -> Self {
+    static func arrange(payments: [Payment] = Payment.arrangeHistory + Payment.arrangeUpcoming) -> Self {
         .init(payments: payments)
     }
 }

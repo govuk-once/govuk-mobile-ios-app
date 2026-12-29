@@ -11,7 +11,7 @@ enum DWPServiceError: Error, Equatable {
 
 protocol DWPServiceClientInterface {
     func fetchAwardDetails() async -> DWPResult<BenefitsAwardDetailsResponse>
-    func fetchPaymentsQuery() async -> DWPResult<BenefitsPaymentsQueryResponse>
+    func fetchPaymentsQuery(scenario: String?) async -> DWPResult<BenefitsPaymentsQueryResponse>
     func fetchCoreBio() async -> DWPResult<BenefitsCoreBioResponse>
     func fetchNINO() async -> DWPResult<BenefitsNINOResponse>
     func fetchResidency() async -> DWPResult<BenefitsResidencyResponse>
@@ -40,8 +40,8 @@ struct DWPServiceClient: DWPServiceClientInterface {
         await decode(.dwpAwardDetails)
     }
 
-    func fetchPaymentsQuery() async -> DWPResult<BenefitsPaymentsQueryResponse> {
-        await decode(.dwpPaymentsQuery)
+    func fetchPaymentsQuery(scenario: String?) async -> DWPResult<BenefitsPaymentsQueryResponse> {
+        await decode(.dwpPaymentsQuery(scenario: scenario))
     }
 
     func fetchCoreBio() async -> DWPResult<BenefitsCoreBioResponse> {

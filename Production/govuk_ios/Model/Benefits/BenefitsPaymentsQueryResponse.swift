@@ -15,8 +15,13 @@ struct BenefitsPaymentsQueryResponse: Decodable {
         let benefitShortName: String
         let benefitName: String
         let amount: Decimal
+        let status: String
         let dueDate: String
         let translatedDueDate: String
+
+        var isPending: Bool {
+            status == "PEN"
+        }
     }
 }
 
@@ -25,6 +30,7 @@ extension BenefitsPaymentsQueryResponse.Payment: Decodable {
         case benefitShortName
         case benefitName
         case amount
+        case status
         case dueDate
     }
 
@@ -32,8 +38,9 @@ extension BenefitsPaymentsQueryResponse.Payment: Decodable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         benefitShortName = try container.decode(String.self, forKey: .benefitShortName)
         benefitName = try container.decode(String.self, forKey: .benefitName)
+        status = try container.decode(String.self, forKey: .status)
         dueDate = try container.decode(String.self, forKey: .dueDate)
-        translatedDueDate = DateFormatter.dwpDisplayDate(fromISODate: dueDate)
+        translatedDueDate = DWPDateFormatter.displayDate(fromISODate: dueDate)
         let amountString = try container.decode(String.self, forKey: .amount)
         guard let amount = Decimal(
             string: amountString,

@@ -18,7 +18,7 @@ extension BenefitsPersonalDetails {
             fullName: [coreBio.firstName, coreBio.middleName, coreBio.lastName]
                 .filter { !$0.isEmpty }
                 .joined(separator: " "),
-            dateOfBirth: DateFormatter.dwpDisplayDate(fromISODate: coreBio.dob),
+            dateOfBirth: DWPDateFormatter.displayDate(fromISODate: coreBio.dob),
             nationalInsuranceNumber: nino.identifier,
             homeAddress: [
                 residency.addressLine1,

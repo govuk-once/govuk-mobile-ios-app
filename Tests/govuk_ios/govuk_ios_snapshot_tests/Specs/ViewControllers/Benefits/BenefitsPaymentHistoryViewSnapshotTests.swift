@@ -41,6 +41,7 @@ class BenefitsPaymentHistoryViewSnapshotTests: SnapshotTestCase {
                 benefitShortName: "JSA",
                 benefitName: "Jobseeker's Allowance",
                 amount: 90.5,
+                status: "ISS",
                 dueDate: "2026-01-01",
                 translatedDueDate: "Payment \($0)"
             )
@@ -90,7 +91,8 @@ class BenefitsPaymentHistoryViewSnapshotTests: SnapshotTestCase {
             benefitsService: BenefitsService(
                 dwpServiceClient: MockDWPServiceClient.arranged
             ),
-            paymentHistoryAction: { paymentHistory = $0 }
+            paymentHistoryAction: { paymentHistory = $0 },
+            now: { DWPDateFormatter.date(fromISODate: "2026-12-07")!.addingTimeInterval(12 * 60 * 60) }
         )
         await containerViewModel.loadBenefits()
         let card = try XCTUnwrap(

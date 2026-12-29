@@ -5,7 +5,7 @@ struct BenefitsSummaryCard: Identifiable {
     let title: String
     let shortName: String
     let frequency: String
-    let amount: String
-    let nextPaymentText: String
+    let paymentHeadline: String
+    let paymentDetail: String?
     let category: BenefitsTab
 }

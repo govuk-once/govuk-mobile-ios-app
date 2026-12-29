@@ -26,8 +26,8 @@ final class MockDWPServiceClient: DWPServiceClientInterface {
         record("awardDetails", returning: _stubbedAwardDetailsResult)
     }
 
-    func fetchPaymentsQuery() async -> DWPResult<BenefitsPaymentsQueryResponse> {
-        record("paymentsQuery", returning: _stubbedPaymentsQueryResult)
+    func fetchPaymentsQuery(scenario: String?) async -> DWPResult<BenefitsPaymentsQueryResponse> {
+        record("paymentsQuery:\(scenario ?? "nil")", returning: _stubbedPaymentsQueryResult)
     }
 
     func fetchCoreBio() async -> DWPResult<BenefitsCoreBioResponse> {
