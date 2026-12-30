@@ -14,6 +14,7 @@ struct DrivingLicence: Codable {
     let tokenValidToDate: Date?
     let licenceStatus: DrivingLicenceStatus
     let statusQualifier: LicenceStatusQualifier?
+    let disqualifiedUntil: Date?
     let entitlements: [Entitlement]
 
     enum CodingKeys: String, CodingKey {
@@ -26,6 +27,7 @@ struct DrivingLicence: Codable {
         case tokenValidToDate = "tokenValidToDate"
         case licenceStatus = "licenceStatus"
         case statusQualifier = "statusQualifier"
+        case disqualifiedUntil = "disqualifiedUntil"
         case entitlements = "entitlements"
     }
 }
@@ -125,4 +127,23 @@ enum LicenceStatusQualifier: String, Codable, Equatable {
         let rawValue = try container.decode(String.self)
         self = LicenceStatusQualifier(rawValue: rawValue) ?? .unknown
     }
+}
+
+/// Represents the specific kind of Licence Disqualification.
+///
+/// This type is used to select the appropriate notice view content.
+///
+/// Derived from a `DrivingLicence`'s:
+/// - `statusQualifier`
+/// - `disqualifiedUntil` date
+///
+enum DisqualificationKind: Equatable {
+    case fixedTerm(until: Date)
+    case untilExtendedTestPassed(until: Date)
+    case untilExtendedTestPassedNoDate
+    case untilTestPassed(until: Date)
+    case untilTestPassedNoDate
+    case forLife
+    case shortPeriod(until: Date, daysRemaining: Int)
+    case pendingSentence
 }

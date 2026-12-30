@@ -90,13 +90,13 @@ struct DrivingLicenceViewModelTests {
         )
         let sut = makeSUT()
         await sut.viewDidAppear()
-        var licenceNoticeViewModel: DrivingLicenceNoticeViewModel?
-        if case .notice(let notice) = sut.viewState {
-            licenceNoticeViewModel = notice
+        var noticeViewModel: NotFoundNoticeViewModel?
+        if case .notice(.notFound(let vm)) = sut.viewState {
+            noticeViewModel = vm
         }
-        let unwrappedLicenceNoticeViewModel = try #require(licenceNoticeViewModel)
-        #expect(unwrappedLicenceNoticeViewModel.title == String(localized: .DVLA.licenceNotFoundTitle))
-        #expect(unwrappedLicenceNoticeViewModel.body == String(localized: .DVLA.licenceNotFoundBody))
+        let unwrapped = try #require(noticeViewModel)
+        #expect(unwrapped.title == String(localized: .DVLA.licenceNotFoundTitle))
+        #expect(unwrapped.body == String(localized: .DVLA.licenceNotFoundBody))
     }
 
     @Test
@@ -106,13 +106,13 @@ struct DrivingLicenceViewModelTests {
         )
         let sut = makeSUT()
         await sut.viewDidAppear()
-        var licenceNoticeViewModel: DrivingLicenceNoticeViewModel?
-        if case .notice(let notice) = sut.viewState {
-            licenceNoticeViewModel = notice
+        var noticeViewModel: NotAvailableNoticeViewModel?
+        if case .notice(.notAvailable(let vm)) = sut.viewState {
+            noticeViewModel = vm
         }
-        let unwrappedLicenceNoticeViewModel = try #require(licenceNoticeViewModel)
-        #expect(unwrappedLicenceNoticeViewModel.title == String(localized: .DVLA.licenceNotAvailableTitle))
-        #expect(unwrappedLicenceNoticeViewModel.body == String(localized: .DVLA.licenceNotAvailableBody))
+        let unwrapped = try #require(noticeViewModel)
+        #expect(unwrapped.title == String(localized: .DVLA.licenceNotAvailableTitle))
+        #expect(unwrapped.body == String(localized: .DVLA.licenceNotAvailableBody))
     }
 
     @Test
@@ -138,29 +138,32 @@ struct DrivingLicenceViewModelTests {
         #expect(trackedEvent.name == "Navigation")
         #expect(trackedEvent.params?["text"] as? String == expectedButtonTitle)
         #expect(trackedEvent.params?["url"] as? String == mockDriverDetailsURLString)
+        #expect(trackedEvent.params?["external"] as? Bool == true)
         #expect(trackedEvent.params?["section"] as? String == "Driving")
         #expect(trackedEvent.params?["type"] as? String == "Button")
     }
 
     @Test
     func viewDidAppear_fetchLicenceFailure_licenceNotAvailable_createsNoticeViewModel() async throws {
-        let mockDriverDetailsURLString = "https://driver-and-vehicles-account.service.gov.uk/"
+        let mockDriverDetailsURLString = "https://www.gov.uk/driver-details"
         mockDvlaService._stubbedFetchDrivingLicenceResult = .failure(.notAvailable())
         mockConfigService._dvlaUrls = .arrange(account: mockDriverDetailsURLString)
         let sut = makeSUT()
         await sut.viewDidAppear()
-        var licenceNoticeViewModel: DrivingLicenceNoticeViewModel?
-        if case .notice(let notice) = sut.viewState {
-            licenceNoticeViewModel = notice
+        var noticeViewModel: NotAvailableNoticeViewModel?
+        if case .notice(.notAvailable(let vm)) = sut.viewState {
+            noticeViewModel = vm
         }
-        #expect(licenceNoticeViewModel?.title == String(localized: .DVLA.licenceNotAvailableTitle))
-        #expect(licenceNoticeViewModel?.body == String(localized: .DVLA.licenceNotAvailableBody))
+        let unwrapped = try #require(noticeViewModel)
+        #expect(unwrapped.title == String(localized: .DVLA.licenceNotAvailableTitle))
+        #expect(unwrapped.body == String(localized: .DVLA.licenceNotAvailableBody))
 
-        licenceNoticeViewModel?.action?.handler()
+        unwrapped.action()
         let trackedEvent = try #require(mockAnalyticsService._trackedEvents.first)
         #expect(trackedEvent.name == "Navigation")
         #expect(trackedEvent.params?["text"] as? String == String(localized: .DVLA.licenceNotAvailableButtonTitle))
         #expect(trackedEvent.params?["url"] as? String == mockDriverDetailsURLString)
+        #expect(trackedEvent.params?["external"] as? Bool == false)
         #expect(trackedEvent.params?["section"] as? String == "Driving")
         #expect(trackedEvent.params?["type"] as? String == "Button")
     }
@@ -172,7 +175,7 @@ struct DrivingLicenceViewModelTests {
         func viewDidAppear_fetchLicenceSuccess_unavailableStatusQualifier_createsNotAvailableNoticeViewModel(
             statusQualifier: LicenceStatusQualifier
         ) async throws {
-            let mockDriverDetailsURLString = "https://driver-and-vehicles-account.service.gov.uk/"
+            let mockDriverDetailsURLString = "https://www.gov.uk/driver-details"
             mockDvlaService._stubbedFetchDrivingLicenceResult = .success(
                 .arrange(licenceStatus: .valid, statusQualifier: statusQualifier)
             )
@@ -181,19 +184,20 @@ struct DrivingLicenceViewModelTests {
 
             await sut.viewDidAppear()
 
-            var licenceNoticeViewModel: DrivingLicenceNoticeViewModel?
-            if case .notice(let notice) = sut.viewState {
-                licenceNoticeViewModel = notice
+            var noticeViewModel: NotAvailableNoticeViewModel?
+            if case .notice(.notAvailable(let vm)) = sut.viewState {
+                noticeViewModel = vm
             }
-            let unwrappedNotice = try #require(licenceNoticeViewModel)
-            #expect(unwrappedNotice.title == String(localized: .DVLA.licenceNotAvailableTitle))
-            #expect(unwrappedNotice.body == String(localized: .DVLA.licenceNotAvailableBody))
+            let unwrapped = try #require(noticeViewModel)
+            #expect(unwrapped.title == String(localized: .DVLA.licenceNotAvailableTitle))
+            #expect(unwrapped.body == String(localized: .DVLA.licenceNotAvailableBody))
 
-            unwrappedNotice.action?.handler()
+            unwrapped.action()
             let trackedEvent = try #require(mockAnalyticsService._trackedEvents.first)
             #expect(trackedEvent.name == "Navigation")
             #expect(trackedEvent.params?["text"] as? String == String(localized: .DVLA.licenceNotAvailableButtonTitle))
             #expect(trackedEvent.params?["url"] as? String == mockDriverDetailsURLString)
+            #expect(trackedEvent.params?["external"] as? Bool == false)
             #expect(trackedEvent.params?["section"] as? String == "Driving")
             #expect(trackedEvent.params?["type"] as? String == "Button")
         }
@@ -241,17 +245,17 @@ struct DrivingLicenceViewModelTests {
     }
 
     @Test
-    func viewDidAppear_fetchLicenceFailure_licenceNotFound_createsNoticeViewModel() async {
+    func viewDidAppear_fetchLicenceFailure_licenceNotFound_createsNoticeViewModel() async throws {
         mockDvlaService._stubbedFetchDrivingLicenceResult = .failure(.notFound())
         let sut = makeSUT()
         await sut.viewDidAppear()
-        var licenceNoticeViewModel: DrivingLicenceNoticeViewModel?
-        if case .notice(let notice) = sut.viewState {
-            licenceNoticeViewModel = notice
+        var noticeViewModel: NotFoundNoticeViewModel?
+        if case .notice(.notFound(let vm)) = sut.viewState {
+            noticeViewModel = vm
         }
-        #expect(licenceNoticeViewModel?.title == String(localized: .DVLA.licenceNotFoundTitle))
-        #expect(licenceNoticeViewModel?.body == String(localized: .DVLA.licenceNotFoundBody))
-        #expect(licenceNoticeViewModel?.action == nil)
+        let unwrapped = try #require(noticeViewModel)
+        #expect(unwrapped.title == String(localized: .DVLA.licenceNotFoundTitle))
+        #expect(unwrapped.body == String(localized: .DVLA.licenceNotFoundBody))
     }
 
     @Test
@@ -334,11 +338,11 @@ extension DrivingLicenceViewModelTests {
 
         await sut.viewDidAppear()
 
-        var licenceNoticeViewModel: DrivingLicenceNoticeViewModel?
-        if case .notice(let notice) = sut.viewState {
-            licenceNoticeViewModel = notice
+        var noticeViewModel: RevokedForMedicalReasonsNoticeViewModel?
+        if case .notice(.revokedForMedicalReasons(let vm)) = sut.viewState {
+            noticeViewModel = vm
         }
-        let unwrappedLicenceNoticeViewModel = try #require(licenceNoticeViewModel)
+        let unwrapped = try #require(noticeViewModel)
         let expectedBody = [
             String(localized: .DVLA.licenceHasBeenCancelledByDVLA),
             String(localized: .DVLA.licenceCheckWebsiteIfYouCanReapply)
@@ -346,18 +350,105 @@ extension DrivingLicenceViewModelTests {
         let expectedButtonTitle = String(localized: .DVLA.licenceCheckIfYouCanReapplyButtonTitle)
         let expectedURL = Constants.API.defaultLicenceHealthConditionURL
 
-        #expect(unwrappedLicenceNoticeViewModel.title == String(localized: .DVLA.revokedTitle))
-        #expect(unwrappedLicenceNoticeViewModel.titleStyle == .inverted)
-        #expect(unwrappedLicenceNoticeViewModel.body == expectedBody)
-        #expect(unwrappedLicenceNoticeViewModel.action?.buttonTitle == expectedButtonTitle)
+        #expect(unwrapped.title == String(localized: .DVLA.revokedTitle))
+        #expect(unwrapped.body == expectedBody)
+        #expect(unwrapped.buttonTitle == expectedButtonTitle)
 
-        unwrappedLicenceNoticeViewModel.action?.handler()
+        unwrapped.action()
 
         #expect(openedURL == expectedURL)
         let trackedEvent = try #require(mockAnalyticsService._trackedEvents.first)
         #expect(trackedEvent.name == "Navigation")
         #expect(trackedEvent.params?["text"] as? String == expectedButtonTitle)
         #expect(trackedEvent.params?["url"] as? String == expectedURL.absoluteString)
+        #expect(trackedEvent.params?["external"] as? Bool == false)
+        #expect(trackedEvent.params?["section"] as? String == "Driving")
+        #expect(trackedEvent.params?["type"] as? String == "Button")
+    }
+
+    @Test
+    func viewDidAppear_fetchLicenceSuccess_licenceStatusDisqualified_withDate_createsDisqualifiedNoticeWithDate() async throws {
+        let daysUntilExpiry = 30
+        let disqualifiedUntilDate = Date.arrange(daysFromNow: daysUntilExpiry)
+        let mockDriverDetailsURLString = "https://dvla.gov.uk/driver-details"
+        mockDvlaService._stubbedFetchDrivingLicenceResult = .success(
+            .arrange(licenceStatus: .disqualified,
+                     statusQualifier: .untilTestPassed,
+                     disqualifiedUntil: disqualifiedUntilDate)
+        )
+        mockConfigService._dvlaUrls = .arrange(driverDetails: mockDriverDetailsURLString)
+        let sut = makeSUT(openURLAction: { _ in })
+
+        await sut.viewDidAppear()
+
+        var noticeViewModel: DisqualifiedNoticeViewModel?
+        if case .notice(.disqualified(let vm)) = sut.viewState {
+            noticeViewModel = vm
+        }
+        let unwrapped = try #require(noticeViewModel)
+        #expect(unwrapped.title == String(localized: .DVLA.licenceDisqualifiedTitle))
+        #expect(unwrapped.body == String(localized: .DVLA.licenceDisqualifiedBodyUTPWithDate))
+        #expect(unwrapped.dateRow?.label == String(localized: .DVLA.licenceDisqualifiedDateLabel))
+        #expect(unwrapped.dateRow?.formattedDate == DateFormatter.dvlaAccount.string(from: disqualifiedUntilDate))
+
+        guard case .link(let buttonTitle, _) = unwrapped.footer else {
+            Issue.record("Expected footer to be .link, got \(unwrapped.footer)")
+            return
+        }
+        #expect(buttonTitle == String(localized: .DVLA.licenceDisqualifiedButtonTitle))
+    }
+
+    @Test
+    func viewDidAppear_fetchLicenceSuccess_licenceStatusDisqualified_withoutDate_createsDisqualifiedNoticeWithoutDate() async throws {
+        mockDvlaService._stubbedFetchDrivingLicenceResult = .success(
+            .arrange(licenceStatus: .disqualified,
+                     statusQualifier: .untilExtendedTestPassed,
+                     disqualifiedUntil: nil)
+        )
+        let sut = makeSUT(openURLAction: { _ in })
+
+        await sut.viewDidAppear()
+
+        var noticeViewModel: DisqualifiedNoticeViewModel?
+        if case .notice(.disqualified(let vm)) = sut.viewState {
+            noticeViewModel = vm
+        }
+        let unwrapped = try #require(noticeViewModel)
+        #expect(unwrapped.title == String(localized: .DVLA.licenceDisqualifiedTitle))
+        #expect(unwrapped.dateRow == nil)
+    }
+
+    @Test
+    func viewDidAppear_fetchLicenceSuccess_licenceStatusDisqualified_buttonAction_tracksNavigationEvent() async throws {
+        var openedURL: URL?
+        let linkURLString = "https://www.gov.uk/driving-disqualifications/disqualification-until-test-pass-or-extended-test-pass"
+        mockDvlaService._stubbedFetchDrivingLicenceResult = .success(
+            .arrange(licenceStatus: .disqualified,
+                     statusQualifier: .untilTestPassed)
+        )
+        mockConfigService._dvlaUrls = .arrange()
+        let sut = makeSUT(openURLAction: { openedURL = $0 })
+
+        await sut.viewDidAppear()
+
+        var noticeViewModel: DisqualifiedNoticeViewModel?
+        if case .notice(.disqualified(let vm)) = sut.viewState {
+            noticeViewModel = vm
+        }
+        let unwrapped = try #require(noticeViewModel)
+
+        guard case .link(_, let action) = unwrapped.footer else {
+            Issue.record("Expected footer to be .link, got \(unwrapped.footer)")
+            return
+        }
+        action()
+
+        #expect(openedURL?.absoluteString == linkURLString)
+        let trackedEvent = try #require(mockAnalyticsService._trackedEvents.first)
+        #expect(trackedEvent.name == "Navigation")
+        #expect(trackedEvent.params?["text"] as? String == String(localized: .DVLA.licenceDisqualifiedButtonTitle))
+        #expect(trackedEvent.params?["url"] as? String == linkURLString)
+        #expect(trackedEvent.params?["external"] as? Bool == false)
         #expect(trackedEvent.params?["section"] as? String == "Driving")
         #expect(trackedEvent.params?["type"] as? String == "Button")
     }

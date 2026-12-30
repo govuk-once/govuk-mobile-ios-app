@@ -5,7 +5,7 @@ class DrivingLicenceViewModel: ObservableObject {
     enum ViewState {
         case loading
         case loaded(LoadedState)
-        case notice(DrivingLicenceNoticeViewModel)
+        case notice(DrivingLicenceNoticeState)
         case error(InlineActionErrorViewModel)
     }
 
@@ -23,6 +23,15 @@ class DrivingLicenceViewModel: ObservableObject {
     private let configService: AppConfigServiceInterface
     private let openURLAction: (URL) -> Void
     private let categoriesAction: ([Entitlement]) -> Void
+
+    private var noticeStateFactory: DrivingLicenceNoticeStateFactory {
+        DrivingLicenceNoticeStateFactory(
+            dvlaURLs: configService.dvlaUrls,
+            openURLAction: { [weak self] url, buttonTitle, external in
+                self?.handleOpenURL(url: url, buttonTitle: buttonTitle, external: external)
+            }
+        )
+    }
 
     init(viewState: ViewState = .loading,
          analyticsService: AnalyticsServiceInterface,
@@ -67,11 +76,11 @@ class DrivingLicenceViewModel: ObservableObject {
 
     /// Updates `viewState` for a fetched licence.
     ///
-    /// 1. Checks `statusQualifier` for unavailable states (`"Photo invitation sent"` or `"For reassessment"`).
+    /// 1. Checks `statusQualifier` for unavailable states (`.photoLicenceInvitationSent` or `.forReassessmentOnly`).
     /// 2. Evaluates `licenceStatus` to load the licence or display the matching notice state.
     private func handleSuccessfulFetch(of drivingLicence: DrivingLicence) {
         if hasUnavailableStatusQualifier(for: drivingLicence) {
-            viewState = .notice(licenceNotAvailableNoticeViewModel)
+            viewState = .notice(noticeStateFactory.notAvailable)
             hasLoadedLicence = true
             return
         }
@@ -80,15 +89,24 @@ class DrivingLicenceViewModel: ObservableObject {
         case .valid, .expired:
             viewState = .loaded(makeLoadedState(for: drivingLicence))
         case .exchanged, .surrendered, .surrenderedVoluntarily, .surrenderedForMedicalReasons:
-            viewState = .notice(licenceNotFoundNoticeViewModel)
-        case .disqualified,
-                .revoked,
-                .refused,
-                .refusedForMedicalReasons,
-                .unknown:
-            viewState = .notice(licenceNotAvailableNoticeViewModel)
+            viewState = .notice(noticeStateFactory.notFound)
+        case .disqualified:
+            let kind = DisqualificationEvaluator.disqualificationKind(
+                statusQualifier: drivingLicence.statusQualifier,
+                disqualifiedUntil: drivingLicence.disqualifiedUntil,
+            )
+            if let kind {
+                viewState = .notice(noticeStateFactory.disqualified(for: kind))
+            } else {
+                viewState = .notice(noticeStateFactory.notAvailable)
+            }
+        case .revoked,
+             .refused,
+             .refusedForMedicalReasons,
+             .unknown:
+            viewState = .notice(noticeStateFactory.notAvailable)
         case .revokedForMedicalReasons:
-            viewState = .notice(licenceRevokedForMedicalReasonsViewModel)
+            viewState = .notice(noticeStateFactory.revokedMedical)
         }
         hasLoadedLicence = true
     }
@@ -97,10 +115,10 @@ class DrivingLicenceViewModel: ObservableObject {
         switch error {
         case .notFound:
             hasLoadedLicence = true
-            viewState = .notice(licenceNotFoundNoticeViewModel)
+            viewState = .notice(noticeStateFactory.notFound)
         case .notAvailable:
             hasLoadedLicence = true
-            viewState = .notice(licenceNotAvailableNoticeViewModel)
+            viewState = .notice(noticeStateFactory.notAvailable)
         case .networkUnavailable, .serviceUnavailable, .unrecognisedAPIError, .decodingError:
             viewState = .error(drivingLicenceErrorViewModel)
         }
@@ -126,8 +144,8 @@ class DrivingLicenceViewModel: ObservableObject {
         }
     }
 
-    private func handleOpenURL(url: URL, buttonTitle: String) {
-        trackOpenURLAction(url: url, buttonTitle: buttonTitle)
+    private func handleOpenURL(url: URL, buttonTitle: String, external: Bool) {
+        trackOpenURLAction(url: url, buttonTitle: buttonTitle, external: external)
         openURLAction(url)
     }
 
@@ -139,10 +157,10 @@ class DrivingLicenceViewModel: ObservableObject {
         categoriesAction(entitlements)
     }
 
-    private func trackOpenURLAction(url: URL, buttonTitle: String) {
+    private func trackOpenURLAction(url: URL, buttonTitle: String, external: Bool) {
         let event = AppEvent.buttonNavigation(
             text: buttonTitle,
-            external: true,
+            external: external,
             url: url.absoluteString,
             section: "Driving"
         )
@@ -171,7 +189,9 @@ class DrivingLicenceViewModel: ObservableObject {
         let licenceSummaryViewModel = makeLicenceSummaryViewModel(for: drivingLicence)
         let drivingRecordViewModel = DrivingRecordViewModel(
             dvlaURLs: configService.dvlaUrls,
-            openURLAction: handleOpenURL(url:buttonTitle:)
+            openURLAction: { [weak self] url, buttonTitle in
+                self?.handleOpenURL(url: url, buttonTitle: buttonTitle, external: true)
+            }
         )
         let licenceCategoriesSectionViewModel = LicenceCategoriesSectionViewModel(
             action: { [weak self] buttonTitle in
@@ -195,14 +215,13 @@ class DrivingLicenceViewModel: ObservableObject {
             drivingLicence: drivingLicence,
             statusBuilder: LicenceStatusViewModelBuilder(urls: configService.dvlaUrls),
             openURLAction: { [weak self] url, buttonTitle in
-                self?.handleOpenURL(url: url, buttonTitle: buttonTitle)
+                self?.handleOpenURL(url: url, buttonTitle: buttonTitle, external: true)
             },
             menuSelectionAction: { [weak self] url in
                 self?.openURLAction(url)
             },
             copyToClipboardAction: { [weak self] licenceNumber in
-                self?.copyToClipboard(licenceNumber: licenceNumber
-                )
+                self?.copyToClipboard(licenceNumber: licenceNumber)
             },
             analyticsService: analyticsService,
             configService: configService
@@ -214,63 +233,16 @@ class DrivingLicenceViewModel: ObservableObject {
         let buttonTitle = String(localized: .DVLA.licenceSummaryErrorButtonTitle)
         let errorBody = String(
             localized: .DVLA.licenceSummaryErrorBody(
-            buttonTitle: buttonTitle,
-            url: url.absoluteString)
+                buttonTitle: buttonTitle,
+                url: url.absoluteString
+            )
         )
         return InlineActionErrorViewModel(
             title: String(localized: .DVLA.licenceSummaryErrorTitle),
             markdownBody: errorBody,
             openURLAction: { [weak self] url in
-                self?.handleOpenURL(url: url, buttonTitle: buttonTitle)
+                self?.handleOpenURL(url: url, buttonTitle: buttonTitle, external: true)
             }
         )
-    }
-
-    private var licenceNotFoundNoticeViewModel: DrivingLicenceNoticeViewModel {
-        .init(
-            title: String(localized: .DVLA.licenceNotFoundTitle),
-            body: String(localized: .DVLA.licenceNotFoundBody),
-            action: nil
-        )
-    }
-
-    private var licenceNotAvailableNoticeViewModel: DrivingLicenceNoticeViewModel {
-        let buttonTitle = String(localized: .DVLA.licenceNotAvailableButtonTitle)
-        let url = configService.dvlaUrls?.account ?? Constants.API.defaultDvlaAccountUrl
-
-        return DrivingLicenceNoticeViewModel(
-            title: String(localized: .DVLA.licenceNotAvailableTitle),
-            body: String(localized: .DVLA.licenceNotAvailableBody),
-            action: .init(
-                buttonTitle: buttonTitle,
-                handler: { [weak self] in
-                    self?.handleOpenURL(url: url, buttonTitle: buttonTitle)
-                }
-            )
-        )
-    }
-
-    private var licenceRevokedForMedicalReasonsViewModel: DrivingLicenceNoticeViewModel {
-        let buttonTitle = String(localized: .DVLA.licenceCheckIfYouCanReapplyButtonTitle)
-        let url = configService.dvlaUrls?.reapplyForLicenceHealthCondition
-                    ?? Constants.API.defaultLicenceHealthConditionURL
-
-        let body = [
-            String(localized: .DVLA.licenceHasBeenCancelledByDVLA),
-            String(localized: .DVLA.licenceCheckWebsiteIfYouCanReapply)
-        ].joined(separator: "\n\n")
-
-        let viewModel = DrivingLicenceNoticeViewModel(
-            title: String(localized: .DVLA.revokedTitle),
-            titleStyle: .inverted,
-            body: body,
-            action: .init(
-                buttonTitle: buttonTitle,
-                handler: { [weak self] in
-                    self?.handleOpenURL(url: url, buttonTitle: buttonTitle)
-                }
-            )
-        )
-        return viewModel
     }
 }

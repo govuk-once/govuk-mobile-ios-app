@@ -4,7 +4,7 @@ import FactoryKit
 
 @testable import govuk_ios
 
-final class MockDVLACoordinatorBuilder: DVLACoordinatorBuilding, ServiceAccountCoordinatorBuilding {
+final class MockDVLACoordinatorBuilder: DVLACoordinatorBuilding, ServiceAccountCoordinatorBuilding, SafariCoordinatorBuilding {
     var _stubbedVehicleDetailCoordinator: BaseCoordinator?
     var _receivedVehicleDetailNavigationController: UINavigationController?
     var _receivedVehicleDetailId: Int?
@@ -41,5 +41,16 @@ final class MockDVLACoordinatorBuilder: DVLACoordinatorBuilding, ServiceAccountC
                                       entitlements: [Entitlement]) -> BaseCoordinator {
         _receivedLicenceCategoriesEntitlements = entitlements
         return _stubbedLicenceCategoriesCoordinator ?? MockBaseCoordinator()
+    }
+
+    var _stubbedSafariCoordinator: MockBaseCoordinator?
+    var _receivedSafariURL: URL?
+    var _receivedSafariFullScreen: Bool?
+    func safari(navigationController: UINavigationController,
+                url: URL,
+                fullScreen: Bool) -> BaseCoordinator {
+        _receivedSafariURL = url
+        _receivedSafariFullScreen = fullScreen
+        return _stubbedSafariCoordinator ?? MockBaseCoordinator()
     }
 }

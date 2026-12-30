@@ -118,3 +118,24 @@ struct DrivingLicenceSummaryView: View {
             .font(.govUK.footnote)
     }
 }
+
+#if DEBUG
+#Preview {
+    DrivingLicenceSummaryView(viewModel: DrivingLicenceSummaryViewModel(
+        drivingLicence: DrivingLicence.arrange,
+        statusBuilder: LicenceStatusViewModelBuilder(urls: nil),
+        openURLAction: { _, _ in
+            /* no-op */
+        },
+        menuSelectionAction: { _ in
+            /* no-op */
+        },
+        copyToClipboardAction: { _ in
+            /* no-op */
+        },
+        analyticsService: MockAnalyticsService(),
+        pasteboard: UIPasteboard(),
+        configService: MockAppConfigService()
+    ))
+}
+#endif // DEBUG

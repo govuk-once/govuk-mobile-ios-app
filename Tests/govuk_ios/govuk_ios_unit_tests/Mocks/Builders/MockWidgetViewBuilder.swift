@@ -7,6 +7,7 @@ class MockWidgetViewBuilder: WidgetViewBuilder {
     var _receivedDvlaAccountWidgetLinkAction: (() -> Void)?
     var _receivedVehicleDetailAction: ((Int) -> Void)?
     var _receivedCategoriesAction: (([Entitlement]) -> Void)?
+    var _receivedOpenInAppURLAction: ((URL) -> Void)?
 
     override func dvlaAccountWidget(
         analyticsService: AnalyticsServiceInterface,
@@ -18,6 +19,7 @@ class MockWidgetViewBuilder: WidgetViewBuilder {
         _receivedDvlaAccountWidgetLinkAction = actions.linkAction
         _receivedVehicleDetailAction = actions.vehicleDetailAction
         _receivedCategoriesAction = actions.categoriesAction
+        _receivedOpenInAppURLAction = actions.openInAppURLAction
         return AnyView(EmptyView())
     }
 

@@ -971,6 +971,150 @@
         }
       }
     },
+    "licenceDisqualifiedBodyFixedTerm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You cannot drive until your ban ends and you get a new licence. You can apply 8 weeks or less before your ban ends."
+          }
+        }
+      }
+    },
+    "licenceDisqualifiedBodyForLife" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You’re banned from driving for life."
+          }
+        }
+      }
+    },
+    "licenceDisqualifiedBodyPendingSentence" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You cannot drive until your ban ends.\n\nThe court will decide how long the ban lasts based on how serious they think the offence is."
+          }
+        }
+      }
+    },
+    "licenceDisqualifiedBodyShortPeriod" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You cannot drive until your ban ends."
+          }
+        }
+      }
+    },
+    "licenceDisqualifiedBodyUETPNoDate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You cannot drive until you get a new provisional licence. You must then pass an extended driving test to get a full licence."
+          }
+        }
+      }
+    },
+    "licenceDisqualifiedBodyUETPWithDate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You cannot drive until your ban ends. When it does, you must get a new provisional licence then pass an extended driving test to get a full licence.\n\nYou can apply for a provisional licence 8 weeks or less before your ban ends."
+          }
+        }
+      }
+    },
+    "licenceDisqualifiedBodyUTPNoDate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You cannot drive until you get a new provisional licence. You must then pass a driving test to get a full licence."
+          }
+        }
+      }
+    },
+    "licenceDisqualifiedBodyUTPWithDate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You cannot drive until your ban ends. When it does, you must get a new provisional licence then pass a driving test to get a full licence.\n\nYou can apply for a provisional licence 8 weeks or less before your ban ends. "
+          }
+        }
+      }
+    },
+    "licenceDisqualifiedButtonTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Driving disqualifications"
+          }
+        }
+      }
+    },
+    "licenceDisqualifiedDateLabel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Until"
+          }
+        }
+      }
+    },
+    "licenceDisqualifiedDaysRemaining" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day remaining"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days remaining"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "licenceDisqualifiedTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disqualified"
+          }
+        }
+      }
+    },
     "licenceFullNameAccessibilityLabel" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2012,6 +2156,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vehicle weights explained"
+          }
+        }
+      }
+    },
+    "voiceOverOpensInWebBrowser" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "opens in web browser"
+          }
+        }
+      }
+    },
+    "voiceOverPrefixDisqualified" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disqualified"
           }
         }
       }
