@@ -27,6 +27,9 @@ struct FurtherInformationSectionView: View {
                         .padding(.vertical, 16)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityRemoveTraits(.isButton)
+                    .accessibilityAddTraits(.isLink)
+                    .accessibilityHint(String.common.localized("openWebLinkHint"))
 
                     if index < links.count - 1 {
                         Divider()

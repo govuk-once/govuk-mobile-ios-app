@@ -51,8 +51,8 @@ extension CoordinatorBuilder: DVLACoordinatorBuilding {
     ) -> BaseCoordinator {
         LicenceCategoriesCoordinator(
             navigationController: navigationController,
+            coordinatorBuilder: self,
             viewControllerBuilder: ViewControllerBuilder(),
-            urlOpener: UIApplication.shared,
             configService: container.appConfigService.resolve(),
             analyticsService: container.analyticsService.resolve(),
             entitlements: entitlements

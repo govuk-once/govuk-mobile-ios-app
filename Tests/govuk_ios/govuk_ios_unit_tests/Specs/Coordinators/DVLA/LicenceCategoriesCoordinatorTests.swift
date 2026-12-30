@@ -23,8 +23,8 @@ struct LicenceCategoriesCoordinatorTests {
 
         let sut = LicenceCategoriesCoordinator(
             navigationController: mockNavigationController,
+            coordinatorBuilder: MockCoordinatorBuilder.mock,
             viewControllerBuilder: mockViewControllerBuilder,
-            urlOpener: MockURLOpener(),
             configService: mockConfigService,
             analyticsService: mockAnalyticsService,
             entitlements: expectedEntitlements
@@ -48,8 +48,8 @@ struct LicenceCategoriesCoordinatorTests {
 
         let sut = LicenceCategoriesCoordinator(
             navigationController: mockNavigationController,
+            coordinatorBuilder: MockCoordinatorBuilder.mock,
             viewControllerBuilder: mockViewControllerBuilder,
-            urlOpener: MockURLOpener(),
             configService: MockAppConfigService(),
             analyticsService: MockAnalyticsService(),
             entitlements: []
@@ -63,17 +63,17 @@ struct LicenceCategoriesCoordinatorTests {
     }
 
     @Test
-    func listOpenURLAction_opensURL() throws {
+    func listOpenURLAction_startsSafari() throws {
+        let mockCoordinatorBuilder = MockCoordinatorBuilder.mock
         let mockViewControllerBuilder = MockDVLAViewControllerBuilder()
-        let mockURLOpener = MockURLOpener()
         let mockNavigationController = MockNavigationController()
         mockNavigationController.viewControllers = [UIViewController()]
         let expectedURL = try #require(URL(string: "https://www.gov.uk"))
 
         let sut = LicenceCategoriesCoordinator(
             navigationController: mockNavigationController,
+            coordinatorBuilder: mockCoordinatorBuilder,
             viewControllerBuilder: mockViewControllerBuilder,
-            urlOpener: mockURLOpener,
             configService: MockAppConfigService(),
             analyticsService: MockAnalyticsService(),
             entitlements: []
@@ -82,9 +82,14 @@ struct LicenceCategoriesCoordinatorTests {
         sut.start()
         let actions = try #require(mockViewControllerBuilder._receivedLicenceCategoryListActions)
         #expect(actions.openURLAction != nil)
+
+        let mockSafariCoordinator = MockBaseCoordinator()
+        mockCoordinatorBuilder._stubbedSafariCoordinator = mockSafariCoordinator
+
         if let openURLAction = actions.openURLAction {
             openURLAction(expectedURL)
-            #expect(mockURLOpener._receivedOpenIfPossibleUrl == expectedURL)
+            #expect(mockCoordinatorBuilder._receivedSafariCoordinatorURL == expectedURL)
+            #expect(mockSafariCoordinator._startCalled)
         }
     }
 
@@ -100,8 +105,8 @@ struct LicenceCategoriesCoordinatorTests {
 
         let sut = LicenceCategoriesCoordinator(
             navigationController: mockNavigationController,
+            coordinatorBuilder: MockCoordinatorBuilder.mock,
             viewControllerBuilder: mockViewControllerBuilder,
-            urlOpener: MockURLOpener(),
             configService: MockAppConfigService(),
             analyticsService: mockAnalyticsService,
             entitlements: [selectedEntitlement]
