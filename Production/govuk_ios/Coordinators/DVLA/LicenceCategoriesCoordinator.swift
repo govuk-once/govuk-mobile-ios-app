@@ -4,20 +4,20 @@ import GovKit
 
 final class LicenceCategoriesCoordinator: BaseCoordinator {
     private var previousPrefersLargeTitles: Bool?
+    private let coordinatorBuilder: CoordinatorBuilder
     private let viewControllerBuilder: DVLAViewControllerBuilding
-    private let urlOpener: URLOpener
     private let configService: AppConfigServiceInterface
     private let analyticsService: AnalyticsServiceInterface
     private let entitlements: [Entitlement]
 
     init(navigationController: UINavigationController,
+         coordinatorBuilder: CoordinatorBuilder,
          viewControllerBuilder: DVLAViewControllerBuilding,
-         urlOpener: URLOpener,
          configService: AppConfigServiceInterface,
          analyticsService: AnalyticsServiceInterface,
          entitlements: [Entitlement]) {
+        self.coordinatorBuilder = coordinatorBuilder
         self.viewControllerBuilder = viewControllerBuilder
-        self.urlOpener = urlOpener
         self.configService = configService
         self.analyticsService = analyticsService
         self.entitlements = entitlements
@@ -48,7 +48,7 @@ final class LicenceCategoriesCoordinator: BaseCoordinator {
                 self?.showDetail(entitlement: entitlement)
             },
             openURLAction: { [weak self] url in
-                self?.urlOpener.openIfPossible(url)
+                self?.pushWebView(url: url)
             },
             dismissAction: { [weak self] in
                 self?.dismiss(animated: true)
@@ -75,5 +75,14 @@ final class LicenceCategoriesCoordinator: BaseCoordinator {
 
         let navCon = UINavigationController(rootViewController: viewController)
         self.root.present(navCon, animated: true)
+    }
+
+    private func pushWebView(url: URL) {
+        let coordinator = coordinatorBuilder.safari(
+            navigationController: root,
+            url: url,
+            fullScreen: true
+        )
+        start(coordinator, url: url)
     }
 }
