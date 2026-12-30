@@ -3,21 +3,16 @@ import Foundation
 @testable import govuk_ios
 
 final class MockBenefitsService: BenefitsServiceInterface {
-    var _stubbedUpcomingPayments: [BenefitsAwardDetailsResponse.Payment] = []
-    var _stubbedPaymentHistory: [BenefitsPaymentsQueryResponse.Payment] = []
+    var _stubbedPayments: [String: [BenefitsPaymentsQueryResponse.Payment]] = [:]
     var _stubbedBenefitTypes: [BenefitTypesResponse.BenefitType] = []
     var _stubbedPersonalDetails: BenefitsPersonalDetails?
     var _stubbedError: Error?
-    var _stubbedPaymentHistoryError: Error?
+    var _receivedScenarios: [String?] = []
 
-    func fetchUpcomingPayments() async throws -> [BenefitsAwardDetailsResponse.Payment] {
+    func fetchPayments(scenario: String?) async throws -> [BenefitsPaymentsQueryResponse.Payment] {
+        _receivedScenarios.append(scenario)
         if let error = _stubbedError { throw error }
-        return _stubbedUpcomingPayments
-    }
-
-    func fetchPaymentHistory() async throws -> [BenefitsPaymentsQueryResponse.Payment] {
-        if let error = _stubbedError ?? _stubbedPaymentHistoryError { throw error }
-        return _stubbedPaymentHistory
+        return _stubbedPayments[scenario ?? ""] ?? []
     }
 
     func fetchBenefitTypes() async throws -> [BenefitTypesResponse.BenefitType] {

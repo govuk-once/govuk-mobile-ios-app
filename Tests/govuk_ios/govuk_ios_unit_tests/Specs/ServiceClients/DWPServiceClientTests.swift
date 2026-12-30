@@ -23,7 +23,10 @@ struct DWPServiceClientTests {
         let referenceData = "/app/dwp/v1/reference-data"
         let expectations: [(String, (DWPServiceClient) async -> Void)] = [
             ("\(payment)/award-details", { _ = await $0.fetchAwardDetails() }),
-            ("\(payment)/payments-query", { _ = await $0.fetchPaymentsQuery() }),
+            ("\(payment)/payments-query", { _ = await $0.fetchPaymentsQuery(scenario: nil) }),
+            ("\(payment)/payments-query/SCENARIO-4", {
+                _ = await $0.fetchPaymentsQuery(scenario: "SCENARIO-4")
+            }),
             ("\(payment)/award-aggregator", { _ = await $0.fetchAwardAggregator() }),
             ("\(payment)/capi-claims", { _ = await $0.fetchCAPIClaims() }),
             ("\(personal)/core-bio", { _ = await $0.fetchCoreBio() }),
@@ -88,9 +91,11 @@ struct DWPServiceClientTests {
         "awardAmount":"","status":"ISS","dueDate":"2026-09-28","translatedDueDate":"28 medi 2026"}]
         """.utf8))
 
-        let payment = try #require(try await sut.fetchPaymentsQuery().get().payments.first)
+        let payment = try #require(try await sut.fetchPaymentsQuery(scenario: nil).get().payments.first)
 
         #expect(payment.amount == Decimal(string: "95.55"))
+        #expect(payment.status == "ISS")
+        #expect(payment.isPending == false)
         #expect(payment.translatedDueDate == "28 September 2026")
     }
 
@@ -98,7 +103,7 @@ struct DWPServiceClientTests {
     func fetchPaymentsQuery_emptyResponse_returnsNoPayments() async throws {
         mockAPI._stubbedSendResponse = .success(Data("[]".utf8))
 
-        let payments = try await sut.fetchPaymentsQuery().get().payments
+        let payments = try await sut.fetchPaymentsQuery(scenario: nil).get().payments
 
         #expect(payments.isEmpty)
     }
@@ -110,7 +115,7 @@ struct DWPServiceClientTests {
         "amount":"abc","status":"ISS","dueDate":"2026-10-12"}]
         """.utf8))
 
-        let result = await sut.fetchPaymentsQuery()
+        let result = await sut.fetchPaymentsQuery(scenario: nil)
 
         #expect(result.getError() == .decodingError)
     }

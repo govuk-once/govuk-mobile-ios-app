@@ -6,22 +6,14 @@ import Testing
 @Suite
 struct BenefitsServiceTests {
     @Test
-    func fetchUpcomingPayments_success_returnsUpcomingPayments() async throws {
-        let sut = BenefitsService(dwpServiceClient: MockDWPServiceClient.arranged)
+    func fetchPayments_success_passesScenarioAndReturnsPayments() async throws {
+        let mockClient = MockDWPServiceClient.arranged
+        let sut = BenefitsService(dwpServiceClient: mockClient)
 
-        let payments = try await sut.fetchUpcomingPayments()
+        let payments = try await sut.fetchPayments(scenario: "SCENARIO-4")
 
-        let shortNames = payments.compactMap { $0.amountsPerBenefitCode.first?.benefitShortName }
-        #expect(shortNames == ["DLA", "SP", "ESA", "CA"])
-    }
-
-    @Test
-    func fetchPaymentHistory_success_returnsPayments() async throws {
-        let sut = BenefitsService(dwpServiceClient: MockDWPServiceClient.arranged)
-
-        let payments = try await sut.fetchPaymentHistory()
-
-        #expect(payments == BenefitsPaymentsQueryResponse.Payment.arrangeHistory)
+        #expect(mockClient._receivedCalls == ["paymentsQuery:SCENARIO-4"])
+        #expect(payments == BenefitsPaymentsQueryResponse.arrange().payments)
     }
 
     @Test
@@ -34,13 +26,13 @@ struct BenefitsServiceTests {
     }
 
     @Test
-    func fetchUpcomingPayments_failure_throwsServiceError() async {
+    func fetchPayments_failure_throwsServiceError() async {
         let mockClient = MockDWPServiceClient()
-        mockClient._stubbedAwardDetailsResult = .failure(.httpError(statusCode: 500))
+        mockClient._stubbedPaymentsQueryResult = .failure(.httpError(statusCode: 500))
         let sut = BenefitsService(dwpServiceClient: mockClient)
 
         await #expect(throws: DWPServiceError.httpError(statusCode: 500)) {
-            try await sut.fetchUpcomingPayments()
+            try await sut.fetchPayments(scenario: nil)
         }
     }
 

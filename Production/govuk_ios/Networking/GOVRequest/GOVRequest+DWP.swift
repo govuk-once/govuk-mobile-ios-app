@@ -16,8 +16,9 @@ extension GOVRequest {
         dwpGet("\(dwpPaymentPath)/award-details")
     }
 
-    static var dwpPaymentsQuery: GOVRequest {
-        dwpGet("\(dwpPaymentPath)/payments-query")
+    static func dwpPaymentsQuery(scenario: String?) -> GOVRequest {
+        let path = "\(dwpPaymentPath)/payments-query"
+        return dwpGet(scenario.map { "\(path)/\($0)" } ?? path)
     }
 
     static func dwpBankValidation(_ body: DWPBankValidationRequest,

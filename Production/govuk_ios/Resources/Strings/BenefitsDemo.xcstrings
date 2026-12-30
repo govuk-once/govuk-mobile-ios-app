@@ -1,0 +1,72 @@
+{
+  "sourceLanguage" : "en-GB",
+  "strings" : {
+    "demoScenarioDevelopmentOnly" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Development only"
+          }
+        }
+      }
+    },
+    "demoScenarioHistoric" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Historic"
+          }
+        }
+      }
+    },
+    "demoScenarioHistoricAndPending" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Historic & pending"
+          }
+        }
+      }
+    },
+    "demoScenarioHistoricFutureAndPending" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Historic, future & pending"
+          }
+        }
+      }
+    },
+    "demoScenarioPending" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pending"
+          }
+        }
+      }
+    },
+    "demoScenarioPickerTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demo Payment Scenarios"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

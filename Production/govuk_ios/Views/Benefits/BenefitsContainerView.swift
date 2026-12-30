@@ -78,6 +78,12 @@ struct BenefitsContainerView<OtherBenefits: View>: View {
                             }
                         )
                     }
+                    BenefitsDemoScenarioPickerView(
+                        selectedScenario: viewModel.selectedScenario,
+                        selectAction: { scenario in
+                            Task { await viewModel.selectScenario(scenario) }
+                        }
+                    )
                 }
             }
             .padding(.horizontal, 16)

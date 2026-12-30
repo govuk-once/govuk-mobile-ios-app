@@ -70,21 +70,22 @@ struct BenefitsSummaryCardView: View {
 
     private var paymentSection: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(benefit.amount)
+            Text(benefit.paymentHeadline)
                 .foregroundColor(Color(UIColor.govUK.text.primary))
                 .font(Font.govUK.bodySemibold)
-                .accessibilityLabel(benefit.amount)
 
-            Text(benefit.nextPaymentText)
-                .font(Font.govUK.body)
-                .foregroundColor(Color(UIColor.govUK.text.primary))
+            if let paymentDetail = benefit.paymentDetail {
+                Text(paymentDetail)
+                    .font(Font.govUK.body)
+                    .foregroundColor(Color(UIColor.govUK.text.primary))
+            }
         }
     }
 
     private var paymentHistoryButton: some View {
         Button(action: onPaymentHistory) {
             HStack {
-                Text("Payment history")
+                Text(String(localized: .DWP.paymentHistoryTitle))
                     .foregroundColor(Color(UIColor.govUK.text.primary))
                     .font(Font.govUK.body)
                 Spacer()
@@ -96,5 +97,8 @@ struct BenefitsSummaryCardView: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
+        .accessibilityLabel(
+            String(localized: .DWP.benefitCardPaymentHistoryAccessibilityLabel(benefit.title))
+        )
     }
 }
