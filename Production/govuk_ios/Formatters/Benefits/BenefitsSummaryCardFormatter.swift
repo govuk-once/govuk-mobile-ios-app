@@ -26,56 +26,40 @@ struct BenefitsSummaryCardFormatter {
                           today: String,
                           now: Date) -> RankedCard? {
         guard let first = payments.first else { return nil }
-        let next = payments
+        let nextPayment = payments
             .filter { !Self.isHistoric($0, today: today) }
             .min { $0.dueDate < $1.dueDate }
         let card = BenefitsSummaryCard(
             title: first.benefitName,
             shortName: first.benefitShortName,
             frequency: benefitTypes[first.benefitShortName]?.frequency ?? "",
-            paymentHeadline: headline(for: next),
-            paymentDetail: detail(for: next, now: now),
+            paymentHeadline: headline(for: nextPayment),
+            paymentDetail: detail(for: nextPayment, now: now),
             category: .yourBenefits
         )
         let lastDueDate = payments.map(\.dueDate).max() ?? ""
         return RankedCard(card: card,
-                          isUpcoming: next != nil,
-                          dueDate: next?.dueDate ?? lastDueDate)
+                          isUpcoming: nextPayment != nil,
+                          dueDate: nextPayment?.dueDate ?? lastDueDate)
     }
 
-    private func headline(for next: BenefitsPaymentsQueryResponse.Payment?) -> String {
-        guard let next else { return String(localized: .DWP.benefitCardNoUpcomingPayments) }
-        guard next.isPending else { return String(localized: .DWP.benefitCardToBeConfirmed) }
-        return next.amount.poundsAndPenceString
+    private func headline(for payment: BenefitsPaymentsQueryResponse.Payment?) -> String {
+        guard let payment else { return String(localized: .DWP.benefitCardNoUpcomingPayments) }
+        guard payment.isPending else { return String(localized: .DWP.benefitCardToBeConfirmed) }
+        return payment.amount.poundsAndPenceString
     }
 
-    private func detail(for next: BenefitsPaymentsQueryResponse.Payment?,
+    private func detail(for payment: BenefitsPaymentsQueryResponse.Payment?,
                         now: Date) -> String? {
-        guard let next else { return nil }
-        guard next.isPending else { return String(localized: .DWP.benefitCardToBeConfirmedDetail) }
-        guard let relative = relativeText(for: next, now: now) else {
-            return next.translatedDueDate
+        guard let payment else { return nil }
+        guard payment.isPending else {
+            return String(localized: .DWP.benefitCardToBeConfirmedDetail)
         }
-        return "\(next.translatedDueDate) (\(relative))"
-    }
-
-    private func relativeText(for payment: BenefitsPaymentsQueryResponse.Payment,
-                              now: Date) -> String? {
-        guard let dueDate = DWPDateFormatter.date(fromISODate: payment.dueDate) else { return nil }
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = .gmt
-        let days = calendar.dateComponents(
-            [.day],
-            from: calendar.startOfDay(for: now),
-            to: calendar.startOfDay(for: dueDate)
-        ).day ?? 0
-        switch days {
-        case ...(-2): return "\(-days) days ago"
-        case -1: return "1 day ago"
-        case 0: return "today"
-        case 1: return "in 1 day"
-        default: return "in \(days) days"
+        guard let relative = DWPDateFormatter.relativeDays(fromISODate: payment.dueDate,
+                                                           now: now) else {
+            return payment.translatedDueDate
         }
+        return "\(payment.translatedDueDate) (\(relative))"
     }
 
     private static func isHistoric(_ payment: BenefitsPaymentsQueryResponse.Payment,

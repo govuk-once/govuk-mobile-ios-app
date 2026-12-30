@@ -12,6 +12,17 @@
         }
       }
     },
+    "benefitCardPaymentHistoryAccessibilityLabel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payment history for %@"
+          }
+        }
+      }
+    },
     "benefitCardToBeConfirmed" : {
       "extractionState" : "manual",
       "localizations" : {

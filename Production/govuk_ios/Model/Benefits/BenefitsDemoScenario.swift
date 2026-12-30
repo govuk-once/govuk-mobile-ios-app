@@ -10,10 +10,12 @@ enum BenefitsDemoScenario: Int, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .historic: "Historic"
-        case .pending: "Pending"
-        case .historicAndPending: "Historic & pending"
-        case .historicFutureAndPending: "Historic, future & pending"
+        case .historic: String(localized: .BenefitsDemo.demoScenarioHistoric)
+        case .pending: String(localized: .BenefitsDemo.demoScenarioPending)
+        case .historicAndPending:
+            String(localized: .BenefitsDemo.demoScenarioHistoricAndPending)
+        case .historicFutureAndPending:
+            String(localized: .BenefitsDemo.demoScenarioHistoricFutureAndPending)
         }
     }
 

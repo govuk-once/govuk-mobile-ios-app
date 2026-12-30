@@ -117,8 +117,8 @@ struct BenefitsSummaryCardFormatterTests {
 
     @Test(arguments: [
         ("2026-12-21", "21 December 2026 (today)"),
-        ("2026-12-22", "22 December 2026 (in 1 day)"),
-        ("2026-12-20", "20 December 2026 (1 day ago)"),
+        ("2026-12-22", "22 December 2026 (tomorrow)"),
+        ("2026-12-20", "20 December 2026 (yesterday)"),
         ("2026-12-14", "14 December 2026 (7 days ago)")
     ])
     func makeCards_pendingRelativeText(dueDate: String, expected: String) {

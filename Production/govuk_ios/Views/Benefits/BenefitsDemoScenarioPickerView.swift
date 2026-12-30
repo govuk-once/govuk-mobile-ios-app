@@ -7,14 +7,17 @@ struct BenefitsDemoScenarioPickerView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label("Development only", systemImage: "hammer.fill")
+            Label(
+                String(localized: .BenefitsDemo.demoScenarioDevelopmentOnly),
+                systemImage: "hammer.fill"
+            )
                 .font(Font.govUK.caption1)
                 .foregroundColor(Color(UIColor.govUK.text.secondary))
-            Text("Demo Payment Scenarios")
+            Text(String(localized: .BenefitsDemo.demoScenarioPickerTitle))
                 .font(Font.govUK.bodySemibold)
                 .foregroundColor(Color(UIColor.govUK.text.primary))
             Picker(
-                "Demo Payment Scenarios",
+                String(localized: .BenefitsDemo.demoScenarioPickerTitle),
                 selection: Binding(get: { selectedScenario }, set: selectAction)
             ) {
                 ForEach(BenefitsDemoScenario.allCases) { scenario in

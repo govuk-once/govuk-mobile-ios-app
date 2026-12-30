@@ -85,7 +85,7 @@ struct BenefitsSummaryCardView: View {
     private var paymentHistoryButton: some View {
         Button(action: onPaymentHistory) {
             HStack {
-                Text("Payment history")
+                Text(String(localized: .DWP.paymentHistoryTitle))
                     .foregroundColor(Color(UIColor.govUK.text.primary))
                     .font(Font.govUK.body)
                 Spacer()
@@ -97,6 +97,8 @@ struct BenefitsSummaryCardView: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Payment history for \(benefit.title)")
+        .accessibilityLabel(
+            String(localized: .DWP.benefitCardPaymentHistoryAccessibilityLabel(benefit.title))
+        )
     }
 }

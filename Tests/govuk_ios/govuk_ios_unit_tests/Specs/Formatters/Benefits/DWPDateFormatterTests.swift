@@ -28,4 +28,22 @@ struct DWPDateFormatterTests {
     func date_invalidInput_returnsNil() {
         #expect(DWPDateFormatter.date(fromISODate: "21/12/2026") == nil)
     }
+
+    @Test(arguments: [
+        ("2026-12-21", "today"),
+        ("2026-12-22", "tomorrow"),
+        ("2026-12-20", "yesterday"),
+        ("2027-01-04", "in 14 days"),
+        ("2026-12-14", "7 days ago")
+    ])
+    func relativeDays_returnsExpectedText(isoDate: String, expected: String) throws {
+        let now = try #require(DWPDateFormatter.date(fromISODate: "2026-12-21"))
+
+        #expect(DWPDateFormatter.relativeDays(fromISODate: isoDate, now: now) == expected)
+    }
+
+    @Test
+    func relativeDays_invalidInput_returnsNil() {
+        #expect(DWPDateFormatter.relativeDays(fromISODate: "not-a-date", now: .now) == nil)
+    }
 }
